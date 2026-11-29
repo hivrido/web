@@ -63,7 +63,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
+    // La home de RYTMOS marca `data-precarga` en <html> desde un script en
+    // línea, antes de hidratar (rytmos/scripts.ts): sin esto, React lo
+    // reporta como un error de hidratación en cada visita.
     <html
+      suppressHydrationWarning
       lang="es-AR"
       className={`${orbitron.variable} ${rubik.variable}`}
       style={

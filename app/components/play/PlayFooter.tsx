@@ -26,7 +26,7 @@ export default function PlayFooter() {
         <div>
           <span className="hp-footer-label">Hivrido</span>
           <Link href="/casting/">Casting</Link>
-          <Link href="/web/">Productora</Link>
+          <a href="/web/">Productora</a>
           <WaGeneral lugar="el pie">Contacto</WaGeneral>
         </div>
         <div>
