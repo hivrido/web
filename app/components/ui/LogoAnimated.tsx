@@ -62,19 +62,31 @@ export default function LogoAnimated({
   const gradientId = `hv-sweep-${uid}`;
   const svgRef = useRef<SVGSVGElement>(null);
 
+  /* El del pie se dibuja cada vez que vuelve a entrar en pantalla, no una
+     sola vez por visita: con un único disparo, quien volvía al pie ya no lo
+     veía animarse nunca más. */
   useEffect(() => {
     const el = svgRef.current;
     if (!startOnView || !animate || !el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.classList.add("is-go");
-        io.disconnect();
-      },
-      { threshold: 0.4 },
-    );
+    let corriendo = false;
+    const dibujar = () => {
+      if (corriendo) return;
+      corriendo = true;
+      el.classList.remove("is-go");
+      // Un reflow entre sacar y poner la clase reinicia las animaciones CSS.
+      void el.getBoundingClientRect();
+      el.classList.add("is-go");
+    };
+    const termino = (e: AnimationEvent) => {
+      if (e.animationName === "hv-logo-stroke" && (e.target as Element).matches(".hv-logo-stroke:last-of-type")) corriendo = false;
+    };
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && dibujar(), { threshold: 0.4 });
     io.observe(el);
-    return () => io.disconnect();
+    el.addEventListener("animationend", termino);
+    return () => {
+      io.disconnect();
+      el.removeEventListener("animationend", termino);
+    };
   }, [animate, startOnView]);
 
   const aspect = 964.874 / 202.005;
