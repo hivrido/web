@@ -66,3 +66,7 @@ next-env.d.ts
 # Másters de material (key art, fotos de elenco, stills): se procesan con
 # los scripts de scripts/ y lo que se sirve sale en public/. No se versionan.
 /material/
+
+# Repo de three.js descargado como referencia (580 MB): de acá se copian a
+# /public/lab los assets que usa el laboratorio. No se versiona ni se sirve.
+/public/three.js-master
