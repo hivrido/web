@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import RytmosHeader from "./RytmosHeader";
 import Cuenta from "./Cuenta";
+import Revision from "./Revision";
 import Afiche3D from "../ui/Afiche3D";
-import { ARTE } from "../../casting/contenido";
+import { ARTE, REVISION } from "../../casting/contenido";
 import Loop from "./Loop";
 import Precarga from "./Precarga";
 import LogoRytmos from "./LogoRytmos";
@@ -20,10 +21,11 @@ import { FinTransicion } from "../play/transicion";
 import { VIAJA } from "../play/viaja";
 import { playFonts } from "../play/fonts";
 import LogoAnimated from "../ui/LogoAnimated";
+import Enlace from "../ui/Enlace";
 import WaGeneral from "../ui/WaGeneral";
 import HMark from "../immersive/HMark";
 import Hive from "../immersive/Hive";
-import { RYTMOS, RYTMOS_FICHA, avisameRytmos, castingAbierto, estadoRytmos, lineaTemporada, srcsetDe, tieneFicha } from "../../lib/rytmos";
+import { RYTMOS, RYTMOS_FICHA, avisameRytmos, castingAbierto, castingEnRevision, estadoRytmos, lineaTemporada, srcsetDe, tieneFicha } from "../../lib/rytmos";
 import { MAS_RUTAS, PUERTAS } from "../../lib/mapa";
 import { INSTAGRAM, MAIL, mail, whatsapp } from "../../lib/contacto";
 import { JsonLd, SITE, migas, organizacionPlay, sitioWeb } from "../../lib/schema";
@@ -132,6 +134,9 @@ function Hero() {
   const proximamente = estado === "Próximamente";
   const linea = lineaTemporada();
   const casting = castingAbierto();
+  /* Cerrado el selftape, el hero cuenta que el equipo está mirando los videos. */
+  const revision = castingEnRevision();
+  const afiche = casting ?? revision;
   const poster = S.keyArt ? `${S.keyArt.src}-1600.webp` : undefined;
   const campana = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" /></svg>;
   /* Con el casting abierto, el llamado principal lleva al casting. */
@@ -178,7 +183,7 @@ function Hero() {
       </div>
       <div className="ry-hero-shade" aria-hidden="true" />
 
-      <div className={`ry-hero-inner${casting ? " has-afiche" : ""}`}>
+      <div className={`ry-hero-inner${afiche ? " has-afiche" : ""}`}>
       <div className="ry-hero-content">
         <p className="hp-kicker"><span className="hp-kicker-dot" />Hivrido PLAY · Nueva serie</p>
         {/* Lo que viaja a la ficha (transicion.tsx) es el nombre, no el
@@ -209,9 +214,11 @@ function Hero() {
         </div>
         {S.tagline && <p className="ry-hero-tagline">{S.tagline}</p>}
         {/* El contador va al cierre del selftape mientras esté abierto;
-            después, al estreno si hay fecha. */}
+            cerrado, el panel de la revisión; después, al estreno si hay fecha. */}
         {casting ? (
           <Cuenta fecha={casting.cierre} titulo={casting.titulo} detalle={casting.detalle} fin="El casting cerró" href={casting.href} enlace="Cómo mandar tu selftape" />
+        ) : revision ? (
+          <Revision href={revision.href} />
         ) : (
           S.estreno && proximamente && <Cuenta fecha={S.estreno} titulo="Estreno" detalle={`${S.estreno.slice(8, 10)}/${S.estreno.slice(5, 7)}`} fin="Ya está en PLAY" href={RYTMOS_FICHA} enlace="Ver la ficha" />
         )}
@@ -221,15 +228,16 @@ function Hero() {
         </div>
       </div>
       {/* El flyer del casting, en 3D: a la derecha en escritorio, debajo de
-          los llamados en el teléfono. */}
-      {casting && (
+          los llamados en el teléfono. Cerrado, lleva el sello de revisión. */}
+      {afiche && (
         <Afiche3D
           className="ry-hero-afiche"
           src400={ARTE.poster400}
           src800={ARTE.poster800}
           alt={ARTE.alt}
           sizes="(min-width: 1024px) 340px, min(78vw, 340px)"
-          href={casting.href}
+          href={afiche.href}
+          sello={revision && REVISION.sello}
           prioridad
         />
       )}
@@ -382,9 +390,9 @@ function Hub({ n }: { n: number }) {
               <PuertaFondo n={p.n} />
               <span className="ry-door-n">{p.n}</span>
               <svg className="ry-door-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
-              <Link href={p.href} className="ry-door-label ry-door-link" data-medir="hub_click" data-medir-destino={p.label}>
+              <Enlace href={p.href} className="ry-door-label ry-door-link" data-medir="hub_click" data-medir-destino={p.label}>
                 {p.label}
-              </Link>
+              </Enlace>
               <span className="ry-door-sub">{p.bajada}</span>
             </li>
           ) : (
@@ -449,7 +457,7 @@ function Pie() {
             <span className="ry-pie-rot">Hivrido</span>
             <div className="ry-pie-lista">
               {hivrido.map((r) => (
-                <Link key={r.href} href={r.href}>{r.label}</Link>
+                <Enlace key={r.href} href={r.href}>{r.label}</Enlace>
               ))}
             </div>
           </div>

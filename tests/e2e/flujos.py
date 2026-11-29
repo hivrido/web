@@ -117,6 +117,8 @@ class Flujos(unittest.TestCase):
     def test_casting_valida_y_arma_el_mail_del_selftape(self):
         page = self.pagina("/casting/", movil=True)
         page.wait_for_timeout(2500)
+        if page.locator(".mp-casting.is-cerrado").count():
+            self.skipTest("el selftape cerró: test_casting_cerrado_en_revision")
         self.assertEqual(page.locator(".mp-casting-pasos li").count(), 4, "los cuatro pasos de la consigna")
         page.locator("form [type=submit]").first.click()
         page.wait_for_timeout(300)
@@ -133,6 +135,17 @@ class Flujos(unittest.TestCase):
         gmail = unquote(page.locator(".mp-casting-done a.mp-casting-submit").get_attribute("href").replace("+", " "))
         self.assertIn("to=hivridoads@gmail.com", gmail)
         self.assertIn("Selftape RYTMOS · Freestyler · Prueba Automática", gmail)
+
+    def test_casting_cerrado_en_revision(self):
+        page = self.pagina("/casting/", movil=True)
+        if page.locator(".mp-casting.is-cerrado").count() == 0:
+            self.skipTest("el selftape sigue abierto")
+        self.assertEqual(page.locator("form.mp-casting-form").count(), 0, "cerrado no se arma el mail")
+        self.assertEqual(page.locator(".mp-casting-etapas li").count(), 3)
+        self.assertEqual(page.locator(".mp-casting-etapas li.is-en-curso").inner_text().split()[0], "Revisión")
+        href = page.locator("a.mp-casting-submit", has_text="Avisame").get_attribute("href")
+        self.assertIn("Avisame cuando se estrene RYTMOS", unquote(href))
+        self.assertIn("en revisión", page.title())
 
     # ── WhatsApp ────────────────────────────────────────────────────────────
 

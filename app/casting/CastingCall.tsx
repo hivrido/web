@@ -14,7 +14,9 @@
 
 import { useState } from "react";
 import { medir } from "../lib/medir";
-import { CONVOCATORIA as C, PERFILES, SELFTAPE as T } from "./contenido";
+import { whatsapp } from "../lib/contacto";
+import { avisameRytmos } from "../lib/rytmos";
+import { AVISO_RESPUESTA, CONVOCATORIA as C, PERFILES, REVISION as R, SELFTAPE as T } from "./contenido";
 
 type Fields = { nombre: string; perfil: string };
 type Errors = Partial<Record<keyof Fields, string>>;
@@ -69,7 +71,7 @@ function Direccion() {
   );
 }
 
-export default function CastingCall() {
+function CastingAbierto() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<Fields | null>(null);
@@ -92,9 +94,7 @@ export default function CastingCall() {
   return (
     <section className="mp-casting" id="casting">
       {/* Atmósfera: dos focos de color, el haz diagonal y la trama de pantalla */}
-      <div className="mp-casting-aura" aria-hidden="true" />
-      <div className="mp-casting-beam" aria-hidden="true" />
-      <div className="mp-casting-scan" aria-hidden="true" />
+      <Atmosfera />
 
       <div className="mp-casting-inner">
         <div className="mp-casting-copy">
@@ -206,4 +206,101 @@ export default function CastingCall() {
       </div>
     </section>
   );
+}
+
+/** La atmósfera de la cabecera, igual abierta o cerrada. */
+const Atmosfera = () => (
+  <>
+    <div className="mp-casting-aura" aria-hidden="true" />
+    <div className="mp-casting-beam" aria-hidden="true" />
+    <div className="mp-casting-scan" aria-hidden="true" />
+  </>
+);
+
+/**
+ * La convocatoria cerrada: la misma cabecera, que ahora cuenta que el equipo
+ * está mirando los selftapes, y en lugar del armado del mail, el estado del
+ * casting con sus tres etapas y el aviso del estreno.
+ */
+function CastingCerrado() {
+  return (
+    <section className="mp-casting is-cerrado" id="casting">
+      <Atmosfera />
+
+      <div className="mp-casting-inner">
+        <div className="mp-casting-copy">
+          <div className="mp-casting-eyebrow">
+            <span className="mp-casting-eyebrow-line" />
+            {R.kicker} · {C.modalidad}
+          </div>
+
+          <h1 className="mp-casting-title">
+            <span>{R.antetitulo}</span>
+            <strong>{C.serie}</strong>
+          </h1>
+
+          <p className="mp-casting-lead">{R.lead}</p>
+
+          <ul className="mp-casting-points">
+            {R.puntos.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mp-casting-card">
+          <div className="mp-casting-card-glow" aria-hidden="true" />
+
+          <div className="mp-casting-done mp-casting-estado" role="status">
+            {/* Un ojo con el pulso del "en vivo": están mirando ahora. */}
+            <div className="mp-casting-done-mark mp-casting-estado-mark" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+                <circle className="mp-casting-estado-pupila" cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+            <span className="mp-casting-form-kicker">{R.estado}</span>
+            <h2 className="mp-casting-done-title">{R.titulo}</h2>
+
+            <ol className="mp-casting-etapas">
+              {R.etapas.map((e) => (
+                <li key={e.titulo} className={`is-${e.estado}`}>
+                  <span className="mp-casting-etapa-punto" aria-hidden="true" />
+                  <div>
+                    <strong>
+                      {e.titulo}
+                      <span className="mp-casting-etapa-estado">
+                        {e.estado === "hecho" ? "Listo" : e.estado === "en-curso" ? "En curso" : "Después"}
+                      </span>
+                    </strong>
+                    <span>{e.detalle}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mp-casting-done-text">{AVISO_RESPUESTA}</p>
+
+            <a
+              className="mp-casting-submit"
+              href={whatsapp(avisameRytmos("desde /casting"))}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-origen="avisame"
+              data-medir="avisame_click"
+              data-medir-titulo={C.serie}
+              data-medir-origen="casting"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" /></svg>
+              {R.avisame}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function CastingCall({ cerrado = false }: { cerrado?: boolean }) {
+  return cerrado ? <CastingCerrado /> : <CastingAbierto />;
 }

@@ -89,9 +89,10 @@ export type Rytmos = {
   /** Si la serie gira alrededor de la música: la banda sonora pasa a ser
       protagonista (sube en la página y crece). Solo con confirmación. */
   musicaProtagonista: boolean;
-  /** Casting abierto. La jornada presencial ya pasó: la convocatoria sigue
-      por selftape hasta `cierre` (ISO 8601 con zona), y la home le pone
-      cuenta regresiva. Pasado el cierre, el próximo deploy lo retira. */
+  /** La convocatoria por selftape. Hasta `cierre` (ISO 8601 con zona) la
+      home le pone cuenta regresiva; pasado el cierre, el próximo build la
+      muestra en revisión (REVISION, en app/casting/contenido.ts). Para
+      retirarla del todo, se borra este campo. */
   casting?: { cierre: string; titulo: string; detalle: string; href: string };
   /** Equipo de la convocatoria, con su Instagram. Sin `rol`, no se inventa. */
   equipo: { nombre: string; rol?: string; instagram: string; foto?: string; principal?: boolean }[];
@@ -199,6 +200,11 @@ export function estadoRytmos(r: Rytmos = RYTMOS, ahora = Date.now()) {
 /** El casting a anunciar, si todavía no cerró (se evalúa al construir). */
 export function castingAbierto(r: Rytmos = RYTMOS, ahora = Date.now()) {
   return r.casting && Date.parse(r.casting.cierre) > ahora ? r.casting : undefined;
+}
+
+/** El casting ya cerrado, cuyos selftapes el equipo está mirando. */
+export function castingEnRevision(r: Rytmos = RYTMOS, ahora = Date.now()) {
+  return r.casting && Date.parse(r.casting.cierre) <= ahora ? r.casting : undefined;
 }
 
 /** Variantes generadas por scripts/build-rytmos-images.mjs. */

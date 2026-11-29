@@ -4,17 +4,16 @@ import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import CastingCall from "./CastingCall";
 import SeccionesCasting from "./SeccionesCasting";
-import { SEO } from "./contenido";
+import { SEO, SEO_REVISION } from "./contenido";
+import { castingAbierto } from "../lib/rytmos";
 import "./casting.css";
 import "./formulario.css";
 
 /**
- * El casting vigente (RYTMOS, ver CONVOCATORIA en contenido.ts): el formulario
- * para anotarse arriba y, debajo,
- * todo lo que hay que saber de la prueba.
- *
- * Fue la página de una jornada con fecha y dirección; pasada la jornada, la
- * convocatoria sigue abierta por inscripción y la cita se da por WhatsApp.
+ * El casting vigente (RYTMOS, ver CONVOCATORIA en contenido.ts): la consigna y
+ * el armado del mail del selftape arriba y, debajo, todo lo que hay que saber.
+ * Cerrada la convocatoria, la misma página cuenta que los selftapes están en
+ * revisión (REVISION en contenido.ts).
  * /suscribite, donde vivió el formulario un tiempo, redirige acá.
  */
 
@@ -27,13 +26,18 @@ export const viewport = {
   themeColor: "#0a0a0a",
 };
 
+/* Se evalúa al construir, como la home: pasado el cierre del selftape, el
+   próximo build publica la página en revisión. */
+const cerrado = !castingAbierto();
+const textos = cerrado ? { ...SEO, ...SEO_REVISION } : SEO;
+
 export const metadata: Metadata = {
-  title: SEO.title,
-  description: SEO.description,
+  title: textos.title,
+  description: textos.description,
   alternates: { canonical: "/casting/" },
   openGraph: {
-    title: SEO.share,
-    description: SEO.description,
+    title: textos.share,
+    description: textos.description,
     url: "https://hivrido.com/casting/",
     siteName: "Hivrido",
     locale: "es_AR",
@@ -42,8 +46,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: SEO.share,
-    description: SEO.description,
+    title: textos.share,
+    description: textos.description,
     images: [SEO.ogImage],
   },
 };
@@ -53,9 +57,9 @@ export default function CastingPage() {
     <ClientShell>
       <Header base="/" logoDelay={300} />
       <main className="sus-page">
-        <CastingCall />
+        <CastingCall cerrado={cerrado} />
         <div className="cst-page sus-info">
-          <SeccionesCasting />
+          <SeccionesCasting cerrado={cerrado} />
         </div>
         <Footer />
       </main>

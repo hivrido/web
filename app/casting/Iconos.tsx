@@ -75,12 +75,30 @@ const Camara = () => (
   </svg>
 );
 
+/** Un ojo: el equipo está mirando. */
+const Ojo = () => (
+  <svg {...base}>
+    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+/** Globo de chat: el aviso llega por mensaje. */
+const Mensaje = () => (
+  <svg {...base}>
+    <path d="M20.5 11.5a8 8 0 0 1-11.6 7.1L3.5 20l1.4-4.9A8 8 0 1 1 20.5 11.5z" />
+    <path d="M8.5 11.5h7M8.5 8.5h4" />
+  </svg>
+);
+
 const MAPA: Record<Icono, () => React.JSX.Element> = {
   fila: Fila,
   dni: Dni,
   gratis: Gratis,
   menores: Menores,
   camara: Camara,
+  ojo: Ojo,
+  mensaje: Mensaje,
 };
 
 export function IconoDato({ nombre }: { nombre: Icono }) {

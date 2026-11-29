@@ -11,12 +11,19 @@ import {
   ARTE,
   COMO_VA_A_SER,
   DATOS_CLAVE,
+  DATOS_REVISION,
   FAQ,
+  FAQ_REVISION,
   GRABACION,
   PREPARACION,
+  REVISION,
 } from "./contenido";
 
-export default function SeccionesCasting() {
+/** Con `cerrado`, quedan la serie, el equipo, qué saber ahora y las
+    preguntas: la consigna de grabación ya no le sirve a nadie. */
+export default function SeccionesCasting({ cerrado = false }: { cerrado?: boolean }) {
+  const datos = cerrado ? DATOS_REVISION : DATOS_CLAVE;
+  const faq = cerrado ? FAQ_REVISION : FAQ;
   return (
     <>
       {/* ── El arte ──────────────────────────────────────────────────
@@ -36,6 +43,7 @@ export default function SeccionesCasting() {
             src800={ARTE.poster800}
             alt={ARTE.alt}
             sizes="(min-width: 720px) 300px, min(72vw, 300px)"
+            sello={cerrado ? REVISION.sello : undefined}
           />
           <div className="cst-arte-copy">
             <h2 className="cst-h2 cst-h2-chico" id="t-arte">
@@ -64,7 +72,7 @@ export default function SeccionesCasting() {
           </h2>
 
           <ul className="cst-datos">
-            {DATOS_CLAVE.map((dato, i) => (
+            {datos.map((dato, i) => (
               <Reveal
                 as="li"
                 key={dato.titulo}
@@ -84,6 +92,8 @@ export default function SeccionesCasting() {
         </div>
       </section>
 
+      {!cerrado && (
+      <>
       {/* ── 3 · Qué grabar ──────────────────────────────────────────────
           La presentación y, después, un camino por perfil. */}
       <section className="cst-seccion" aria-labelledby="t-hacer">
@@ -166,6 +176,9 @@ export default function SeccionesCasting() {
         </div>
       </section>
 
+      </>
+      )}
+
       {/* ── 6 · Preguntas ────────────────────────────────────────────
           <details> nativo: se abre y se cierra sin una línea de
           JavaScript, responde al teclado y al lector de pantalla solo, y
@@ -177,7 +190,7 @@ export default function SeccionesCasting() {
           </h2>
 
           <div className="cst-faq">
-            {FAQ.map((item) => (
+            {faq.map((item) => (
               <details className="cst-faq-item" key={item.pregunta}>
                 <summary className="cst-faq-summary">
                   <h3 className="cst-faq-pregunta">{item.pregunta}</h3>

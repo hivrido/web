@@ -90,7 +90,7 @@ class HomeRytmos(Base):
     def test_llamados_del_hero(self):
         """Con casting abierto, todo lleva al casting; sin él, Avisame abre WhatsApp."""
         page = self.pagina("/")
-        if page.locator(".ry-hero .ry-cd").count():
+        if page.locator(".ry-hero .ry-cd [role=timer]").count():
             ir = page.locator(".ry-hero a", has_text="Mandá tu selftape")
             self.assertEqual(ir.get_attribute("href"), "/casting/")
             self.assertEqual(ir.locator("svg").count(), 1, "lleva la campanita")
@@ -178,6 +178,20 @@ class HomeRytmos(Base):
         self.assertEqual(cuenta.locator("a.ry-cd-link").get_attribute("href"), "/casting/")
         ancho = page.evaluate("document.documentElement.scrollWidth")
         self.assertLessEqual(ancho, 390, "sin desborde lateral en el teléfono")
+
+    def test_casting_cerrado_en_revision(self):
+        """Cerrado el selftape, el hero dice que el equipo está mirando los videos."""
+        page = self.pagina("/", movil=True)
+        panel = page.locator(".ry-hero .ry-rev [role=status]")
+        if panel.count() == 0:
+            self.skipTest("el selftape sigue abierto o ya se retiró")
+        self.assertIn("Estamos mirando cada selftape", panel.text_content())
+        self.assertEqual(panel.locator("a.ry-cd-link").get_attribute("href"), "/casting/")
+        self.assertEqual(page.locator(".ry-hero a", has_text="Mandá tu selftape").count(), 0)
+        self.assertEqual(page.locator(".ry-header a", has_text="Sumate al casting").count(), 0)
+        self.assertIn("En revisión", page.locator(".ry-hero .afiche3d-sello").text_content())
+        self.assertEqual(page.locator(".ry-hero a", has_text="Avisame").count(), 1, "el llamado pasa a ser el estreno")
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390, "sin desborde lateral")
 
     def test_anclas_viejas_llegan_a_su_seccion_en_play(self):
         for ancla in ["series", "peliculas", "proximamente"]:

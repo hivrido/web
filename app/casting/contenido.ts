@@ -91,6 +91,34 @@ export const SELFTAPE = {
 export const AVISO_RESPUESTA =
   "Miramos todos los selftapes y nos comunicamos con las personas seleccionadas por mail o por el WhatsApp que nos dejes. Si no te llamamos no significa que no sirvas: cada personaje tiene una edad y un perfil, y muchas veces la búsqueda se reabre.";
 
+/* ── Después del cierre ─────────────────────────────────────────────────
+   Pasado RYTMOS.casting.cierre, el build muestra esto en lugar de la
+   convocatoria: en la home (Revision.tsx) y en /casting. No promete fechas
+   ni cantidades que no tenemos: dice qué está pasando y cómo sigue. */
+
+export type Etapa = { titulo: string; detalle: string; estado: "hecho" | "en-curso" | "pendiente" };
+
+export const REVISION = {
+  estado: "Selftapes en revisión",
+  cerro: "Cerró sáb 28/11 · 22 hs",
+  titulo: "Estamos mirando cada selftape",
+  texto:
+    "La convocatoria cerró. El equipo de casting está viendo, uno por uno, todos los videos que llegaron.",
+  /* La página de /casting, ya cerrada. */
+  kicker: "Casting cerrado",
+  antetitulo: "En revisión",
+  lead: `El casting por selftape de ${CONVOCATORIA.serie} cerró el ${CONVOCATORIA.cierre}. Ahora el equipo de casting, con la dirección de ${CONVOCATORIA.direccion}, está mirando uno por uno todos los videos que llegaron.`,
+  etapas: [
+    { titulo: "Recepción", detalle: "Cerró el sábado 28/11 a las 22 hs", estado: "hecho" },
+    { titulo: "Revisión", detalle: "El equipo mira cada video completo", estado: "en-curso" },
+    { titulo: "Contacto", detalle: "Escribimos a las personas seleccionadas", estado: "pendiente" },
+  ] satisfies Etapa[],
+  enlace: "Cómo sigue el casting",
+  sello: "En revisión",
+  avisame: "Avisame del estreno",
+  puntos: ["Cerró sáb 28/11 · 22 hs", "Selftapes en revisión", "Gratis, siempre", `Dirección de casting: ${CONVOCATORIA.direccion}`],
+} as const;
+
 /* ── El arte ────────────────────────────────────────────────────────── */
 
 export const ARTE = {
@@ -106,7 +134,7 @@ export const ARTE = {
 
 /* ── 2 · Datos clave ────────────────────────────────────────────────────── */
 
-export type Icono = "fila" | "dni" | "gratis" | "menores" | "camara";
+export type Icono = "fila" | "dni" | "gratis" | "menores" | "camara" | "ojo" | "mensaje";
 
 export const DATOS_CLAVE: {
   icono: Icono;
@@ -137,6 +165,35 @@ export const DATOS_CLAVE: {
     titulo: "Menores de 18",
     texto:
       "Pueden mandar su selftape con autorización de su madre, padre o responsable. Poné sus datos en el mail.",
+  },
+];
+
+/** Lo que hay que saber con el casting ya cerrado. */
+export const DATOS_REVISION: typeof DATOS_CLAVE = [
+  {
+    icono: "camara",
+    titulo: "Ya no se reciben videos",
+    texto:
+      "La convocatoria por selftape cerró el sábado 28 de noviembre a las 22 hs. Todos los que llegaron hasta esa hora están en revisión.",
+  },
+  {
+    icono: "ojo",
+    titulo: "Miramos todos",
+    texto:
+      "El equipo de casting ve cada video completo, uno por uno. Lleva su tiempo: preferimos hacerlo bien.",
+  },
+  {
+    icono: "mensaje",
+    titulo: "Te contactamos nosotros",
+    texto:
+      "Si quedás seleccionadx, te escribimos por mail o al WhatsApp que dejaste. No hace falta que vuelvas a mandar el video.",
+  },
+  {
+    icono: "gratis",
+    titulo: "Es gratis, siempre",
+    texto:
+      "Nadie de la producción te va a pedir plata para avanzar en el casting. Si alguien lo hace en nuestro nombre, es mentira.",
+    destacado: true,
   },
 ];
 
@@ -256,6 +313,28 @@ export const FAQ: { pregunta: string; respuesta: string }[] = [
   },
 ];
 
+/** Las preguntas con el casting ya cerrado. */
+export const FAQ_REVISION: typeof FAQ = [
+  {
+    pregunta: "¿Todavía puedo mandar mi selftape?",
+    respuesta:
+      "No. La convocatoria por selftape cerró el sábado 28 de noviembre a las 22 hs. Las próximas convocatorias de Hivrido se anuncian en esta página y en nuestro Instagram.",
+  },
+  {
+    pregunta: "¿Les llegó mi video?",
+    respuesta: `Si lo mandaste a ${MAIL} antes del cierre, está entre los que estamos mirando. Si mandaste un link de Drive o WeTransfer, fijate que siga activo y con acceso abierto: si no lo podemos abrir, no lo podemos ver.`,
+  },
+  {
+    pregunta: "¿Cuándo me avisan?",
+    respuesta: AVISO_RESPUESTA,
+  },
+  {
+    pregunta: "¿Cuánto cuesta?",
+    respuesta:
+      "Nada. Nunca. No cobramos por participar, ni por el casting, ni por cursos, ni por fotos. Si alguien te cobra diciendo que es de la producción, no es de la producción.",
+  },
+];
+
 /* ── Metadata ───────────────────────────────────────────────────────────── */
 
 export const SEO = {
@@ -266,4 +345,12 @@ export const SEO = {
   /* El que se ve al pegar el link en WhatsApp. Sale de scripts/build-casting-assets.mjs. */
   ogImage: "/images/casting/casting-rytmos-selftape.jpg",
   ogImageAlt: "Casting abierto de RYTMOS, serie argentina",
+} as const;
+
+/** La metadata con el casting cerrado: la imagen para compartir es la misma. */
+export const SEO_REVISION = {
+  title: "Casting RYTMOS: selftapes en revisión, serie argentina | Hivrido",
+  share: "Casting RYTMOS: estamos mirando cada selftape | Hivrido",
+  description:
+    "El casting por selftape de RYTMOS, serie argentina de Hivrido PLAY, cerró el 28 de noviembre. El equipo de casting, con la dirección de Malena Luchetti, está revisando todos los videos.",
 } as const;

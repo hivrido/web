@@ -17,6 +17,7 @@ export default function Afiche3D({
   sizes,
   href,
   prioridad = false,
+  sello,
   className = "",
 }: {
   src400: string;
@@ -26,6 +27,9 @@ export default function Afiche3D({
   /** Si se pasa, el afiche es un link. */
   href?: string;
   prioridad?: boolean;
+  /** Un sello cruzado sobre el afiche: "En revisión" cuando la convocatoria
+      cerró. Es texto real, así que también lo lee el lector de pantalla. */
+  sello?: string;
   className?: string;
 }) {
   const escena = useRef<HTMLDivElement>(null);
@@ -70,11 +74,17 @@ export default function Afiche3D({
     <>
       {img}
       <span className="afiche3d-brillo" aria-hidden="true" />
+      {sello && (
+        <span className="afiche3d-sello">
+          <span className="afiche3d-sello-punto" aria-hidden="true" />
+          {sello}
+        </span>
+      )}
     </>
   );
 
   return (
-    <div ref={escena} className={`afiche3d ${className}`}>
+    <div ref={escena} className={`afiche3d${sello ? " has-sello" : ""} ${className}`}>
       <div className="afiche3d-flota">
         {href ? (
           <Link ref={pieza as React.Ref<HTMLAnchorElement>} href={href} className="afiche3d-pieza luz-borde" data-medir="afiche_click" data-medir-destino={href}>

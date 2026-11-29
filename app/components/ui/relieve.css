@@ -85,6 +85,56 @@
   mix-blend-mode: screen;
   pointer-events: none;
 }
+/* El sello: una cinta de vidrio cruzada sobre el afiche, con el punto que
+   late como el "en vivo" del contador. El afiche se apaga un poco debajo
+   para que se lea que la convocatoria ya no está abierta. */
+.afiche3d.has-sello .afiche3d-pieza img { filter: saturate(0.55) brightness(0.62); transition: filter 0.6s ease; }
+.afiche3d.has-sello .afiche3d-pieza:hover img { filter: saturate(0.8) brightness(0.8); }
+.afiche3d-sello {
+  position: absolute;
+  z-index: 3;
+  left: -6%;
+  right: -6%;
+  top: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 10px;
+  transform: rotate(-9deg) translateZ(30px);
+  background: linear-gradient(90deg, rgba(18, 11, 28, 0.82), rgba(42, 24, 62, 0.9) 50%, rgba(18, 11, 28, 0.82));
+  border-block: 1px solid rgba(220, 185, 90, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 18px 40px -12px rgba(0, 0, 0, 0.9), 0 0 32px -6px rgba(172, 79, 198, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-family: var(--hp-mono, ui-monospace, monospace);
+  font-size: clamp(12px, 1.3vw, 15px);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #f3e6c4;
+  text-shadow: 0 0 14px rgba(220, 185, 90, 0.45);
+  white-space: nowrap;
+}
+.afiche3d-sello-punto {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c26bd9;
+  box-shadow: 0 0 10px #c26bd9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .afiche3d-sello-punto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid #c26bd9;
+    animation: afiche3d-pulso 1.6s ease-out infinite;
+  }
+}
+@keyframes afiche3d-pulso { from { transform: scale(1); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .afiche3d-flota { animation: afiche3d-flota 8s ease-in-out infinite; }
   .afiche3d-brillo { animation: afiche3d-brillo 6s ease-in-out 1.5s infinite; }
