@@ -1,7 +1,7 @@
 /**
  * El equipo de RYTMOS: tarjetas en relieve con la luz de la casa recorriendo
- * el borde, cada una al Instagram de la persona. La primera —quien crea la
- * serie— va destacada, más grande. Lo usan la home y /casting; los datos
+ * el borde, cada una al Instagram de la persona. Las marcadas `principal`
+ * —quien crea la serie y su socia— van destacadas, más grandes, lado a lado. Lo usan la home y /casting; los datos
  * viven en app/lib/rytmos.ts.
  *
  * Las fotos son las de perfil de Instagram de cada uno (150 px: alcanzan
