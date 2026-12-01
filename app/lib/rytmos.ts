@@ -159,7 +159,7 @@ export const RYTMOS: Rytmos = {
   equipo: [
     { nombre: "Lucas Ariel Manzano", rol: "Creador", instagram: "hivrido.product.x1_ok", foto: "/images/rytmos/equipo/lucas-manzano.webp", principal: true },
     /* Socia de Lucas: va destacada a su lado. Avatar recortado de su retrato de estudio. */
-    { nombre: "Jaqueline Grisolia", rol: "Fundadora", instagram: "jaquelinegrisolia", foto: "/images/rytmos/equipo/jaqueline-grisolia.webp", principal: true },
+    { nombre: "Jaqueline Grisolia", rol: "Dirección artística", instagram: "jaquelinegrisolia", foto: "/images/rytmos/equipo/jaqueline-grisolia.webp", principal: true },
     /* Así escribe su nombre en Instagram, con tilde. */
     { nombre: "Leandro Domé", rol: "Cofundador", instagram: "leandro_dome", foto: "/images/rytmos/equipo/leandro-dome.webp" },
     { nombre: "Malena Luchetti", rol: "Dirección de casting", instagram: "malenaluchetti", foto: "/images/rytmos/equipo/malena-luchetti.webp" },

@@ -18,7 +18,7 @@ import { whatsapp } from "../lib/contacto";
  * bloque de colmena.
  *
  * Desde el 01/12/2026 la grilla suma a Jaqueline Grisolia, socia de Hivrido
- * y fundadora de RYTMOS. La promesa sigue siendo la misma: una sola persona
+ * y directora artística. La promesa sigue siendo la misma: una sola persona
  * a cargo de cada proyecto, sin cadena de proveedores en el medio.
  */
 
@@ -70,7 +70,7 @@ const CONTENT: LandingContent = {
     <>
       Hivrido lo dirigen <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
       <strong>ingeniero en prompt</strong>, y su socia <strong>Jaqueline Grisolia</strong>,
-      <strong>directora artística</strong> y fundadora de RYTMOS. Las dos mitades del
+      <strong>directora artística</strong>. Las dos mitades del
       oficio en la misma casa: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
       convierte en un sistema que escala. No trabajamos con equipos tercerizados: el
@@ -155,7 +155,7 @@ const CONTENT: LandingContent = {
       num: ".02",
       titulo: "Jaqueline Grisolia",
       tags: ["Directora artística", "Actriz", "Modelo", "Creadora de contenido"],
-      desc: "Socia de Hivrido, directora artística y fundadora de RYTMOS, la serie que la casa produce para PLAY. Actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
+      desc: "Socia y directora artística de Hivrido. Actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
       img: "/images/team/jaqueline-grisolia.webp",
     },
   ],
@@ -200,7 +200,7 @@ export default function EquipoPage() {
               "@type": "Person",
               "@id": `${SITE}/equipo/#jaqueline-grisolia`,
               name: "Jaqueline Grisolia",
-              jobTitle: "Directora artística de Hivrido y fundadora de RYTMOS",
+              jobTitle: "Directora artística de Hivrido",
               description: "Actriz, modelo y creadora de contenido: beauty, moda, lifestyle y fitness.",
               worksFor: { "@id": `${SITE}/#organization` },
               url: `${SITE}/equipo/`,
