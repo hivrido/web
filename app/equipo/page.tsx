@@ -17,10 +17,9 @@ import { whatsapp } from "../lib/contacto";
  * equipo; y la lista con modal queda para las disciplinas que cubre. Sin
  * bloque de colmena.
  *
- * El argumento dejó de ser "dos perfiles complementarios" y pasó a ser uno
- * solo que cubre las dos mitades del oficio. No es un recorte: para quien
- * contrata, una sola cabeza a cargo de la dirección y del sistema es menos
- * teléfono descompuesto, y esa es la promesa que la página sostiene.
+ * Desde el 01/12/2026 la grilla suma a Jaqueline Grisolia, socia de Hivrido
+ * y fundadora de RYTMOS. La promesa sigue siendo la misma: una sola persona
+ * a cargo de cada proyecto, sin cadena de proveedores en el medio.
  */
 
 const WA = whatsapp("Hola Hivrido! Quiero hablar con el equipo.");
@@ -65,9 +64,9 @@ const CONTENT: LandingContent = {
   title: { eyebrow: "Cómo trabajamos", lines: ["Las dos mitades", "del oficio"] },
   lead: (
     <>
-      Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
-      <strong>ingeniero en prompt</strong>. Un solo perfil que cubre las dos mitades
-      del oficio: la <strong>dirección creativa</strong> que pone lo emocional en cada
+      Hivrido lo dirigen <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
+      <strong>ingeniero en prompt</strong>, y su socia <strong>Jaqueline Grisolia</strong>,
+      fundadora de RYTMOS. Las dos mitades del oficio en la misma casa: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
       convierte en un sistema que escala. No trabajamos con equipos tercerizados: el
       que te atiende es el que hace.
@@ -129,7 +128,7 @@ const CONTENT: LandingContent = {
       stat: ["24 h", "Propuesta concreta el mismo día"],
     },
   ],
-  /* La grilla con imágenes es la única del recorrido: acá va la persona. */
+  /* La grilla con imágenes es la única del recorrido: acá van las personas. */
   trabajos: [
     {
       num: ".01",
@@ -137,6 +136,13 @@ const CONTENT: LandingContent = {
       tags: ["CEO", "Ingeniero en Prompt", "Dirección"],
       desc: "Ingeniero en prompt, creative developer y estratega. Dirige la parte creativa y construye la capa tecnológica: plataformas de inteligencia artificial y colmenas de agentes que amplifican la creatividad y la convierten en sistemas que escalan.",
       img: "/images/team/2.jpg",
+    },
+    {
+      num: ".02",
+      titulo: "Jaqueline Grisolia",
+      tags: ["Socia", "Fundadora", "RYTMOS"],
+      desc: "Socia de Hivrido y fundadora de RYTMOS, la serie que la casa produce para PLAY.",
+      img: "/images/team/jaqueline-grisolia.webp",
     },
   ],
   trabajosTitle: { eyebrow: "Equipo", lines: ["Quién", "está detrás"] },
@@ -176,6 +182,15 @@ export default function EquipoPage() {
               worksFor: { "@id": `${SITE}/#organization` },
               url: `${SITE}/equipo/`,
             },
+            {
+              "@type": "Person",
+              "@id": `${SITE}/equipo/#jaqueline-grisolia`,
+              name: "Jaqueline Grisolia",
+              jobTitle: "Socia de Hivrido y fundadora de RYTMOS",
+              worksFor: { "@id": `${SITE}/#organization` },
+              url: `${SITE}/equipo/`,
+              sameAs: ["https://www.instagram.com/jaquelinegrisolia/"],
+            },
             migas([["Hivrido", "/web/"], ["Equipo", "/equipo/"]]),
           ],
         }}
@@ -191,7 +206,7 @@ export default function EquipoPage() {
           <Hive />
           <HMark className="dw-hero-mark" />
           <div className="section-container">
-            <p className="dw-hero-eyebrow">Equipo · Lucas Ariel Manzano</p>
+            <p className="dw-hero-eyebrow">Equipo · Lucas Ariel Manzano y Jaqueline Grisolia</p>
 
             <h1 className="dw-hero-title">
               No seguimos tendencias,
