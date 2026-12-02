@@ -27,7 +27,7 @@ const WA = whatsapp("Hola Hivrido! Quiero hablar con el equipo.");
 export const metadata: Metadata = {
   title: "Equipo | Lucas Ariel Manzano y Jaqueline Grisolia | Hivrido",
   description:
-    "Hivrido lo dirigen Lucas Ariel Manzano, CEO e ingeniero en prompt, y Jaqueline Grisolia, directora artística, actriz y modelo. Dirección creativa, imagen e inteligencia artificial detrás de cada proyecto.",
+    "Hivrido lo dirigen sus dos CEO: Lucas Ariel Manzano, ingeniero en prompt, y Jaqueline Grisolia, directora artística, actriz y modelo. Dirección creativa, imagen e inteligencia artificial detrás de cada proyecto.",
   keywords: [
     "equipo hivrido",
     "Lucas Ariel Manzano",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Equipo | Hivrido",
     description:
-      "Lucas Ariel Manzano, CEO e ingeniero en prompt, y Jaqueline Grisolia, directora artística. Dirección creativa, imagen e IA en la misma casa.",
+      "Lucas Ariel Manzano y Jaqueline Grisolia, CEO de Hivrido: ingeniería en prompt y dirección artística. Dirección creativa, imagen e IA en la misma casa.",
     url: "https://hivrido.com/equipo/",
     siteName: "Hivrido",
     locale: "es_AR",
@@ -68,8 +68,8 @@ const CONTENT: LandingContent = {
   title: { eyebrow: "Cómo trabajamos", lines: ["Las dos mitades", "del oficio"] },
   lead: (
     <>
-      Hivrido lo dirigen <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
-      <strong>ingeniero en prompt</strong>, y su socia <strong>Jaqueline Grisolia</strong>,
+      Hivrido lo dirigen sus dos CEO: <strong>Lucas Ariel Manzano</strong>,{" "}
+      <strong>ingeniero en prompt</strong>, y <strong>Jaqueline Grisolia</strong>,{" "}
       <strong>directora artística</strong>. Las dos mitades del
       oficio en la misma casa: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
@@ -154,8 +154,8 @@ const CONTENT: LandingContent = {
     {
       num: ".02",
       titulo: "Jaqueline Grisolia",
-      tags: ["Directora artística", "Actriz", "Modelo", "Creadora de contenido"],
-      desc: "Directora artística, actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
+      tags: ["CEO", "Directora artística", "Actriz", "Modelo", "Creadora de contenido"],
+      desc: "CEO y directora artística, actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
       img: "/images/team/jaqueline-grisolia.webp",
     },
   ],
@@ -200,7 +200,7 @@ export default function EquipoPage() {
               "@type": "Person",
               "@id": `${SITE}/equipo/#jaqueline-grisolia`,
               name: "Jaqueline Grisolia",
-              jobTitle: "Directora artística de Hivrido",
+              jobTitle: "CEO y directora artística de Hivrido",
               description: "Actriz, modelo y creadora de contenido: beauty, moda, lifestyle y fitness.",
               worksFor: { "@id": `${SITE}/#organization` },
               url: `${SITE}/equipo/`,
@@ -230,9 +230,9 @@ export default function EquipoPage() {
             </h1>
 
             <p className="dw-hero-text">
-              Hivrido lo dirigen <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
-              <strong>ingeniero en prompt</strong>, y <strong>Jaqueline Grisolia</strong>,
-              su <strong>directora artística</strong>: dirección creativa, imagen e
+              Hivrido lo dirigen sus dos CEO: <strong>Lucas Ariel Manzano</strong>,{" "}
+              <strong>ingeniero en prompt</strong>, y <strong>Jaqueline Grisolia</strong>,{" "}
+              <strong>directora artística</strong>: dirección creativa, imagen e
               inteligencia artificial trabajando sobre la misma pieza. El que te atiende
               es el que hace.
             </p>
