@@ -126,17 +126,19 @@ html[data-precarga] .ry-hero *::after { animation-play-state: paused !important;
 @media (max-width: 380px) {
   .ry-play-largo { display: none; }
 }
-.ry-burger {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--hp-border-strong);
-  background: rgba(18, 18, 20, 0.5);
-  transition: border-color 0.25s var(--hp-ease);
+/* El botón del menú es el del resto del sitio: pegado al borde derecho y a
+   todo el alto de la barra. Es un <button>, así que se le saca el borde y la
+   tipografía del navegador. Con el menú abierto el header sube por encima del
+   cajón, como en /equipo, para que el mismo botón lo cierre. */
+.ry .nav-btn-wrap {
+  height: var(--hp-header-h);
+  margin-right: calc(-1 * var(--hp-gutter));
+  border: 0;
+  border-left: 1px solid var(--border);
+  color: inherit;
+  font: inherit;
 }
-.ry-burger:hover { border-color: color-mix(in srgb, var(--hp-neon) 70%, transparent); }
+.ry-header.menu-abierto { z-index: 170; }
 /* El cajón del menú, que en PLAY es solo del teléfono, acá abre en todas
    las pantallas: es el mapa completo del sitio. */
 @media (min-width: 769px) {
@@ -144,15 +146,10 @@ html[data-precarga] .ry-hero *::after { animation-play-state: paused !important;
   .ry.mp-app .nav-overlay-bg { display: flex; }
   .ry.mp-app .nav-overlay-bg { display: block; }
 }
-/* Cuerpo chico, peso normal y tracking abierto, como el menú del resto del
-   sitio: con display grande y negrita cada ítem se partía en dos líneas. */
-.ry .nav-menu a {
-  font-size: clamp(0.92rem, 3.8vw, 1.02rem);
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  padding: 8px 0;
-  white-space: nowrap;
-}
+/* El contenido del cajón, centrado como en el resto del sitio: allá lo
+   hereda del body (globals.css); PLAY alinea a la izquierda cada elemento
+   uno por uno (`:where(.mp-app) *`), así que no alcanza con el contenedor. */
+.ry .nav-drawer, .ry .nav-drawer * { text-align: center; }
 
 /* ── HERO ── */
 .ry-hero {

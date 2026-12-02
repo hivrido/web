@@ -39,7 +39,7 @@ export default function RytmosHeader({
 
   return (
     <>
-      <header className={`hp-header ry-header${scrolled ? " is-scrolled" : ""}`}>
+      <header className={`hp-header ry-header${scrolled ? " is-scrolled" : ""}${abierto ? " menu-abierto" : ""}`}>
         <Link href="/" onClick={(e) => jumpTo(e, "/")} className="hp-logo" aria-label="Hivrido, inicio">
           <LogoAnimated height={22} delay={300} />
         </Link>
@@ -67,13 +67,23 @@ export default function RytmosHeader({
               Play
             </Link>
           )}
-          <button type="button" className="ry-burger" onClick={() => setAbierto(true)} aria-expanded={abierto} aria-controls="ry-menu" aria-label="Abrir el menú">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+          {/* El mismo botón que el header del resto del sitio (globals.css,
+              `.nav-btn-*`): queda encima del cajón y lo abre y lo cierra. */}
+          <button
+            type="button"
+            className={`nav-btn-wrap${abierto ? " open" : ""}`}
+            onClick={() => setAbierto((v) => !v)}
+            aria-expanded={abierto}
+            aria-controls="ry-menu"
+            aria-label={abierto ? "Cerrar el menú" : "Abrir el menú"}
+          >
+            <span className="nav-btn-text">{abierto ? "Cerrar" : "Menu"}</span>
+            <span className="nav-btn-lines" aria-hidden="true"><span /><span /><span /></span>
           </button>
         </div>
       </header>
 
-      <PlayMenu id="ry-menu" open={abierto} onClose={cerrar} items={menu} title="Todo Hivrido" />
+      <PlayMenu id="ry-menu" open={abierto} onClose={cerrar} items={menu} title="Navegación" conCierre={false} />
     </>
   );
 }

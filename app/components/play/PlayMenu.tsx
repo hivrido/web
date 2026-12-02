@@ -14,7 +14,9 @@
  * menú en el teléfono. En escritorio no se muestra: play.css decide eso.
  *
  * La home de RYTMOS usa este mismo cajón con su propia lista (el mapa de
- * app/lib/mapa.ts) y ahí sí se abre también en escritorio.
+ * app/lib/mapa.ts) y ahí sí se abre también en escritorio. Ahí lo abre y lo
+ * cierra el botón "Menu / Cerrar" del header, como en el resto del sitio, y
+ * el cajón no lleva cierre propio (`conCierre={false}`).
  */
 
 import { useEffect, useRef } from "react";
@@ -42,21 +44,26 @@ export default function PlayMenu({
   items = ITEMS,
   title = "Hivrido PLAY",
   id,
+  conCierre = true,
 }: {
   open: boolean;
   onClose: () => void;
   items?: MenuItem[];
   title?: string;
   id?: string;
+  /** Sin la X propia: lo cierra el mismo botón del header que lo abrió. */
+  conCierre?: boolean;
 }) {
   const cierre = useRef<HTMLButtonElement>(null);
+  const cajon = useRef<HTMLElement>(null);
 
   /* Escape cierra, como en los paneles del anillo. Al abrir, el foco entra
      al cajón; al cerrar vuelve a donde estaba (el botón que lo abrió). */
   useEffect(() => {
     if (!open) return;
     const antes = document.activeElement as HTMLElement | null;
-    cierre.current?.focus({ preventScroll: true });
+    const destino = cierre.current ?? cajon.current?.querySelector("a");
+    destino?.focus({ preventScroll: true });
     return () => antes?.focus?.({ preventScroll: true });
   }, [open]);
 
@@ -71,8 +78,8 @@ export default function PlayMenu({
     <>
       <div className={`nav-overlay-bg${open ? " open" : ""}`} onClick={close} />
 
-      <nav id={id} className={`nav-drawer${open ? " open" : ""}`} aria-label="Navegación">
-        <button
+      <nav ref={cajon} id={id} className={`nav-drawer${open ? " open" : ""}`} aria-label="Navegación">
+        {conCierre && <button
           ref={cierre}
           type="button"
           className="mp-drawer-close"
@@ -83,7 +90,7 @@ export default function PlayMenu({
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
-        </button>
+        </button>}
 
         <div className="nav-title-dec">{title}</div>
         <ul className="nav-menu">
