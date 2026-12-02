@@ -155,7 +155,7 @@ const CONTENT: LandingContent = {
       num: ".02",
       titulo: "Jaqueline Grisolia",
       tags: ["Directora artística", "Actriz", "Modelo", "Creadora de contenido"],
-      desc: "Socia y directora artística de Hivrido. Actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
+      desc: "Directora artística, actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
       img: "/images/team/jaqueline-grisolia.webp",
     },
   ],
