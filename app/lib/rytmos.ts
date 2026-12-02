@@ -161,7 +161,7 @@ export const RYTMOS: Rytmos = {
     /* Socia de Lucas: va destacada a su lado. Avatar recortado de su retrato de estudio. */
     { nombre: "Jaqueline Grisolia", rol: "Dirección artística", instagram: "jaquelinegrisolia", foto: "/images/rytmos/equipo/jaqueline-grisolia.webp", principal: true },
     /* Así escribe su nombre en Instagram, con tilde. */
-    { nombre: "Leandro Domé", rol: "Cofundador", instagram: "leandro_dome", foto: "/images/rytmos/equipo/leandro-dome.webp" },
+    { nombre: "Leandro Domé", rol: "Organizador", instagram: "leandro_dome", foto: "/images/rytmos/equipo/leandro-dome.webp" },
     { nombre: "Malena Luchetti", rol: "Dirección de casting", instagram: "malenaluchetti", foto: "/images/rytmos/equipo/malena-luchetti.webp" },
     { nombre: "Joaquín Pramori", rol: "Logística & eventos", instagram: "jokospramori", foto: "/images/rytmos/equipo/joaquin-pramori.webp" },
   ],
