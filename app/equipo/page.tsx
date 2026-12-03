@@ -17,17 +17,18 @@ import { whatsapp } from "../lib/contacto";
  * equipo; y la lista con modal queda para las disciplinas que cubre. Sin
  * bloque de colmena.
  *
- * Desde el 01/12/2026 la grilla suma a Jaqueline Grisolia, socia de Hivrido
- * y directora artística. La promesa sigue siendo la misma: una sola persona
- * a cargo de cada proyecto, sin cadena de proveedores en el medio.
+ * El argumento dejó de ser "dos perfiles complementarios" y pasó a ser uno
+ * solo que cubre las dos mitades del oficio. No es un recorte: para quien
+ * contrata, una sola cabeza a cargo de la dirección y del sistema es menos
+ * teléfono descompuesto, y esa es la promesa que la página sostiene.
  */
 
 const WA = whatsapp("Hola Hivrido! Quiero hablar con el equipo.");
 
 export const metadata: Metadata = {
-  title: "Equipo | Lucas Ariel Manzano y Jaqueline Grisolia | Hivrido",
+  title: "Equipo | Lucas Ariel Manzano, Ingeniero en Prompt | Hivrido",
   description:
-    "Hivrido lo dirigen sus dos CEO: Lucas Ariel Manzano, ingeniero en prompt, y Jaqueline Grisolia, directora artística, actriz y modelo. Dirección creativa, imagen e inteligencia artificial detrás de cada proyecto.",
+    "Hivrido lo dirige Lucas Ariel Manzano, CEO e ingeniero en prompt. Dirección creativa e ingeniería de inteligencia artificial en la misma cabeza, detrás de cada proyecto.",
   keywords: [
     "equipo hivrido",
     "Lucas Ariel Manzano",
@@ -35,15 +36,12 @@ export const metadata: Metadata = {
     "ingeniero en prompt",
     "prompt engineer argentina",
     "dirección creativa",
-    "Jaqueline Grisolia",
-    "directora artística",
-    "actriz y modelo",
   ],
   alternates: { canonical: "/equipo/" },
   openGraph: {
     title: "Equipo | Hivrido",
     description:
-      "Lucas Ariel Manzano y Jaqueline Grisolia, CEO de Hivrido: ingeniería en prompt y dirección artística. Dirección creativa, imagen e IA en la misma casa.",
+      "Lucas Ariel Manzano, CEO e ingeniero en prompt de Hivrido. Dirección creativa e ingeniería de IA en la misma cabeza.",
     url: "https://hivrido.com/equipo/",
     siteName: "Hivrido",
     locale: "es_AR",
@@ -57,7 +55,6 @@ const CONTENT: LandingContent = {
   ticker: [
     "Dirección creativa",
     "Dirección de actores",
-    "Dirección artística",
     "Inteligencia artificial",
     "Estrategia",
     "Producción audiovisual",
@@ -68,10 +65,9 @@ const CONTENT: LandingContent = {
   title: { eyebrow: "Cómo trabajamos", lines: ["Las dos mitades", "del oficio"] },
   lead: (
     <>
-      Hivrido lo dirigen sus dos CEO: <strong>Lucas Ariel Manzano</strong>,{" "}
-      <strong>ingeniero en prompt</strong>, y <strong>Jaqueline Grisolia</strong>,{" "}
-      <strong>directora artística</strong>. Las dos mitades del
-      oficio en la misma casa: la <strong>dirección creativa</strong> que pone lo emocional en cada
+      Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
+      <strong>ingeniero en prompt</strong>. Un solo perfil que cubre las dos mitades
+      del oficio: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
       convierte en un sistema que escala. No trabajamos con equipos tercerizados: el
       que te atiende es el que hace.
@@ -98,15 +94,6 @@ const CONTENT: LandingContent = {
     },
     {
       num: "03",
-      title: "Dirección artística",
-      tags: ["Imagen", "Moda", "Beauty"],
-      desc: "Imagen, estilo y presencia frente a cámara, con la mirada de quien actúa, modela y crea contenido.",
-      headline: "La imagen también cuenta la historia.",
-      body: "La dirección artística de Hivrido la lleva Jaqueline Grisolia: actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness. Esa experiencia delante de cámara define el look de cada pieza —estilismo, maquillaje, vestuario, encuadre y actitud— para que la imagen diga lo mismo que el guion.",
-      stat: ["Delante y detrás", "De cámara, en cada pieza"],
-    },
-    {
-      num: "04",
       title: "Ingeniería en prompt",
       tags: ["Prompt", "Agentes", "Automatización"],
       desc: "Plataformas de IA que amplifican la creatividad y la convierten en sistemas de crecimiento, sin resignar autoría.",
@@ -115,7 +102,7 @@ const CONTENT: LandingContent = {
       stat: ["PUNY", "El motor que corre dentro de Hivrido"],
     },
     {
-      num: "05",
+      num: "04",
       title: "Estrategia y growth",
       tags: ["Posicionamiento", "Campañas", "Datos"],
       desc: "Que lo que se produce llegue a quien tiene que llegar, y que se pueda medir contra un número real.",
@@ -124,7 +111,7 @@ const CONTENT: LandingContent = {
       stat: ["Medible", "Cada campaña contra su costo real"],
     },
     {
-      num: "06",
+      num: "05",
       title: "Producción integral",
       tags: ["Rodaje", "Post", "Entrega"],
       desc: "Equipo propio para llevar un proyecto de la idea a la entrega, sin cadena de proveedores en el medio.",
@@ -133,7 +120,7 @@ const CONTENT: LandingContent = {
       stat: ["4K / RAW", "Terminación de nivel broadcast"],
     },
     {
-      num: "07",
+      num: "06",
       title: "Cómo trabajamos",
       tags: ["Directo", "Rápido", "Sin vueltas"],
       desc: "Respuesta el mismo día, alcance y precio por escrito antes de empezar, y una sola persona a cargo de tu proyecto.",
@@ -142,7 +129,7 @@ const CONTENT: LandingContent = {
       stat: ["24 h", "Propuesta concreta el mismo día"],
     },
   ],
-  /* La grilla con imágenes es la única del recorrido: acá van las personas. */
+  /* La grilla con imágenes es la única del recorrido: acá va la persona. */
   trabajos: [
     {
       num: ".01",
@@ -150,13 +137,6 @@ const CONTENT: LandingContent = {
       tags: ["CEO", "Ingeniero en Prompt", "Dirección"],
       desc: "Ingeniero en prompt, creative developer y estratega. Dirige la parte creativa y construye la capa tecnológica: plataformas de inteligencia artificial y colmenas de agentes que amplifican la creatividad y la convierten en sistemas que escalan.",
       img: "/images/team/2.jpg",
-    },
-    {
-      num: ".02",
-      titulo: "Jaqueline Grisolia",
-      tags: ["CEO", "Directora artística", "Actriz", "Modelo", "Creadora de contenido"],
-      desc: "CEO y directora artística, actriz, modelo y creadora de contenido en beauty, moda, lifestyle y fitness: trae a cada proyecto la mirada de quien está delante de cámara y la convierte en imagen, estilo y presencia.",
-      img: "/images/team/jaqueline-grisolia.webp",
     },
   ],
   trabajosTitle: { eyebrow: "Equipo", lines: ["Quién", "está detrás"] },
@@ -196,16 +176,6 @@ export default function EquipoPage() {
               worksFor: { "@id": `${SITE}/#organization` },
               url: `${SITE}/equipo/`,
             },
-            {
-              "@type": "Person",
-              "@id": `${SITE}/equipo/#jaqueline-grisolia`,
-              name: "Jaqueline Grisolia",
-              jobTitle: "CEO y directora artística de Hivrido",
-              description: "Actriz, modelo y creadora de contenido: beauty, moda, lifestyle y fitness.",
-              worksFor: { "@id": `${SITE}/#organization` },
-              url: `${SITE}/equipo/`,
-              sameAs: ["https://www.instagram.com/jaquelinegrisolia/"],
-            },
             migas([["Hivrido", "/web/"], ["Equipo", "/equipo/"]]),
           ],
         }}
@@ -221,7 +191,7 @@ export default function EquipoPage() {
           <Hive />
           <HMark className="dw-hero-mark" />
           <div className="section-container">
-            <p className="dw-hero-eyebrow">Equipo · Lucas Ariel Manzano y Jaqueline Grisolia</p>
+            <p className="dw-hero-eyebrow">Equipo · Lucas Ariel Manzano</p>
 
             <h1 className="dw-hero-title">
               No seguimos tendencias,
@@ -230,11 +200,10 @@ export default function EquipoPage() {
             </h1>
 
             <p className="dw-hero-text">
-              Hivrido lo dirigen sus dos CEO: <strong>Lucas Ariel Manzano</strong>,{" "}
-              <strong>ingeniero en prompt</strong>, y <strong>Jaqueline Grisolia</strong>,{" "}
-              <strong>directora artística</strong>: dirección creativa, imagen e
-              inteligencia artificial trabajando sobre la misma pieza. El que te atiende
-              es el que hace.
+              Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
+              <strong>ingeniero en prompt</strong>: dirección creativa e inteligencia
+              artificial trabajando sobre la misma pieza. El que te atiende es el que
+              hace.
             </p>
 
             <div className="dw-hero-actions">
