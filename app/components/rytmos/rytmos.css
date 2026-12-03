@@ -28,14 +28,12 @@
 /* ── FONDOS ──
    Cada sección tiene el suyo, animado y distinto, en la misma paleta:
    - hero: colmena 3D (WebGL), aurora y conos de luz;
-   - equipo: la colmena 3D, como el hero, con un resplandor que respira;
    - hub: halo cónico que gira muy lento, y cada puerta con su dibujo
      animado en SVG (PuertaFondo.tsx).
    Todo anima transform u opacity (lo hace la GPU, sin repintar). Con
    movimiento reducido quedan quietos. */
 .ry-hero-hive { opacity: 0.6; }
 
-.ry-fondo-colmena,
 .ry-hub { overflow: clip; isolation: isolate; }
 /* Cada fondo vive en una capa que se funde arriba y abajo: así no hay
    costura entre una sección y la siguiente. */
@@ -47,18 +45,6 @@
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
-}
-
-/* Equipo: la colmena (más tenue que en el hero, para que manden las caras)
-   y un resplandor que respira detrás de las tarjetas. */
-.ry-equipo-hive { opacity: 0.5; }
-.ry-horizonte {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10%;
-  height: 60%;
-  background: radial-gradient(60% 50% at 50% 100%, rgba(130, 70, 175, 0.5), transparent 70%);
 }
 
 /* Hub: halo que gira detrás de las puertas. */
@@ -1016,7 +1002,6 @@ html[data-precarga] .ry-hero *::after { animation-play-state: paused !important;
   .ry-beam { animation: ry-beam 2.2s ease-out both, ry-sway 13s ease-in-out 2.2s infinite alternate; }
   .ry-beam.is-b { animation-duration: 2.2s, 17s; }
   .ry-aurora { animation: ry-aurora 22s ease-in-out infinite alternate; }
-  .ry-horizonte { animation: ry-respira 6s ease-in-out infinite; }
   .ry-halo { animation: ry-halo 48s linear infinite; }
   .ry-door-svg .pf-gira { animation: pf-gira 14s linear infinite; }
   .ry-door-svg .pf-gira-lento { animation: pf-gira 26s linear infinite; }
@@ -1134,7 +1119,6 @@ html[data-precarga] .ry-hero *::after { animation-play-state: paused !important;
   50% { transform: translate3d(3%, 3%, 0) rotate(8deg) scale(1.08); }
   100% { transform: translate3d(5%, -3%, 0) rotate(-6deg) scale(1.02); }
 }
-@keyframes ry-respira { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 @keyframes ry-halo { to { rotate: 360deg; } }
 @keyframes pf-gira { to { rotate: 360deg; } }
 @keyframes pf-onda { from { scale: 1; opacity: 0.8; } to { scale: 1.9; opacity: 0; } }

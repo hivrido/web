@@ -9,7 +9,6 @@ import Loop from "./Loop";
 import Precarga from "./Precarga";
 import LogoRytmos from "./LogoRytmos";
 import PuertaFondo from "./PuertaFondo";
-import Equipo from "../ui/Equipo";
 import Trailer, { VerTrailer } from "./Trailer";
 import Elenco from "./Elenco";
 import Galeria from "./Galeria";
@@ -356,22 +355,6 @@ function seccionesDeLaSerie(): Seccion[] {
   return out;
 }
 
-/* ── EQUIPO ── */
-function SeccionEquipo() {
-  return (
-    <section className="ry-sec ry-fondo-colmena" id="equipo" aria-label="Equipo">
-      {/* La colmena 3D de la casa, como en el hero, con un resplandor que
-          respira debajo de las tarjetas. */}
-      <span className="ry-capa" aria-hidden="true">
-        <span className="ry-horizonte" />
-        <Hive className="ry-equipo-hive" />
-      </span>
-      <Cabecera titulo="El equipo" />
-      <Equipo className="ry-reveal" />
-    </section>
-  );
-}
-
 /* ── TODO HIVRIDO ── */
 function Hub({ n }: { n: number }) {
   return (
@@ -517,7 +500,6 @@ export default function RytmosHome() {
             {s.cuerpo}
           </section>
         ))}
-        {S.equipo.length > 0 && <SeccionEquipo />}
         <Hub n={serie.length + 1} />
       </main>
 
