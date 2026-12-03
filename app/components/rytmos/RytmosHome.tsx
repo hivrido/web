@@ -357,7 +357,7 @@ function seccionesDeLaSerie(): Seccion[] {
 }
 
 /* ── EQUIPO ── */
-function SeccionEquipo({ n }: { n: number }) {
+function SeccionEquipo() {
   return (
     <section className="ry-sec ry-fondo-colmena" id="equipo" aria-label="Equipo">
       {/* La colmena 3D de la casa, como en el hero, con un resplandor que
@@ -366,7 +366,7 @@ function SeccionEquipo({ n }: { n: number }) {
         <span className="ry-horizonte" />
         <Hive className="ry-equipo-hive" />
       </span>
-      <Cabecera n={n} rotulo="Casting" titulo="El equipo" />
+      <Cabecera titulo="El equipo" />
       <Equipo className="ry-reveal" />
     </section>
   );
@@ -517,8 +517,8 @@ export default function RytmosHome() {
             {s.cuerpo}
           </section>
         ))}
-        {S.equipo.length > 0 && <SeccionEquipo n={serie.length + 1} />}
-        <Hub n={serie.length + (S.equipo.length > 0 ? 2 : 1)} />
+        {S.equipo.length > 0 && <SeccionEquipo />}
+        <Hub n={serie.length + 1} />
       </main>
 
       <Pie />

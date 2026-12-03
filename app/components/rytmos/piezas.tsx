@@ -27,11 +27,14 @@ export function Titular({ texto, as: Tag = "h2", className = "ry-h2" }: { texto:
   );
 }
 
-/** Cabecera de sección con la numeración editorial de Hivrido: "02 — La serie". */
-export function Cabecera({ n, rotulo, titulo, children }: { n: number; rotulo: string; titulo: string; children?: React.ReactNode }) {
+/**
+ * Cabecera de sección con la numeración editorial de Hivrido: "02 — La serie".
+ * Sin `n` ni `rotulo` queda solo el titular.
+ */
+export function Cabecera({ n, rotulo, titulo, children }: { n?: number; rotulo?: string; titulo: string; children?: React.ReactNode }) {
   return (
     <header className="ry-sec-head">
-      <p className="ry-num">{String(n).padStart(2, "0")} — {rotulo}</p>
+      {n != null && rotulo && <p className="ry-num">{String(n).padStart(2, "0")} — {rotulo}</p>}
       <Titular texto={titulo} />
       {children}
     </header>
