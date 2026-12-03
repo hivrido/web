@@ -5,7 +5,6 @@
 
 import Reveal from "./Reveal";
 import Afiche3D from "../components/ui/Afiche3D";
-import Equipo from "../components/ui/Equipo";
 import { IconoDato } from "./Iconos";
 import {
   ARTE,
@@ -19,7 +18,7 @@ import {
   REVISION,
 } from "./contenido";
 
-/** Con `cerrado`, quedan la serie, el equipo, qué saber ahora y las
+/** Con `cerrado`, quedan la serie, qué saber ahora y las
     preguntas: la consigna de grabación ya no le sirve a nadie. */
 export default function SeccionesCasting({ cerrado = false }: { cerrado?: boolean }) {
   const datos = cerrado ? DATOS_REVISION : DATOS_CLAVE;
@@ -51,16 +50,6 @@ export default function SeccionesCasting({ cerrado = false }: { cerrado?: boolea
             </h2>
             <p className="cst-arte-texto">{ARTE.texto}</p>
           </div>
-        </div>
-      </section>
-
-      {/* ── El equipo ───────────────────────────────────────────────── */}
-      <section className="cst-seccion" aria-labelledby="t-equipo">
-        <div className="cst-wrap">
-          <h2 className="cst-h2" id="t-equipo">
-            El equipo
-          </h2>
-          <Equipo />
         </div>
       </section>
 

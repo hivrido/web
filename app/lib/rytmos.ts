@@ -94,8 +94,6 @@ export type Rytmos = {
       muestra en revisión (REVISION, en app/casting/contenido.ts). Para
       retirarla del todo, se borra este campo. */
   casting?: { cierre: string; titulo: string; detalle: string; href: string };
-  /** Equipo de la convocatoria, con su Instagram. Sin `rol`, no se inventa. */
-  equipo: { nombre: string; rol?: string; instagram: string; foto?: string; principal?: boolean }[];
   prensa: Mencion[];
 };
 
@@ -155,15 +153,6 @@ export const RYTMOS: Rytmos = {
     detalle: "Sáb 28/11 · 22 hs",
     href: "/casting/",
   },
-  /* Fotos: las de perfil de Instagram (public/images/rytmos/equipo/). */
-  equipo: [
-    { nombre: "Lucas Ariel Manzano", rol: "Creador", instagram: "hivrido.product.x1_ok", foto: "/images/rytmos/equipo/lucas-manzano.webp", principal: true },
-    /* Socia de Lucas: va destacada a su lado. Avatar recortado de su retrato de estudio. */
-    { nombre: "Jaqueline Grisolia", rol: "Dirección artística", instagram: "jaquelinegrisolia", foto: "/images/rytmos/equipo/jaqueline-grisolia.webp", principal: true },
-    /* Así escribe su nombre en Instagram, con tilde. */
-    { nombre: "Leandro Domé", rol: "Organizador", instagram: "leandro_dome", foto: "/images/rytmos/equipo/leandro-dome.webp" },
-    { nombre: "Joaquín Pramori", rol: "Logística & eventos", instagram: "jokospramori", foto: "/images/rytmos/equipo/joaquin-pramori.webp" },
-  ],
   /* TODO-CONTENIDO: premios, festivales o prensa, solo si existen. */
   prensa: [],
 };
