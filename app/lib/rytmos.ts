@@ -162,7 +162,6 @@ export const RYTMOS: Rytmos = {
     { nombre: "Jaqueline Grisolia", rol: "Dirección artística", instagram: "jaquelinegrisolia", foto: "/images/rytmos/equipo/jaqueline-grisolia.webp", principal: true },
     /* Así escribe su nombre en Instagram, con tilde. */
     { nombre: "Leandro Domé", rol: "Organizador", instagram: "leandro_dome", foto: "/images/rytmos/equipo/leandro-dome.webp" },
-    { nombre: "Malena Luchetti", rol: "Dirección de casting", instagram: "malenaluchetti", foto: "/images/rytmos/equipo/malena-luchetti.webp" },
     { nombre: "Joaquín Pramori", rol: "Logística & eventos", instagram: "jokospramori", foto: "/images/rytmos/equipo/joaquin-pramori.webp" },
   ],
   /* TODO-CONTENIDO: premios, festivales o prensa, solo si existen. */

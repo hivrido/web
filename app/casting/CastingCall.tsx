@@ -130,7 +130,6 @@ function CastingAbierto() {
             <li>{C.cierreCorto}</li>
             <li>{C.modalidad} · Máx. {C.duracion}</li>
             <li>Gratis</li>
-            <li>Dirección de casting: {C.direccion}</li>
           </ul>
         </div>
 

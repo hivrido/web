@@ -30,7 +30,6 @@ const DATOS = [
   { rot: "Serie", val: `${RYTMOS.nombre} · Hivrido PLAY` },
   { rot: "Casting", val: `${CONVOCATORIA.fecha}, ${CONVOCATORIA.hora}` },
   { rot: "Lugar", val: `${CONVOCATORIA.lugar}, ${CONVOCATORIA.ciudad}` },
-  { rot: "Dirección de casting", val: CONVOCATORIA.direccion },
 ];
 
 export default function CesionPage() {

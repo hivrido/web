@@ -25,7 +25,6 @@ export const CONVOCATORIA = {
   hora: "15:00 hs",
   lugar: "Parque Centenario",
   ciudad: "Buenos Aires",
-  direccion: "Malena Luchetti",
   /* La convocatoria de ahora. */
   modalidad: "Selftape",
   /* Dura 72 hs. La cuenta regresiva de la home usa RYTMOS.casting.cierre
@@ -107,7 +106,7 @@ export const REVISION = {
   /* La página de /casting, ya cerrada. */
   kicker: "Casting cerrado",
   antetitulo: "En revisión",
-  lead: `El casting por selftape de ${CONVOCATORIA.serie} cerró el ${CONVOCATORIA.cierre}. Ahora el equipo de casting, con la dirección de ${CONVOCATORIA.direccion}, está mirando uno por uno todos los videos que llegaron.`,
+  lead: `El casting por selftape de ${CONVOCATORIA.serie} cerró el ${CONVOCATORIA.cierre}. Ahora el equipo de casting está mirando uno por uno todos los videos que llegaron.`,
   etapas: [
     { titulo: "Recepción", detalle: "Cerró el sábado 28/11 a las 22 hs", estado: "hecho" },
     { titulo: "Revisión", detalle: "El equipo mira cada video completo", estado: "en-curso" },
@@ -116,7 +115,7 @@ export const REVISION = {
   enlace: "Cómo sigue el casting",
   sello: "En revisión",
   avisame: "Avisame del estreno",
-  puntos: ["Cerró sáb 28/11 · 22 hs", "Selftapes en revisión", "Gratis, siempre", `Dirección de casting: ${CONVOCATORIA.direccion}`],
+  puntos: ["Cerró sáb 28/11 · 22 hs", "Selftapes en revisión", "Gratis, siempre"],
 } as const;
 
 /* ── El arte ────────────────────────────────────────────────────────── */
@@ -341,7 +340,7 @@ export const SEO = {
   title: "Casting abierto RYTMOS por selftape, serie argentina | Hivrido",
   share: "Casting RYTMOS: mandá tu selftape | Hivrido",
   description:
-    "Casting abierto y gratuito para RYTMOS, una serie argentina. Grabá un selftape de hasta 1 minuto y mandalo por mail. Dirección de casting: Malena Luchetti. No hace falta experiencia.",
+    "Casting abierto y gratuito para RYTMOS, una serie argentina. Grabá un selftape de hasta 1 minuto y mandalo por mail. No hace falta experiencia.",
   /* El que se ve al pegar el link en WhatsApp. Sale de scripts/build-casting-assets.mjs. */
   ogImage: "/images/casting/casting-rytmos-selftape.jpg",
   ogImageAlt: "Casting abierto de RYTMOS, serie argentina",
@@ -352,5 +351,5 @@ export const SEO_REVISION = {
   title: "Casting RYTMOS: selftapes en revisión, serie argentina | Hivrido",
   share: "Casting RYTMOS: estamos mirando cada selftape | Hivrido",
   description:
-    "El casting por selftape de RYTMOS, serie argentina de Hivrido PLAY, cerró el 28 de noviembre. El equipo de casting, con la dirección de Malena Luchetti, está revisando todos los videos.",
+    "El casting por selftape de RYTMOS, serie argentina de Hivrido PLAY, cerró el 28 de noviembre. El equipo de casting está revisando todos los videos.",
 } as const;

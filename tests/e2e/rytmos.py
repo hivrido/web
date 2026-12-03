@@ -110,7 +110,7 @@ class HomeRytmos(Base):
             with self.subTest(ruta=ruta):
                 page = self.pagina(ruta, js=False)
                 hrefs = page.eval_on_selector_all(".equipo a", "els => els.map(e => e.href)")
-                self.assertIn("https://www.instagram.com/malenaluchetti/", hrefs)
+                self.assertNotIn("https://www.instagram.com/malenaluchetti/", hrefs)
                 self.assertIn("https://www.instagram.com/jokospramori/", hrefs)
                 self.assertIn("https://www.instagram.com/leandro_dome/", hrefs)
 
