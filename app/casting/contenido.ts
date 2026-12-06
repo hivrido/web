@@ -116,6 +116,14 @@ export const REVISION = {
   sello: "En revisión",
   avisame: "Avisame del estreno",
   puntos: ["Cerró sáb 28/11 · 22 hs", "Selftapes en revisión", "Gratis, siempre"],
+  /* El anuncio de arriba de la home: la novedad de la etapa, en grande. */
+  anuncio: {
+    etiqueta: "Actualización",
+    fecha: "06/12",
+    titulo: "Estamos a un paso",
+    remate: "Falta poco",
+    texto: "Después de la revisión viene el contacto con las personas seleccionadas.",
+  },
 } as const;
 
 /* ── El arte ────────────────────────────────────────────────────────── */

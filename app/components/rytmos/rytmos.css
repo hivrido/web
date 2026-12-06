@@ -1169,3 +1169,134 @@ html[data-precarga] .ry-hero *::after { animation-play-state: paused !important;
   .ry-door { min-height: 128px; }
   .ry-door-tel { display: none; }
 }
+
+/* ── EL ANUNCIO: "ESTAMOS A UN PASO" (UnPaso.tsx) ──
+   La novedad del casting, arriba de todo en el hero. El titular en dorado
+   con un barrido de luz que pasa cada pocos segundos, el remate en violeta
+   encendido y una barra que llega casi al final: el último paso que falta. */
+.ry-paso {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  padding-left: clamp(14px, 1.6vw, 20px);
+  border-left: 2px solid var(--hp-gold);
+  margin-bottom: clamp(4px, 1.4vw, 14px);
+}
+/* Un resplandor cálido detrás, que separa el anuncio de la colmena. */
+.ry-paso::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% -30% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 22% 50%, rgba(255, 170, 59, 0.16), transparent 70%);
+}
+.ry-paso-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--hp-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hp-gold);
+}
+.ry-paso-nuevo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--hp-gold);
+  color: var(--hp-gold-ink);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 18px -2px rgba(255, 170, 59, 0.7);
+}
+.ry-paso-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.32em;
+  font-family: var(--hp-display);
+  font-size: clamp(40px, 7.4vw, 104px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.ry-paso-a {
+  background: linear-gradient(100deg, #ffcf85 0%, var(--hp-gold) 38%, #fff3dc 50%, var(--hp-gold) 62%, #c97a17 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 170, 59, 0.35));
+}
+.ry-paso-b {
+  color: #fff;
+  filter: var(--ry-glow);
+}
+.ry-paso-barra {
+  position: relative;
+  height: 3px;
+  max-width: 520px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: visible;
+}
+.ry-paso-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 88%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--hp-electric), var(--hp-neon) 60%, var(--hp-gold));
+  box-shadow: 0 0 14px rgba(172, 79, 198, 0.7);
+}
+/* La punta: lo que falta. */
+.ry-paso-fill::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: #fff3dc;
+  box-shadow: 0 0 0 3px rgba(255, 170, 59, 0.35), 0 0 20px 4px var(--hp-gold);
+}
+.ry-paso-texto {
+  max-width: 52ch;
+  font-size: clamp(14px, 1.2vw, 17px);
+  line-height: 1.5;
+  color: rgba(245, 245, 247, 0.8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra primero, antes que el cartel: es la noticia. */
+  .ry-hero-content > .ry-paso { animation: ry-paso-in 1s var(--hp-ease) 0.1s both; }
+  .ry-paso-a { animation: ry-paso-brillo 5s ease-in-out 1s infinite; }
+  .ry-paso-b { animation: ry-paso-late 2.6s ease-in-out 1.4s infinite; }
+  .ry-paso-fill { animation: ry-paso-llena 2.2s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both; }
+  .ry-paso-fill::after { animation: ry-paso-punta 1.6s ease-out 2.7s infinite; }
+}
+@keyframes ry-paso-in {
+  from { opacity: 0; transform: translateY(-14px); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+@keyframes ry-paso-brillo {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+@keyframes ry-paso-late {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes ry-paso-llena { from { width: 0; } to { width: 88%; } }
+@keyframes ry-paso-punta {
+  0% { box-shadow: 0 0 0 0 rgba(255, 170, 59, 0.6), 0 0 20px 4px var(--hp-gold); }
+  100% { box-shadow: 0 0 0 12px rgba(255, 170, 59, 0), 0 0 20px 4px var(--hp-gold); }
+}

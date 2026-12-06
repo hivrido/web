@@ -3,6 +3,7 @@ import Link from "next/link";
 import RytmosHeader from "./RytmosHeader";
 import Cuenta from "./Cuenta";
 import Revision from "./Revision";
+import UnPaso from "./UnPaso";
 import Afiche3D from "../ui/Afiche3D";
 import { ARTE, REVISION } from "../../casting/contenido";
 import Loop from "./Loop";
@@ -184,6 +185,7 @@ function Hero() {
 
       <div className={`ry-hero-inner${afiche ? " has-afiche" : ""}`}>
       <div className="ry-hero-content">
+        {revision && <UnPaso />}
         <p className="hp-kicker"><span className="hp-kicker-dot" />Hivrido PLAY · Nueva serie</p>
         {/* Lo que viaja a la ficha (transicion.tsx) es el nombre, no el
             horizonte que lo acompaña. */}
