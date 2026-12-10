@@ -13,8 +13,8 @@ const pesos = new Intl.NumberFormat("es-AR", {
 });
 
 const AVISOS = {
-  ok: "¡Listo! Tu pago está aprobado. El comprobante de Mercado Pago es tu entrada.",
-  pendiente: "Tu pago quedó pendiente. Cuando Mercado Pago lo apruebe, la entrada es tuya.",
+  ok: "¡Listo! Tu pago está aprobado. En unos minutos te llega la entrada con el QR por mail (mirá también en spam).",
+  pendiente: "Tu pago quedó pendiente. Cuando Mercado Pago lo apruebe, te llega la entrada con el QR por mail.",
   error: "El pago no se completó. No se te cobró nada: podés intentarlo de nuevo.",
 } as const;
 
@@ -26,6 +26,8 @@ export default function Planes({
   resultado: keyof typeof AVISOS | null;
 }) {
   const [stock, setStock] = useState(inicial);
+  /* Compartido entre tarjetas: si la persona cambia de plan, no lo vuelve a escribir. */
+  const [comprador, setComprador] = useState<Comprador>({ nombre: "", email: "" });
 
   useEffect(() => {
     let vivo = true;
@@ -61,6 +63,8 @@ export default function Planes({
             key={plan.id}
             plan={plan}
             disponibles={stock ? stock[plan.id].disponibles : null}
+            comprador={comprador}
+            setComprador={setComprador}
           />
         ))}
       </div>
@@ -68,8 +72,23 @@ export default function Planes({
   );
 }
 
-function TarjetaPlan({ plan, disponibles }: { plan: Plan; disponibles: number | null }) {
+type Comprador = { nombre: string; email: string };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function TarjetaPlan({
+  plan,
+  disponibles,
+  comprador,
+  setComprador,
+}: {
+  plan: Plan;
+  disponibles: number | null;
+  comprador: Comprador;
+  setComprador: (c: Comprador) => void;
+}) {
   const [cantidad, setCantidad] = useState(1);
+  const [datos, setDatos] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,14 +98,17 @@ function TarjetaPlan({ plan, disponibles }: { plan: Plan; disponibles: number | 
   const vendido = disponibles === null ? 0 : (plan.cupo - disponibles) / plan.cupo;
   const sePuedeComprar = plan.precio !== null && disponibles !== null && !agotado;
 
-  async function comprar() {
+  async function comprar(e: React.FormEvent) {
+    e.preventDefault();
+    if (comprador.nombre.trim().length < 3) return setError("Falta tu nombre y apellido.");
+    if (!EMAIL.test(comprador.email.trim())) return setError("Revisá el mail: ahí te llega la entrada.");
     setEnviando(true);
     setError(null);
     try {
       const r = await fetch("/api/entradas/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: plan.id, cantidad: cant }),
+        body: JSON.stringify({ plan: plan.id, cantidad: cant, ...comprador }),
       });
       const data = (await r.json()) as { ok: boolean; url?: string; error?: string };
       if (data.ok && data.url) {
@@ -126,6 +148,38 @@ function TarjetaPlan({ plan, disponibles }: { plan: Plan; disponibles: number | 
 
       {agotado ? (
         <p className="ent-agotado">Agotadas</p>
+      ) : datos ? (
+        <form className="ent-datos" onSubmit={comprar} noValidate>
+          <label>
+            <span>Nombre y apellido</span>
+            <input
+              type="text"
+              autoComplete="name"
+              value={comprador.nombre}
+              onChange={(e) => setComprador({ ...comprador, nombre: e.target.value })}
+              required
+            />
+          </label>
+          <label>
+            <span>Mail · ahí te llega la entrada con el QR</span>
+            <input
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              value={comprador.email}
+              onChange={(e) => setComprador({ ...comprador, email: e.target.value })}
+              required
+            />
+          </label>
+          <div className="ent-compra">
+            <button type="button" className="ent-volver" onClick={() => setDatos(false)} disabled={enviando}>
+              Volver
+            </button>
+            <button type="submit" className="ent-comprar" disabled={!sePuedeComprar || enviando}>
+              {enviando ? "Abriendo Mercado Pago…" : `Pagar ${pesos.format((plan.precio ?? 0) * cant)}`}
+            </button>
+          </div>
+        </form>
       ) : (
         <div className="ent-compra">
           <div className="ent-cantidad" role="group" aria-label={`Cantidad de entradas ${plan.nombre}`}>
@@ -137,12 +191,16 @@ function TarjetaPlan({ plan, disponibles }: { plan: Plan; disponibles: number | 
               +
             </button>
           </div>
-          <button type="button" className="ent-comprar" onClick={comprar} disabled={!sePuedeComprar || enviando}>
-            {enviando
-              ? "Abriendo Mercado Pago…"
-              : plan.precio === null
-                ? "Próximamente"
-                : `Comprar · ${pesos.format(plan.precio * cant)}`}
+          <button
+            type="button"
+            className="ent-comprar"
+            onClick={() => {
+              setError(null);
+              setDatos(true);
+            }}
+            disabled={!sePuedeComprar}
+          >
+            {plan.precio === null ? "Próximamente" : `Comprar · ${pesos.format(plan.precio * cant)}`}
           </button>
         </div>
       )}

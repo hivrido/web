@@ -1,18 +1,22 @@
 /**
- * Webhook de Mercado Pago: acá se descuentan las entradas.
+ * Webhook de Mercado Pago: acá se descuentan las entradas y sale el mail con
+ * el QR.
  *
  * La notificación solo trae un id. Del cuerpo no se cree nada: el pago se
  * vuelve a pedir a Mercado Pago con nuestro token, así que una notificación
  * falsa no puede marcar nada como pagado.
  *
  * Si algo falla se responde 500 y Mercado Pago reintenta. Es seguro: la base
- * registra cada pago una sola vez y la devolución lleva clave de idempotencia.
+ * registra cada pago una sola vez, el mail se marca al salir y lleva clave de
+ * idempotencia, y la devolución también.
  */
 
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getPlan } from "@/app/lib/entradas/planes";
-import { anularVenta, registrarVenta } from "@/app/lib/entradas/db";
+import { anularVenta, marcarMailEnviado, registrarVenta } from "@/app/lib/entradas/db";
 import { devolverPago, leerPago, leerReferencia } from "@/app/lib/entradas/mercadopago";
+import { enviarEntrada } from "@/app/lib/entradas/mail";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -65,21 +69,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const nombre = [pago.payer?.first_name, pago.payer?.last_name].filter(Boolean).join(" ") || null;
-    const estado = await registrarVenta({
+    /* El mail y el nombre que la persona cargó en /entradas; si faltan, los
+       de la cuenta de Mercado Pago. */
+    const email = pago.metadata?.comprador_email || pago.payer?.email || null;
+    const nombre =
+      pago.metadata?.comprador_nombre ||
+      [pago.payer?.first_name, pago.payer?.last_name].filter(Boolean).join(" ") ||
+      null;
+
+    const venta = await registrarVenta({
       paymentId: id,
+      token: crypto.randomBytes(18).toString("base64url"),
       plan: plan.id,
       cantidad: ref.cantidad,
       cupo: plan.cupo,
       monto: pago.transaction_amount,
-      email: pago.payer?.email ?? null,
+      email,
       nombre,
     });
 
     /* Pagó cuando el plan ya se había llenado: se le devuelve todo. */
-    if (estado === "excedente") await devolverPago(id);
+    if (venta.estado === "excedente") await devolverPago(id);
 
-    return NextResponse.json({ ok: true, estado });
+    if (venta.estado === "aprobada" && !venta.mail_enviado_en && venta.email) {
+      await enviarEntrada(venta);
+      await marcarMailEnviado(id);
+    }
+
+    return NextResponse.json({ ok: true, estado: venta.estado });
   } catch (e) {
     console.error(`[entradas] webhook ${id}:`, e);
     return NextResponse.json({ ok: false }, { status: 500 });

@@ -8,7 +8,7 @@
 import type { Plan } from "./planes";
 
 const API = "https://api.mercadopago.com";
-const SITIO = process.env.SITE_URL || "https://hivrido.com";
+export const SITIO = process.env.SITE_URL || "https://hivrido.com";
 
 /** Minutos que vive un link de pago: acota los pagos que llegan tarde. */
 const VIGENCIA_MINUTOS = 30;
@@ -38,8 +38,10 @@ export function leerReferencia(ref: unknown): { plan: string; cantidad: number }
   return { plan, cantidad };
 }
 
+export type Comprador = { nombre: string; email: string };
+
 /** Crea el pago y devuelve la URL de Mercado Pago a la que va el comprador. */
-export async function crearPago(plan: Plan, cantidad: number): Promise<string> {
+export async function crearPago(plan: Plan, cantidad: number, comprador: Comprador): Promise<string> {
   if (plan.precio === null) throw new Error(`El plan ${plan.id} no tiene precio.`);
 
   const referencia = armarReferencia(plan, cantidad);
@@ -61,6 +63,9 @@ export async function crearPago(plan: Plan, cantidad: number): Promise<string> {
         },
       ],
       external_reference: referencia,
+      /* Adónde va la entrada. Mercado Pago lo devuelve tal cual en el pago:
+         el mail de la cuenta que paga puede no ser el de quien va. */
+      metadata: { comprador_nombre: comprador.nombre, comprador_email: comprador.email },
       back_urls: { success: volver("ok"), pending: volver("pendiente"), failure: volver("error") },
       auto_return: "approved",
       notification_url: `${SITIO}/api/entradas/webhook/?source_news=webhooks`,
@@ -86,6 +91,7 @@ export type Pago = {
   external_reference: string | null;
   transaction_amount: number;
   currency_id: string;
+  metadata?: { comprador_nombre?: string; comprador_email?: string };
   payer?: { email?: string | null; first_name?: string | null; last_name?: string | null };
 };
 

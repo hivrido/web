@@ -74,8 +74,8 @@ export default async function EntradasPage({
         />
 
         <p className="ent-legal">
-          El pago se procesa en Mercado Pago. El comprobante te llega por mail y es tu entrada:
-          guardalo y presentalo en la puerta.
+          El pago se procesa en Mercado Pago. Apenas se aprueba, te llega por mail la entrada
+          con un QR: mostralo en la puerta. Si compraste varias, el mismo QR vale para todas.
         </p>
       </main>
       <Footer />

@@ -324,3 +324,48 @@ html:has(.ent-page) body {
     transition: none;
   }
 }
+
+/* ── Datos del comprador ─────────────────────────────────────────────── */
+
+.ent-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.ent-datos label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ent-datos label span {
+  font-size: 13px;
+  color: var(--ent-suave);
+}
+
+.ent-datos input {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--ent-linea);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ent-texto);
+  /* 16px: con menos, iOS hace zoom al enfocar. */
+  font: 16px var(--font-body);
+}
+
+.ent-datos input:focus {
+  outline: none;
+  border-color: var(--metal);
+}
+
+.ent-volver {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--ent-linea);
+  background: transparent;
+  color: var(--ent-suave);
+  font: 13px var(--font-body);
+  cursor: pointer;
+}
