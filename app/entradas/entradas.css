@@ -1,0 +1,326 @@
+/**
+ * Estilos de /entradas.
+ *
+ * Tres planes, tres metales: Oro en dorado, Diamante en hielo, Ultra VIP en el
+ * violeta de la casa con filo dorado. Mobile first: se compra desde el
+ * teléfono, casi siempre desde el navegador de Instagram o WhatsApp.
+ */
+
+html:has(.ent-page),
+html:has(.ent-page) body {
+  height: auto;
+}
+
+.ent-page {
+  --ent-texto: #f5f5f5;
+  --ent-suave: rgba(245, 245, 245, 0.76);
+  --ent-linea: rgba(255, 255, 255, 0.1);
+
+  position: relative;
+  min-height: 100dvh;
+  padding: calc(var(--header-h) + 48px) 16px 72px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(124, 58, 237, 0.18), transparent 70%),
+    var(--bg);
+  color: var(--ent-texto);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* globals.css pinta los párrafos con --text-muted, que no llega al AA. */
+.ent-page :where(p) {
+  color: var(--ent-texto);
+}
+
+.ent-cabecera,
+.ent-cabecera p {
+  text-align: center;
+}
+
+/* ── Cabecera ─────────────────────────────────────────────────────────── */
+
+.ent-cabecera {
+  max-width: 720px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.ent-rotulo {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.ent-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 9vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ent-detalle {
+  margin: 16px 0 0;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ent-suave);
+}
+
+.ent-bajada {
+  margin: 20px 0 0;
+  color: var(--ent-suave);
+}
+
+/* ── Aviso de vuelta de Mercado Pago ─────────────────────────────────── */
+
+.ent-aviso {
+  max-width: 720px;
+  margin: 0 auto 32px;
+  padding: 14px 18px;
+  border: 1px solid var(--ent-linea);
+  border-left-width: 3px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.ent-aviso--ok { border-left-color: #34d399; }
+.ent-aviso--pendiente { border-left-color: var(--gold); }
+.ent-aviso--error { border-left-color: #f87171; }
+
+/* ── Planes ──────────────────────────────────────────────────────────── */
+
+.ent-planes {
+  display: grid;
+  gap: 20px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .ent-planes {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
+
+.ent-plan {
+  --metal: var(--gold);
+  --metal-claro: var(--gold-light);
+  --brillo: rgba(201, 168, 76, 0.14);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px 24px;
+  border: 1px solid var(--ent-linea);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, var(--brillo), transparent 75%),
+    rgba(255, 255, 255, 0.025);
+  clip-path: var(--clip-bevel);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s;
+}
+
+/* Filo superior del color del plan. */
+.ent-plan::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--metal-claro), transparent);
+}
+
+@media (hover: hover) {
+  .ent-plan:not(.es-agotado):hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--metal) 45%, transparent);
+  }
+}
+
+.ent-plan--diamante {
+  --metal: #9fc7e8;
+  --metal-claro: #dff1ff;
+  --brillo: rgba(159, 199, 232, 0.13);
+}
+
+.ent-plan--ultra-vip {
+  --metal: var(--violet-light);
+  --metal-claro: var(--gold-light);
+  --brillo: rgba(124, 58, 237, 0.26);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+.ent-plan-nombre {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 6vw, 2rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--metal-claro);
+}
+
+.ent-plan--ultra-vip .ent-plan-nombre {
+  background: linear-gradient(100deg, var(--violet-light), var(--gold-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ent-plan-acceso {
+  margin: 6px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ent-suave);
+}
+
+.ent-plan-precio {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 2.4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Cupo ────────────────────────────────────────────────────────────── */
+
+.ent-cupo-barra {
+  height: 4px;
+  background: var(--ent-linea);
+  overflow: hidden;
+}
+
+.ent-cupo-barra span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--metal), var(--metal-claro));
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ent-cupo-texto {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ent-suave);
+}
+
+/* ── Compra ──────────────────────────────────────────────────────────── */
+
+.ent-compra {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.ent-cantidad {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--ent-linea);
+}
+
+.ent-cantidad button {
+  width: 44px;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--ent-texto);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ent-cantidad button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ent-cantidad output {
+  min-width: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ent-comprar {
+  flex: 1;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: linear-gradient(100deg, var(--metal), var(--metal-claro));
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  clip-path: var(--clip-bevel);
+  cursor: pointer;
+  transition: filter 0.25s, transform 0.25s;
+}
+
+@media (hover: hover) {
+  .ent-comprar:not(:disabled):hover { filter: brightness(1.12); }
+}
+.ent-comprar:active:not(:disabled) { transform: scale(0.98); }
+
+.ent-comprar:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ent-suave);
+  cursor: default;
+}
+
+.ent-comprar:focus-visible,
+.ent-cantidad button:focus-visible {
+  outline: 2px solid var(--metal-claro);
+  outline-offset: 2px;
+}
+
+.ent-error {
+  margin: -8px 0 0;
+  font-size: 14px;
+  color: #fca5a5;
+}
+
+/* ── Agotadas ────────────────────────────────────────────────────────── */
+
+.ent-plan.es-agotado > :not(.ent-agotado) {
+  opacity: 0.4;
+}
+
+.ent-agotado {
+  margin: auto 0 0;
+  padding: 14px 0;
+  border: 2px solid var(--metal);
+  color: var(--metal-claro);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+/* ── Pie ─────────────────────────────────────────────────────────────── */
+
+.ent-legal {
+  max-width: 620px;
+  margin: 48px auto 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ent-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ent-plan,
+  .ent-cupo-barra span,
+  .ent-comprar {
+    transition: none;
+  }
+}
