@@ -104,8 +104,12 @@ function useGiro<T extends HTMLElement>(quieto: boolean) {
       el.style.setProperty("--gx", `${-(y - 0.5) * 8}deg`);
       el.style.setProperty("--mx", `${x * 100}%`);
       el.style.setProperty("--my", `${y * 100}%`);
+      /* Sin unidad, de -0,5 a 0,5: el botón las usa para flotar en paralaje. */
+      el.style.setProperty("--px", (x - 0.5).toFixed(3));
+      el.style.setProperty("--py", (y - 0.5).toFixed(3));
     };
-    const salir = () => ["--gy", "--gx", "--mx", "--my"].forEach((v) => el.style.removeProperty(v));
+    const salir = () =>
+      ["--gy", "--gx", "--mx", "--my", "--px", "--py"].forEach((v) => el.style.removeProperty(v));
     el.addEventListener("pointermove", mover);
     el.addEventListener("pointerleave", salir);
     return () => {
@@ -115,6 +119,23 @@ function useGiro<T extends HTMLElement>(quieto: boolean) {
     };
   }, [quieto]);
   return ref;
+}
+
+/**
+ * Destello desde el punto donde se toca el botón de compra, y un pulso
+ * háptico corto en el teléfono: en el navegador de Instagram el :active casi
+ * no se ve, y sin respuesta la gente toca dos veces.
+ */
+function destello(e: React.PointerEvent<HTMLButtonElement>) {
+  const b = e.currentTarget;
+  if (b.disabled) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty("--tx", `${e.clientX - r.left}px`);
+  b.style.setProperty("--ty", `${e.clientY - r.top}px`);
+  b.classList.remove("es-toque");
+  void b.offsetWidth; // reinicia la animación si se toca de nuevo
+  b.classList.add("es-toque");
+  if (e.pointerType === "touch") navigator.vibrate?.(12);
 }
 
 function TarjetaPlan({
@@ -172,7 +193,7 @@ function TarjetaPlan({
   return (
     <article
       ref={giro}
-      className={`ent-plan ent-plan--${plan.id} relieve luz-borde${agotado ? " es-agotado" : ""}`}
+      className={`ent-plan ent-plan--${plan.id} relieve luz-borde${agotado ? " es-agotado" : ""}${ultimas ? " es-ultimas" : ""}`}
       style={{ "--i": orden, "--luz-delay": `${-orden * 1.2}s` } as React.CSSProperties}
     >
       <span className="ent-plan-reflejo" aria-hidden="true" />
@@ -241,6 +262,7 @@ function TarjetaPlan({
               className="ent-comprar"
               disabled={!sePuedeComprar || enviando}
               aria-busy={enviando}
+              onPointerDown={destello}
             >
               <span className="ent-comprar-cara">
                 {enviando ? (
@@ -269,6 +291,7 @@ function TarjetaPlan({
           <button
             type="button"
             className="ent-comprar"
+            onPointerDown={destello}
             onClick={() => {
               setError(null);
               setDatos(true);
