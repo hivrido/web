@@ -236,8 +236,22 @@ function TarjetaPlan({
             <button type="button" className="ent-volver" onClick={() => setDatos(false)} disabled={enviando}>
               Volver
             </button>
-            <button type="submit" className="ent-comprar" disabled={!sePuedeComprar || enviando}>
-              {enviando ? "Abriendo Mercado Pago…" : `Pagar ${pesos.format((plan.precio ?? 0) * cant)}`}
+            <button
+              type="submit"
+              className="ent-comprar"
+              disabled={!sePuedeComprar || enviando}
+              aria-busy={enviando}
+            >
+              <span className="ent-comprar-cara">
+                {enviando ? (
+                  "Abriendo Mercado Pago…"
+                ) : (
+                  <>
+                    Pagar {pesos.format((plan.precio ?? 0) * cant)}
+                    <span className="ent-comprar-flecha" aria-hidden="true">→</span>
+                  </>
+                )}
+              </span>
             </button>
           </div>
         </form>
@@ -261,7 +275,16 @@ function TarjetaPlan({
             }}
             disabled={!sePuedeComprar}
           >
-            {plan.precio === null ? "Próximamente" : `Comprar · ${pesos.format(plan.precio * cant)}`}
+            <span className="ent-comprar-cara">
+              {plan.precio === null ? (
+                "Próximamente"
+              ) : (
+                <>
+                  Comprar · {pesos.format(plan.precio * cant)}
+                  <span className="ent-comprar-flecha" aria-hidden="true">→</span>
+                </>
+              )}
+            </span>
           </button>
         </div>
       )}

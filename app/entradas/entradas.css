@@ -370,8 +370,11 @@
 
 .ent-compra {
   display: flex;
+  align-items: flex-end;
   gap: 10px;
   margin-top: auto;
+  /* Lugar para la pieza elevada y su halo. */
+  padding-top: 10px;
 }
 
 .ent-cantidad {
@@ -392,33 +395,163 @@
 .ent-cantidad button:disabled { opacity: 0.3; cursor: default; }
 .ent-cantidad output { min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 
+/* El botón de compra es una pieza física de tres capas:
+   - ::before, el canto: el mismo metal oscurecido, asomando por debajo.
+   - .ent-comprar-cara, la cara: flota sobre el canto, se eleva con el
+     puntero y se hunde hasta casi tocarlo al apretar.
+   - ::after, el halo: luz del metal que respira detrás de la pieza.
+   Sobre la cara, un brillo diagonal la barre cada pocos segundos y el
+   degradé corre despacio. Todo anima transform u opacity. */
 .ent-comprar {
+  --alto: 7px;
+  --cara: linear-gradient(100deg, var(--metal) 0%, var(--metal-claro) 45%, var(--metal) 70%, var(--metal-claro) 100%);
+  --canto: color-mix(in srgb, var(--metal) 45%, #0a0a0b);
+  --tinta: #0a0a0b;
+
   position: relative;
   isolation: isolate;
   flex: 1;
-  min-height: 50px;
-  padding: 0 18px;
+  min-height: 58px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(100deg, var(--metal), var(--metal-claro));
-  color: #0a0a0b;
-  font-family: var(--hp-sans);
-  font-size: 15px;
-  font-weight: 700;
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--hp-display);
+  font-size: clamp(16px, 1.3vw, 19px);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 14px 40px -14px var(--metal);
-  transition: filter 0.25s var(--hp-ease), transform 0.25s var(--hp-ease), box-shadow 0.25s var(--hp-ease);
+  -webkit-tap-highlight-color: transparent;
 }
-.ent-plan--ultra-vip .ent-comprar { color: #fff; background: linear-gradient(100deg, var(--hp-electric), var(--hp-neon) 55%, #e0a24a); }
+.ent-plan--ultra-vip .ent-comprar {
+  --cara: linear-gradient(100deg, var(--hp-electric) 0%, var(--hp-neon) 35%, #e0a24a 60%, var(--hp-neon) 80%, var(--hp-electric) 100%);
+  --canto: #2c0f4d;
+  --tinta: #fff;
+}
+
+/* El canto. */
+.ent-comprar::before {
+  content: "";
+  position: absolute;
+  inset: var(--alto) 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--canto) 70%, #fff) 0%, var(--canto) 40%, color-mix(in srgb, var(--canto) 60%, #000) 100%);
+  box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.7);
+}
+
+/* El halo. */
+.ent-comprar::after {
+  content: "";
+  position: absolute;
+  inset: 8% 6% -10%;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--metal);
+  filter: blur(22px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ent-comprar-cara {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 58px;
+  padding: 0 22px;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--cara);
+  background-size: 220% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(calc(var(--alto) * -1));
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.3s var(--hp-ease);
+}
+.ent-plan--ultra-vip .ent-comprar-cara { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35); }
+
+/* El brillo que barre la cara. */
+.ent-comprar-cara::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%);
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.ent-comprar-flecha {
+  display: inline-block;
+  font-family: var(--hp-sans);
+  font-weight: 700;
+  transition: transform 0.35s var(--hp-ease);
+}
+
 @media (hover: hover) {
-  .ent-comprar:not(:disabled):hover { filter: brightness(1.1); box-shadow: 0 18px 48px -12px var(--metal); }
+  .ent-comprar:not(:disabled):hover .ent-comprar-cara {
+    transform: translateY(calc(var(--alto) * -1.6));
+    filter: brightness(1.12) saturate(1.1);
+  }
+  .ent-comprar:not(:disabled):hover .ent-comprar-flecha { transform: translateX(5px); }
 }
-.ent-comprar:active:not(:disabled) { transform: scale(0.97); }
-.ent-comprar:disabled {
+/* Al apretar, la cara baja hasta casi tocar el canto, sin demora. */
+.ent-comprar:not(:disabled):active .ent-comprar-cara {
+  transform: translateY(-1px);
+  transition-duration: 0.06s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ent-comprar:not(:disabled) .ent-comprar-cara { animation: ent-corre 6s linear infinite; }
+  .ent-comprar:not(:disabled) .ent-comprar-cara::after {
+    animation: ent-destello 3.6s var(--hp-ease) calc(1.6s + var(--i, 0) * 0.5s) infinite;
+  }
+  .ent-comprar:not(:disabled)::after { animation: ent-respira 2.4s ease-in-out infinite alternate; }
+  @media (hover: hover) {
+    .ent-comprar:not(:disabled):hover::after { animation-duration: 0.8s; }
+  }
+}
+@keyframes ent-corre {
+  from { background-position: 0% 50%; }
+  to { background-position: 220% 50%; }
+}
+@keyframes ent-destello {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  35%, 100% { transform: translateX(320%) skewX(-18deg); }
+}
+@keyframes ent-respira {
+  from { opacity: 0.3; transform: scale(0.94); }
+  to { opacity: 0.75; transform: scale(1.06); }
+}
+
+.ent-comprar:disabled { cursor: default; color: rgba(245, 245, 247, 0.6); }
+.ent-comprar:disabled::after,
+.ent-comprar:disabled:not([aria-busy="true"]) .ent-comprar-flecha { display: none; }
+.ent-comprar:disabled::before { background: rgba(255, 255, 255, 0.04); box-shadow: none; }
+.ent-comprar:disabled .ent-comprar-cara {
   background: rgba(255, 255, 255, 0.08);
-  color: rgba(245, 245, 247, 0.6);
-  box-shadow: none;
-  cursor: default;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  text-shadow: none;
+  transform: translateY(-2px);
+}
+/* Mientras abre Mercado Pago, la pieza queda hundida y late. */
+.ent-comprar[aria-busy="true"] .ent-comprar-cara {
+  background: var(--cara);
+  background-size: 220% 100%;
+  color: var(--tinta);
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ent-comprar[aria-busy="true"] .ent-comprar-cara { animation: ent-late 0.7s ease-in-out infinite alternate; }
 }
 
 .ent-comprar:focus-visible,
@@ -498,5 +631,6 @@
   .ent-plan,
   .ent-plan-reflejo,
   .ent-cupo-barra span,
-  .ent-comprar { transition: none; }
+  .ent-comprar-cara,
+  .ent-comprar-flecha { transition: none; }
 }
