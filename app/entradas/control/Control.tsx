@@ -93,11 +93,11 @@ function Ingreso({ alEntrar, esQr }: { alEntrar: (c: string) => void; esQr: bool
     <main className="ctl ctl--centro">
       {esQr && (
         <p className="ctl-aviso">
-          Esta es una entrada de Hivrido. Presentá el QR en la puerta: lo valida el staff.
+          Este es un Pase RYTMOS de Hivrido. Presentá el QR en la puerta: lo valida el staff.
         </p>
       )}
       <form className="ctl-clave" onSubmit={entrar}>
-        <h1>Control de entradas</h1>
+        <h1>Control de pases</h1>
         <label>
           <span>Clave del staff</span>
           <input type="password" value={valor} onChange={(e) => setValor(e.target.value)} autoComplete="current-password" />
@@ -155,7 +155,7 @@ function Validar({ token, clave, alRechazo }: { token: string; clave: string; al
     return (
       <section className="ctl-estado ctl-estado--mal">
         <h1>No válida</h1>
-        <p>{!venta ? "Este QR no corresponde a ninguna entrada." : "El pago de esta entrada fue devuelto."}</p>
+        <p>{!venta ? "Este QR no corresponde a ningún pase." : "El pago de este pase fue devuelto."}</p>
       </section>
     );
   }
@@ -171,7 +171,7 @@ function Validar({ token, clave, alRechazo }: { token: string; clave: string; al
       </p>
       <dl className="ctl-datos">
         <dt>Nombre</dt><dd>{venta.nombre ?? "—"}</dd>
-        <dt>Entradas</dt><dd>{venta.cantidad}</dd>
+        <dt>Pases</dt><dd>{venta.cantidad}</dd>
         <dt>Ingresaron</dt><dd>{venta.ingresos} de {venta.cantidad}</dd>
         {venta.ultimo_ingreso && (<><dt>Último ingreso</dt><dd>{hora(venta.ultimo_ingreso)}</dd></>)}
         <dt>N.º de pago</dt><dd>{venta.payment_id}</dd>
@@ -218,7 +218,7 @@ function Lista({ clave, alRechazo }: { clave: string; alRechazo: () => void }) {
     setAviso(`Enviando a ${v.email}…`);
     const { status, data } = await api(clave, "", { method: "POST", body: JSON.stringify({ t: v.token, reenviar: true }) });
     if (status === 401) return alRechazo();
-    setAviso(data.ok ? `Entrada reenviada a ${v.email}.` : data.error ?? "No se pudo reenviar.");
+    setAviso(data.ok ? `Pase reenviado a ${v.email}.` : data.error ?? "No se pudo reenviar.");
     if (data.ok) cargar();
   }
 

@@ -13,8 +13,8 @@ const pesos = new Intl.NumberFormat("es-AR", {
 });
 
 const AVISOS = {
-  ok: "¡Listo! Tu pago está aprobado. En unos minutos te llega la entrada con el QR por mail (mirá también en spam).",
-  pendiente: "Tu pago quedó pendiente. Cuando Mercado Pago lo apruebe, te llega la entrada con el QR por mail.",
+  ok: "¡Listo! Tu pago está aprobado. En unos minutos te llega el pase con el QR por mail (mirá también en spam).",
+  pendiente: "Tu pago quedó pendiente. Cuando Mercado Pago lo apruebe, te llega el pase con el QR por mail.",
   error: "El pago no se completó. No se te cobró nada: podés intentarlo de nuevo.",
 } as const;
 
@@ -169,7 +169,7 @@ function TarjetaPlan({
   async function comprar(e: React.FormEvent) {
     e.preventDefault();
     if (comprador.nombre.trim().length < 3) return setError("Falta tu nombre y apellido.");
-    if (!EMAIL.test(comprador.email.trim())) return setError("Revisá el mail: ahí te llega la entrada.");
+    if (!EMAIL.test(comprador.email.trim())) return setError("Revisá el mail: ahí te llega el pase.");
     setEnviando(true);
     setError(null);
     try {
@@ -243,7 +243,7 @@ function TarjetaPlan({
             />
           </label>
           <label>
-            <span>Mail · ahí te llega la entrada con el QR</span>
+            <span>Mail · ahí te llega el pase con el QR</span>
             <input
               type="email"
               autoComplete="email"
@@ -279,7 +279,7 @@ function TarjetaPlan({
         </form>
       ) : (
         <div className="ent-compra">
-          <div className="ent-cantidad" role="group" aria-label={`Cantidad de entradas ${plan.nombre}`}>
+          <div className="ent-cantidad" role="group" aria-label={`Cantidad de pases ${plan.nombre}`}>
             <button type="button" onClick={() => setCantidad(cant - 1)} disabled={!sePuedeComprar || cant <= 1} aria-label="Una menos">
               −
             </button>

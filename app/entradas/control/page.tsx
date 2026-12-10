@@ -13,7 +13,7 @@ import "./control.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Control de entradas | Hivrido",
+  title: "Control de pases | Hivrido",
   robots: { index: false, follow: false },
 };
 

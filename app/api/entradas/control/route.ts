@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   try {
     if (body.reenviar === true) {
       const venta = await ventaPorToken(t);
-      if (!venta || venta.estado !== "aprobada") return responder({ ok: false, error: "Esa entrada no es válida." }, 404);
+      if (!venta || venta.estado !== "aprobada") return responder({ ok: false, error: "Ese pase no es válido." }, 404);
       if (!venta.email) return responder({ ok: false, error: "La compra no tiene mail." }, 409);
       await enviarEntrada(venta);
       if (!venta.mail_enviado_en) await marcarMailEnviado(venta.payment_id);

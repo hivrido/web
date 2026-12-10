@@ -30,18 +30,18 @@ function html(v: Venta): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#121212;border:1px solid #2a2a2a">
 <tr><td style="height:3px;background:#7C3AED"></td></tr>
 <tr><td style="padding:32px 28px 8px;text-align:center">
-<p style="margin:0;font-size:11px;letter-spacing:4px;color:#E8C97A;text-transform:uppercase">Entrada confirmada</p>
+<p style="margin:0;font-size:11px;letter-spacing:4px;color:#E8C97A;text-transform:uppercase">Pase RYTMOS confirmado</p>
 <h1 style="margin:12px 0 4px;font-size:26px;letter-spacing:1px;text-transform:uppercase">${evento}</h1>
 ${detalle ? `<p style="margin:0;color:#c8c8d0;font-size:14px">${detalle}</p>` : ""}
 </td></tr>
 <tr><td style="padding:24px 28px;text-align:center">
-<img src="${SITIO}/api/entradas/qr/?t=${v.token}" width="240" height="240" alt="Código QR de tu entrada" style="display:block;margin:0 auto;border:8px solid #ffffff;background:#ffffff">
+<img src="${SITIO}/api/entradas/qr/?t=${v.token}" width="240" height="240" alt="Código QR de tu pase" style="display:block;margin:0 auto;border:8px solid #ffffff;background:#ffffff">
 <p style="margin:16px 0 0;font-size:14px;color:#f5f5f5">Mostrá este QR en la puerta. Vale para <strong>${personas}</strong>.</p>
 </td></tr>
 <tr><td style="padding:0 28px 28px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #2a2a2a">
 ${fila("Plan", plan ? `${escapar(plan.nombre)} · ${escapar(plan.acceso)}` : escapar(v.plan))}
-${fila("Entradas", String(v.cantidad))}
+${fila("Pases", String(v.cantidad))}
 ${v.nombre ? fila("A nombre de", escapar(v.nombre)) : ""}
 ${fila("Total pagado", pesos.format(v.monto))}
 ${fila("N.º de pago", escapar(v.payment_id))}
@@ -70,9 +70,9 @@ export async function enviarEntrada(v: Venta): Promise<void> {
     body: JSON.stringify({
       from: de,
       to: [v.email],
-      subject: `Tu entrada ${getPlan(v.plan)?.nombre ?? ""} — ${EVENTO.nombre ?? "Hivrido"}`.replace(/\s+/g, " "),
+      subject: `Tu Pase RYTMOS ${getPlan(v.plan)?.nombre ?? ""} — ${EVENTO.nombre ?? "Hivrido"}`.replace(/\s+/g, " "),
       html: html(v),
-      attachments: [{ filename: `entrada-hivrido-${v.payment_id}.png`, content: png.toString("base64") }],
+      attachments: [{ filename: `pase-rytmos-${v.payment_id}.png`, content: png.toString("base64") }],
     }),
     cache: "no-store",
   });

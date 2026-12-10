@@ -13,7 +13,7 @@ import "../components/ui/relieve.css";
 import "./entradas.css";
 
 /**
- * Venta de entradas: tres planes con cupo, cobrados por Mercado Pago.
+ * Venta de los Pases RYTMOS: tres planes con cupo, cobrados por Mercado Pago.
  *
  * Vestida como la home (sistema de PLAY + RYTMOS): el mismo header y cajón de
  * menú, el mismo pie, la colmena 3D de fondo. La página es estática —sale
@@ -23,8 +23,8 @@ import "./entradas.css";
 
 export const viewport: Viewport = { themeColor: "#0a0a0b" };
 
-const DESCRIPCION = `Entradas ${PLANES.map((p) => `${p.nombre} (${p.acceso})`).join(", ")}. Cupos limitados. Pagá con Mercado Pago.`;
-const TITULO = EVENTO.nombre ? `Entradas — ${EVENTO.nombre} | Hivrido` : "Entradas | Hivrido";
+const DESCRIPCION = `Pases RYTMOS ${PLANES.map((p) => `${p.nombre} (${p.acceso})`).join(", ")}. Cupos limitados. Pagá con Mercado Pago.`;
+const TITULO = EVENTO.nombre ? `Pases RYTMOS — ${EVENTO.nombre} | Hivrido` : "Pases RYTMOS | Hivrido";
 
 export const metadata: Metadata = {
   title: TITULO,
@@ -47,7 +47,7 @@ export default function EntradasPage() {
 
   return (
     <div className={`mp-app hp ry ent ${playFonts}`}>
-      <RytmosHeader anclas={[]} menu={menu} nombre="Entradas" />
+      <RytmosHeader anclas={[]} menu={menu} nombre="Pases RYTMOS" />
 
       <main className="ry-main">
         <section className="ent-hero" aria-labelledby="ent-titulo">
@@ -68,7 +68,7 @@ export default function EntradasPage() {
               <span className="hp-kicker-dot" />
               Hivrido presenta
             </p>
-            <TituloGlitch id="ent-titulo" texto={EVENTO.nombre ?? "Entradas"} />
+            <TituloGlitch id="ent-titulo" texto="Pases RYTMOS" />
             {detalle && (
               <p className="ent-detalle ent-in" style={{ "--d": 2 } as React.CSSProperties}>{detalle}</p>
             )}
@@ -81,8 +81,8 @@ export default function EntradasPage() {
         <section className="ent-sec" aria-label="Planes">
           <Planes />
           <p className="ent-legal">
-            El pago se procesa en Mercado Pago. Apenas se aprueba, te llega por mail la entrada
-            con un QR: mostralo en la puerta. Si compraste varias, el mismo QR vale para todas.
+            El pago se procesa en Mercado Pago. Apenas se aprueba, te llega por mail el pase
+            con un QR: mostralo en la puerta. Si compraste varios, el mismo QR vale para todos.
           </p>
         </section>
       </main>

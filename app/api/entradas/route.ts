@@ -44,13 +44,13 @@ export async function POST(req: NextRequest) {
 
   const cantidad = Number(body.cantidad);
   if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > MAX_POR_COMPRA) {
-    return error(`Podés comprar de 1 a ${MAX_POR_COMPRA} entradas por vez.`);
+    return error(`Podés comprar de 1 a ${MAX_POR_COMPRA} pases por vez.`);
   }
 
   const nombre = typeof body.nombre === "string" ? body.nombre.trim().replace(/[<>]/g, "").slice(0, 120) : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 160) : "";
   if (nombre.length < 3) return error("Falta tu nombre y apellido.");
-  if (!EMAIL.test(email)) return error("Revisá el mail: ahí te llega la entrada.");
+  if (!EMAIL.test(email)) return error("Revisá el mail: ahí te llega el pase.");
 
   try {
     const stock = await leerStock();

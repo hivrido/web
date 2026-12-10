@@ -56,7 +56,7 @@ export async function crearPago(plan: Plan, cantidad: number, comprador: Comprad
       items: [
         {
           id: plan.id,
-          title: `Entrada ${plan.nombre} — ${plan.acceso}`,
+          title: `Pase RYTMOS ${plan.nombre} — ${plan.acceso}`,
           quantity: cantidad,
           unit_price: plan.precio,
           currency_id: "ARS",
