@@ -49,6 +49,117 @@
   text-wrap: balance;
 }
 
+/* ── TÍTULO GLITCH (TituloGlitch.tsx) ──
+   Tres tiempos:
+   1. Golpe (~1,3 s): cada letra cae desde arriba, grande y desenfocada, y
+      asienta con un rebote seco.
+   2. Ráfaga (0,45 s, al terminar el golpe y después cada 5 s): dos copias
+      del título en violeta neón y ámbar, recortadas en franjas que saltan
+      de lado; la palabra se tuerce y una línea de escaneo la barre.
+   3. Quietud el resto del ciclo: el glitch es un evento, no un ruido.
+   Con el puntero encima la ráfaga se repite sin pausa. Todo anima transform,
+   clip-path u opacity. Con movimiento reducido: el título quieto y limpio. */
+.ent-glitch {
+  --ciclo: 5s;
+  --inicio: 1.3s;
+  position: relative;
+  /* Bloque del ancho de la palabra: en su propio renglón y con las capas
+     del glitch calzadas encima. */
+  display: block;
+  width: fit-content;
+}
+
+.ent-glitch-palabra { display: inline-block; }
+.ent-l { display: inline-block; }
+
+/* Las dos copias del glitch, encima de la palabra. */
+.ent-glitch::before,
+.ent-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  clip-path: inset(50% 0 50% 0);
+}
+.ent-glitch::before { color: var(--hp-neon); text-shadow: -0.02em 0 #ff1b8d; }
+.ent-glitch::after { color: var(--hp-gold); text-shadow: 0.02em 0 #fff4dc; }
+
+/* La línea de escaneo. */
+.ent-scan {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 0;
+  height: 0.06em;
+  background: linear-gradient(90deg, transparent, var(--hp-neon) 20%, #fff 50%, var(--hp-gold) 80%, transparent);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--hp-neon) 80%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ent-l {
+    animation: ent-golpe 0.85s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: calc(0.15s + var(--i) * 0.07s);
+  }
+  .ent-glitch-palabra { animation: ent-sacude var(--ciclo) linear var(--inicio) infinite; }
+  .ent-glitch::before { animation: ent-franjas-a var(--ciclo) steps(1, end) var(--inicio) infinite; }
+  .ent-glitch::after { animation: ent-franjas-b var(--ciclo) steps(1, end) var(--inicio) infinite; }
+  .ent-scan { animation: ent-barrido var(--ciclo) var(--hp-ease) var(--inicio) infinite; }
+
+  @media (hover: hover) {
+    .ent-glitch:hover { --ciclo: 0.9s; }
+  }
+}
+
+@keyframes ent-golpe {
+  0% { opacity: 0; transform: translateY(-0.55em) scale(1.9); filter: blur(16px) brightness(2.2); }
+  55% { opacity: 1; transform: translateY(0.05em) scale(0.94); filter: blur(0) brightness(1.6); }
+  75% { transform: translateY(-0.015em) scale(1.02); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* La palabra: torsión seca durante la ráfaga, quieta el resto. */
+@keyframes ent-sacude {
+  0%, 9.5%, 100% { transform: none; }
+  1% { transform: skewX(-10deg) translateX(0.03em); }
+  2.5% { transform: skewX(6deg) translateX(-0.02em); }
+  4% { transform: translateX(0.04em); }
+  5.5% { transform: skewX(-4deg) translateX(-0.03em) scaleY(1.04); }
+  7% { transform: skewX(3deg); }
+  8.5% { transform: translateX(0.015em); }
+}
+
+/* Franjas: cada paso recorta otra tira del título y la corre de lado. */
+@keyframes ent-franjas-a {
+  0%, 9.5%, 100% { opacity: 0; clip-path: inset(50% 0 50% 0); transform: none; }
+  0.5% { opacity: 1; clip-path: inset(6% 0 74% 0); transform: translateX(-0.07em); }
+  2% { clip-path: inset(58% 0 22% 0); transform: translateX(0.05em); }
+  3.5% { clip-path: inset(28% 0 54% 0); transform: translateX(-0.1em); }
+  5% { clip-path: inset(82% 0 3% 0); transform: translateX(0.04em); }
+  6.5% { clip-path: inset(12% 0 68% 0); transform: translateX(-0.05em); }
+  8% { clip-path: inset(44% 0 38% 0); transform: translateX(0.08em); }
+}
+@keyframes ent-franjas-b {
+  0%, 9.5%, 100% { opacity: 0; clip-path: inset(50% 0 50% 0); transform: none; }
+  0.5% { opacity: 1; clip-path: inset(70% 0 10% 0); transform: translateX(0.08em); }
+  2% { clip-path: inset(18% 0 66% 0); transform: translateX(-0.06em); }
+  3.5% { clip-path: inset(48% 0 30% 0); transform: translateX(0.1em); }
+  5% { clip-path: inset(2% 0 86% 0); transform: translateX(-0.03em); }
+  6.5% { clip-path: inset(64% 0 20% 0); transform: translateX(0.06em); }
+  8% { clip-path: inset(34% 0 50% 0); transform: translateX(-0.07em); }
+}
+
+/* El escaneo cruza el título de arriba abajo durante la ráfaga. */
+@keyframes ent-barrido {
+  0% { opacity: 0; transform: translateY(0); }
+  1% { opacity: 1; }
+  9% { opacity: 0.9; transform: translateY(0.86em); }
+  10%, 100% { opacity: 0; transform: translateY(0.86em); }
+}
+
 .ent-detalle {
   margin-top: 18px;
   font-family: var(--hp-mono);

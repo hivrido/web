@@ -6,6 +6,7 @@ import { playFonts } from "../components/play/fonts";
 import { PUERTAS } from "../lib/mapa";
 import { EVENTO, PLANES, VENTA_LISTA } from "../lib/entradas/planes";
 import Planes from "./Planes";
+import TituloGlitch from "./TituloGlitch";
 import "../components/play/play.css";
 import "../components/rytmos/rytmos.css";
 import "../components/ui/relieve.css";
@@ -67,9 +68,7 @@ export default function EntradasPage() {
               <span className="hp-kicker-dot" />
               Hivrido presenta
             </p>
-            <h1 id="ent-titulo" className="ent-h1 ent-in" style={{ "--d": 1 } as React.CSSProperties}>
-              {EVENTO.nombre ?? "Entradas"}
-            </h1>
+            <TituloGlitch id="ent-titulo" texto={EVENTO.nombre ?? "Entradas"} />
             {detalle && (
               <p className="ent-detalle ent-in" style={{ "--d": 2 } as React.CSSProperties}>{detalle}</p>
             )}
