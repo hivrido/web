@@ -177,6 +177,17 @@
   color: rgba(245, 245, 247, 0.82);
 }
 
+/* El remate, en su propio renglón y con más peso. */
+.ent-bajada-golpe {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--hp-display);
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
 /* Entrada con el primer pintado, sin JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
   .ent-in {
@@ -249,6 +260,118 @@
   border-color: color-mix(in srgb, var(--metal) 40%, transparent);
 }
 .ent-plan > * { position: relative; }
+
+/* ── FONDO DE PLAN (FondoPlan.tsx) ──
+   Una pieza SVG por metal, arriba a la derecha y desvanecida hacia el
+   texto. Corre siempre, más presente con el puntero encima. */
+.ent-fondo {
+  position: absolute !important;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.5s var(--hp-ease);
+  -webkit-mask-image: radial-gradient(120% 90% at 85% 15%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(120% 90% at 85% 15%, #000 25%, transparent 72%);
+}
+.ent-plan:hover .ent-fondo { opacity: 0.9; }
+.ent-plan.es-agotado .ent-fondo { opacity: 0.2; }
+.ent-fondo svg {
+  position: absolute;
+  top: -14%;
+  right: -22%;
+  width: 92%;
+  height: auto;
+  overflow: visible;
+}
+@media (max-width: 899px) {
+  .ent-fondo svg { width: 70%; right: -14%; top: -18%; }
+}
+
+/* Piezas que giran o laten sobre el centro de la lámina. */
+.fp-gira,
+.fp-onda,
+.fp-nucleo,
+.fp-flota,
+.fp-hex,
+.fp-corona { transform-box: view-box; transform-origin: 50% 50%; }
+.fp-chispa { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* Oro */
+.fp-rayo { stroke: var(--metal); stroke-width: 1.4; stroke-linecap: round; opacity: 0.7; }
+.fp-haz { fill: var(--metal-claro); opacity: 0.1; }
+.fp-onda { stroke: var(--metal-claro); stroke-width: 1.5; opacity: 0.2; }
+.fp-nucleo { opacity: 0.9; }
+
+/* Diamante */
+.fp-filo,
+.fp-luz { stroke-linejoin: round; stroke-linecap: round; }
+.fp-filo { stroke: var(--metal); stroke-width: 1.6; opacity: 0.75; }
+.fp-luz { stroke: #fff; stroke-width: 2.6; stroke-dasharray: 9 91; stroke-dashoffset: 100; opacity: 0; }
+.fp-cara { fill: var(--metal-claro); opacity: 0.06; }
+.fp-chispa { fill: #fff; opacity: 0.6; }
+
+/* Ultra VIP */
+.fp-hex { stroke: var(--hp-neon); stroke-width: 1.6; opacity: 0.25; }
+.fp-hex-fijo { stroke: var(--hp-gold); stroke-width: 1.2; stroke-dasharray: 3 9; opacity: 0.45; }
+.fp-astro { fill: #ffd89a; }
+.fp-astro--neon { fill: var(--hp-neon); }
+.fp-corona-trazo { fill: none; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fp-gira--lento { animation: fp-giro 60s linear infinite; }
+  .fp-gira--inverso { animation: fp-giro 90s linear infinite reverse; }
+  .fp-gira--orbita { animation: fp-giro 14s linear infinite; }
+  .fp-onda { animation: fp-onda 4.5s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; animation-delay: calc(var(--k) * 1.5s); }
+  .fp-nucleo { animation: fp-pulso 3s ease-in-out infinite alternate; }
+
+  .fp-flota { animation: fp-flota 8s ease-in-out infinite alternate; }
+  .fp-luz { animation: fp-recorre 3.2s linear infinite; animation-delay: calc(var(--k) * -0.65s); }
+  .fp-cara { animation: fp-destella 6.4s ease-in-out infinite; animation-delay: calc(var(--k) * 0.8s); }
+  .fp-chispa { animation: fp-titila 2.6s ease-in-out infinite; animation-delay: calc(var(--k) * 0.55s); }
+
+  .fp-hex { animation: fp-colmena 6s cubic-bezier(0.25, 0.6, 0.4, 1) infinite; animation-delay: calc(var(--k) * 1.5s); }
+  .fp-hex-fijo { animation: fp-hormiga 12s linear infinite; }
+  .fp-corona { animation: fp-corona 3.4s ease-in-out infinite alternate; }
+}
+
+@keyframes fp-giro { to { transform: rotate(360deg); } }
+@keyframes fp-onda {
+  from { transform: scale(0.35); opacity: 0.85; }
+  to { transform: scale(1.25); opacity: 0; }
+}
+@keyframes fp-pulso {
+  from { transform: scale(0.9); opacity: 0.7; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+@keyframes fp-flota {
+  from { transform: translateY(6px) rotate(-5deg) scale(0.97); }
+  to { transform: translateY(-10px) rotate(5deg) scale(1.03); }
+}
+@keyframes fp-recorre {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  10%, 85% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes fp-destella {
+  0%, 18%, 100% { opacity: 0.06; }
+  8% { opacity: 0.5; }
+}
+@keyframes fp-titila {
+  0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+@keyframes fp-colmena {
+  0% { transform: scale(0.15); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+@keyframes fp-hormiga { to { stroke-dashoffset: -120; } }
+@keyframes fp-corona {
+  from { transform: translateY(4px) scale(0.96); opacity: 0.75; }
+  to { transform: translateY(-6px) scale(1.04); opacity: 1; }
+}
 
 .ent-plan--diamante {
   --metal: #8fd0ff;
@@ -572,15 +695,23 @@
   to { opacity: 0.75; transform: scale(1.06); }
 }
 
-.ent-comprar:disabled { cursor: default; color: rgba(245, 245, 247, 0.6); }
+/* Deshabilitado (sin precio, sin cupo a la vista): la pieza sigue en el
+   metal del plan, en vidrio y con el filo encendido, pero sin relieve ni
+   halo: se lee como "todavía no", no como un botón roto. */
+.ent-comprar:disabled { cursor: default; color: var(--metal-claro); }
 .ent-comprar:disabled::after,
 .ent-comprar:disabled:not([aria-busy="true"]) .ent-comprar-flecha { display: none; }
-.ent-comprar:disabled::before { background: rgba(255, 255, 255, 0.04); box-shadow: none; }
+.ent-comprar:disabled::before {
+  background: color-mix(in srgb, var(--metal) 22%, #0a0a0b);
+  box-shadow: none;
+}
 .ent-comprar:disabled .ent-comprar-cara {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  text-shadow: none;
-  transform: translateY(-2px);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--metal) 16%, transparent), color-mix(in srgb, var(--metal-claro) 8%, transparent));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--metal) 60%, transparent),
+    0 0 24px -8px var(--metal);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--metal) 70%, transparent);
+  transform: translateY(-3px);
 }
 /* Mientras abre Mercado Pago, la pieza queda hundida y late. */
 .ent-comprar[aria-busy="true"] .ent-comprar-cara {

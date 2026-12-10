@@ -73,7 +73,8 @@ export default function EntradasPage() {
               <p className="ent-detalle ent-in" style={{ "--d": 2 } as React.CSSProperties}>{detalle}</p>
             )}
             <p className="ent-bajada ent-in" style={{ "--d": 2 } as React.CSSProperties}>
-              Tres planes, cupos contados. Cuando se terminan, se terminan.
+              Tres planes, cupos contados.
+              <span className="ent-bajada-golpe">Cuando se terminan, se terminan.</span>
             </p>
           </div>
         </section>

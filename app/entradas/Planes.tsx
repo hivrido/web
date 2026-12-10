@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MAX_POR_COMPRA, PLANES, type Plan, type Stock } from "../lib/entradas/planes";
+import FondoPlan from "./FondoPlan";
 
 /** Cada cuánto se refresca el contador mientras la página está abierta. */
 const REFRESCO_MS = 20_000;
@@ -196,6 +197,7 @@ function TarjetaPlan({
       className={`ent-plan ent-plan--${plan.id} relieve luz-borde${agotado ? " es-agotado" : ""}${ultimas ? " es-ultimas" : ""}`}
       style={{ "--i": orden, "--luz-delay": `${-orden * 1.2}s` } as React.CSSProperties}
     >
+      <FondoPlan id={plan.id} />
       <span className="ent-plan-reflejo" aria-hidden="true" />
 
       <header className="ent-plan-cabeza">
@@ -299,7 +301,7 @@ function TarjetaPlan({
             disabled={!sePuedeComprar}
           >
             <span className="ent-comprar-cara">
-              {plan.precio === null ? (
+              {plan.precio === null || disponibles === null ? (
                 "Próximamente"
               ) : (
                 <>
