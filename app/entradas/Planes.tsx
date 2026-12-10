@@ -139,6 +139,55 @@ function destello(e: React.PointerEvent<HTMLButtonElement>) {
   if (e.pointerType === "touch") navigator.vibrate?.(12);
 }
 
+/** Cuánto espera "Comprar" antes de abrir el formulario: lo justo para ver el golpe. */
+const PAUSA_GOLPE_MS = 380;
+const CHISPAS = 22;
+
+/**
+ * El clic de compra: el botón da un golpe seco y se enciende, y desde su
+ * centro salen un fogonazo, dos ondas con la forma de la pieza y una lluvia
+ * de chispas del metal del plan. La capa se cuelga de la tarjeta y no del
+ * botón, porque "Comprar" se desmonta al abrir el formulario; se borra sola.
+ * Con movimiento reducido solo queda la vibración.
+ */
+function estallido(b: HTMLButtonElement) {
+  navigator.vibrate?.([18, 40, 28]);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const tarjeta = b.closest<HTMLElement>(".ent-plan");
+  if (!tarjeta) return;
+
+  b.classList.remove("es-golpe");
+  void b.offsetWidth;
+  b.classList.add("es-golpe");
+  /* Fuera al terminar: si queda, el halo no vuelve a respirar. */
+  setTimeout(() => b.classList.remove("es-golpe"), 700);
+
+  const rb = b.getBoundingClientRect();
+  const rt = tarjeta.getBoundingClientRect();
+  const capa = document.createElement("span");
+  capa.className = "ent-estallido";
+  capa.setAttribute("aria-hidden", "true");
+  capa.style.left = `${rb.left - rt.left + rb.width / 2}px`;
+  capa.style.top = `${rb.top - rt.top + rb.height / 2}px`;
+  capa.style.setProperty("--w", `${rb.width}px`);
+  capa.style.setProperty("--h", `${rb.height}px`);
+
+  const piezas = ['<span class="ent-fogonazo"></span>', '<span class="ent-onda"></span>', '<span class="ent-onda"></span>'];
+  const colores = ["var(--metal)", "var(--metal-claro)", "#fff"];
+  for (let i = 0; i < CHISPAS; i++) {
+    const angulo = (360 / CHISPAS) * i + (Math.random() - 0.5) * 14;
+    const distancia = 70 + Math.random() * 110;
+    const tam = 2.5 + Math.random() * 3.5;
+    const tiempo = 0.55 + Math.random() * 0.45;
+    piezas.push(
+      `<span class="ent-chispa" style="--a:${angulo.toFixed(1)}deg;--d:${distancia.toFixed(0)}px;--s:${tam.toFixed(1)}px;--t:${tiempo.toFixed(2)}s;--c:${colores[i % 3]}"></span>`
+    );
+  }
+  capa.innerHTML = piezas.join("");
+  tarjeta.appendChild(capa);
+  setTimeout(() => capa.remove(), 1200);
+}
+
 function TarjetaPlan({
   plan,
   orden,
@@ -171,6 +220,8 @@ function TarjetaPlan({
     e.preventDefault();
     if (comprador.nombre.trim().length < 3) return setError("Falta tu nombre y apellido.");
     if (!EMAIL.test(comprador.email.trim())) return setError("Revisá el mail: ahí te llega el pase.");
+    const boton = e.currentTarget.querySelector<HTMLButtonElement>(".ent-comprar");
+    if (boton) estallido(boton);
     setEnviando(true);
     setError(null);
     try {
@@ -267,6 +318,7 @@ function TarjetaPlan({
               onPointerDown={destello}
             >
               <span className="ent-comprar-cara">
+                <span className="ent-comprar-aro" />
                 {enviando ? (
                   "Abriendo Mercado Pago…"
                 ) : (
@@ -294,13 +346,15 @@ function TarjetaPlan({
             type="button"
             className="ent-comprar"
             onPointerDown={destello}
-            onClick={() => {
+            onClick={(e) => {
               setError(null);
-              setDatos(true);
+              estallido(e.currentTarget);
+              setTimeout(() => setDatos(true), PAUSA_GOLPE_MS);
             }}
             disabled={!sePuedeComprar}
           >
             <span className="ent-comprar-cara">
+                <span className="ent-comprar-aro" />
               {plan.precio === null || disponibles === null ? (
                 "Próximamente"
               ) : (

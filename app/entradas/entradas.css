@@ -623,6 +623,35 @@
   pointer-events: none;
 }
 
+/* El aro: dos cometas de luz que recorren el contorno de la cara, en el
+   metal del plan con el núcleo al blanco. Misma técnica que .luz-borde
+   (relieve.css): cónico que gira por --luz-giro, recortado a un aro. */
+.ent-comprar-aro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(from var(--luz-giro),
+    transparent 0deg, transparent 80deg,
+    color-mix(in srgb, var(--metal) 90%, transparent) 135deg, #fff 174deg, transparent 180deg,
+    transparent 260deg,
+    color-mix(in srgb, var(--metal-claro) 90%, transparent) 315deg, #fff 354deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ent-plan--ultra-vip .ent-comprar-aro {
+  background: conic-gradient(from var(--luz-giro),
+    transparent 0deg, transparent 80deg,
+    var(--hp-neon) 135deg, #fff 174deg, transparent 180deg,
+    transparent 260deg,
+    var(--hp-gold) 315deg, #fff4dc 354deg, transparent 360deg);
+}
+.ent-comprar:disabled .ent-comprar-aro { opacity: 0.45; }
+
 /* El destello del toque (Planes.tsx escribe --tx/--ty y .es-toque). */
 .ent-comprar-cara::before {
   content: "";
@@ -671,6 +700,83 @@
   /* Cuando quedan pocas, el halo deja de respirar y late como un corazón. */
   .ent-plan.es-ultimas .ent-comprar:not(:disabled)::after { animation: ent-latido 1.1s ease-out infinite; }
   .ent-comprar.es-toque .ent-comprar-cara::before { animation: ent-toque 0.6s cubic-bezier(0.2, 0.7, 0.3, 1); }
+
+  .ent-comprar-aro { animation: luz-giro 2.4s linear infinite; animation-delay: calc(var(--i, 0) * -0.8s); }
+  @media (hover: hover) {
+    .ent-comprar:not(:disabled):hover .ent-comprar-aro { animation-duration: 1.1s; }
+  }
+
+  /* El golpe del clic (estallido() en Planes.tsx). */
+  .ent-comprar.es-golpe { animation: ent-golpe-btn 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .ent-comprar.es-golpe .ent-comprar-cara { animation: ent-corre 6s linear infinite, ent-enciende 0.55s ease-out; }
+  .ent-comprar.es-golpe::after { animation: ent-halo-golpe 0.7s ease-out; }
+}
+@keyframes ent-golpe-btn {
+  0% { scale: 1; }
+  22% { scale: 0.9 0.86; }
+  55% { scale: 1.07 1.1; }
+  100% { scale: 1; }
+}
+@keyframes ent-enciende {
+  0% { filter: brightness(2.4) saturate(1.4); }
+  100% { filter: none; }
+}
+@keyframes ent-halo-golpe {
+  0% { opacity: 1; transform: scale(1.4); }
+  100% { opacity: 0.45; transform: scale(1); }
+}
+
+/* La capa del estallido, colgada de la tarjeta en el centro del botón. */
+.ent-estallido {
+  position: absolute !important;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ent-fogonazo,
+.ent-onda,
+.ent-chispa { position: absolute; left: 0; top: 0; }
+.ent-fogonazo {
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, color-mix(in srgb, var(--metal-claro) 70%, transparent) 40%, transparent);
+  animation: ent-fogonazo 0.55s ease-out forwards;
+}
+.ent-onda {
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  border-radius: 999px;
+  border: 2px solid var(--metal-claro);
+  box-shadow: 0 0 20px var(--metal), inset 0 0 14px var(--metal);
+  animation: ent-onda 0.75s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+.ent-onda + .ent-onda { border-color: var(--metal); animation-delay: 0.12s; opacity: 0; }
+.ent-chispa {
+  width: calc(var(--s) * 4);
+  height: var(--s);
+  margin-top: calc(var(--s) / -2);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--c));
+  box-shadow: 0 0 8px var(--c);
+  transform-origin: 0 50%;
+  animation: ent-vuela var(--t) cubic-bezier(0.12, 0.75, 0.3, 1) forwards;
+}
+@keyframes ent-fogonazo {
+  from { opacity: 1; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(5); }
+}
+@keyframes ent-onda {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.35, 2.6); }
+}
+@keyframes ent-vuela {
+  from { opacity: 1; transform: rotate(var(--a)) translateX(10px) scaleX(0.4); }
+  40% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scaleX(1); }
 }
 @keyframes ent-latido {
   0%, 45%, 100% { opacity: 0.35; transform: scale(0.95); }
