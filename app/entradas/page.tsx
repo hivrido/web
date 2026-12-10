@@ -1,34 +1,37 @@
-import type { Metadata } from "next";
-import ClientShell from "../components/layout/ClientShell";
-import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import type { Metadata, Viewport } from "next";
+import RytmosHeader from "../components/rytmos/RytmosHeader";
+import { Pie } from "../components/rytmos/RytmosHome";
+import Hive from "../components/immersive/Hive";
+import { playFonts } from "../components/play/fonts";
+import { PUERTAS } from "../lib/mapa";
+import { EVENTO, PLANES, VENTA_LISTA } from "../lib/entradas/planes";
 import Planes from "./Planes";
-import { EVENTO, PLANES, VENTA_LISTA, type Stock } from "../lib/entradas/planes";
-import { leerStock } from "../lib/entradas/db";
+import "../components/play/play.css";
+import "../components/rytmos/rytmos.css";
+import "../components/ui/relieve.css";
 import "./entradas.css";
 
 /**
  * Venta de entradas: tres planes con cupo, cobrados por Mercado Pago.
- * El contador sale de la base en cada request (y la página lo refresca sola),
- * así que no se prerenderiza.
+ *
+ * Vestida como la home (sistema de PLAY + RYTMOS): el mismo header y cajón de
+ * menú, el mismo pie, la colmena 3D de fondo. La página es estática —sale
+ * del CDN, sin pasar por el servidor ni por la base— y el contador lo
+ * completa el navegador contra /api/entradas (Planes.tsx).
  */
-export const dynamic = "force-dynamic";
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#0a0a0a",
-};
+export const viewport: Viewport = { themeColor: "#0a0a0b" };
 
-const DESCRIPCION = `Entradas ${PLANES.map((p) => `${p.nombre} (${p.acceso})`).join(", ")}. Pagá con Mercado Pago.`;
+const DESCRIPCION = `Entradas ${PLANES.map((p) => `${p.nombre} (${p.acceso})`).join(", ")}. Cupos limitados. Pagá con Mercado Pago.`;
+const TITULO = EVENTO.nombre ? `Entradas — ${EVENTO.nombre} | Hivrido` : "Entradas | Hivrido";
 
 export const metadata: Metadata = {
-  title: EVENTO.nombre ? `Entradas — ${EVENTO.nombre} | Hivrido` : "Entradas | Hivrido",
+  title: TITULO,
   description: DESCRIPCION,
   alternates: { canonical: "/entradas/" },
   robots: VENTA_LISTA ? undefined : { index: false, follow: false },
   openGraph: {
-    title: "Entradas | Hivrido",
+    title: TITULO,
     description: DESCRIPCION,
     url: "https://hivrido.com/entradas/",
     siteName: "Hivrido",
@@ -37,48 +40,55 @@ export const metadata: Metadata = {
   },
 };
 
-type Resultado = "ok" | "pendiente" | "error";
-
-export default async function EntradasPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ resultado?: string }>;
-}) {
-  const { resultado } = await searchParams;
-
-  /* Si la base no responde, la página igual se ve: los planes quedan sin
-     contador y sin botón hasta que el refresco del cliente lo consiga. */
-  let stock: Stock | null = null;
-  try {
-    stock = await leerStock();
-  } catch (e) {
-    console.error("[entradas] stock en la página:", e);
-  }
-
+export default function EntradasPage() {
+  const menu = PUERTAS.filter((p) => p.href).map((p) => ({ label: p.label, href: p.href! }));
   const detalle = [EVENTO.fecha, EVENTO.lugar].filter(Boolean).join(" · ");
 
   return (
-    <ClientShell>
-      <Header base="/" logoDelay={300} />
-      <main className="ent-page">
-        <header className="ent-cabecera">
-          <p className="ent-rotulo">Hivrido presenta</p>
-          <h1 className="ent-titulo">{EVENTO.nombre ?? "Entradas"}</h1>
-          {detalle && <p className="ent-detalle">{detalle}</p>}
-          <p className="ent-bajada">Cupos limitados por plan. Cuando se terminan, se terminan.</p>
-        </header>
+    <div className={`mp-app hp ry ent ${playFonts}`}>
+      <RytmosHeader anclas={[]} menu={menu} nombre="Entradas" />
 
-        <Planes
-          inicial={stock}
-          resultado={(["ok", "pendiente", "error"] as const).includes(resultado as Resultado) ? (resultado as Resultado) : null}
-        />
+      <main className="ry-main">
+        <section className="ent-hero" aria-labelledby="ent-titulo">
+          {/* El mismo escenario del hero de la home: colmena 3D (WebGL que
+              arranca cuando el navegador queda libre), aurora y conos de luz. */}
+          <div className="ry-hero-bg" aria-hidden="true">
+            <div className="ry-stage">
+              <span className="ry-aurora" />
+              <Hive className="ry-hero-hive" />
+              <span className="ry-beam is-a" />
+              <span className="ry-beam is-b" />
+            </div>
+          </div>
+          <div className="ent-hero-shade" aria-hidden="true" />
 
-        <p className="ent-legal">
-          El pago se procesa en Mercado Pago. Apenas se aprueba, te llega por mail la entrada
-          con un QR: mostralo en la puerta. Si compraste varias, el mismo QR vale para todas.
-        </p>
+          <div className="ent-hero-in">
+            <p className="hp-kicker ent-in" style={{ "--d": 0 } as React.CSSProperties}>
+              <span className="hp-kicker-dot" />
+              Hivrido presenta
+            </p>
+            <h1 id="ent-titulo" className="ent-h1 ent-in" style={{ "--d": 1 } as React.CSSProperties}>
+              {EVENTO.nombre ?? "Entradas"}
+            </h1>
+            {detalle && (
+              <p className="ent-detalle ent-in" style={{ "--d": 2 } as React.CSSProperties}>{detalle}</p>
+            )}
+            <p className="ent-bajada ent-in" style={{ "--d": 2 } as React.CSSProperties}>
+              Tres planes, cupos contados. Cuando se terminan, se terminan.
+            </p>
+          </div>
+        </section>
+
+        <section className="ent-sec" aria-label="Planes">
+          <Planes />
+          <p className="ent-legal">
+            El pago se procesa en Mercado Pago. Apenas se aprueba, te llega por mail la entrada
+            con un QR: mostralo en la puerta. Si compraste varias, el mismo QR vale para todas.
+          </p>
+        </section>
       </main>
-      <Footer />
-    </ClientShell>
+
+      <Pie />
+    </div>
   );
 }

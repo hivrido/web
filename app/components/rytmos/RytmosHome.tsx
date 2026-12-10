@@ -400,7 +400,8 @@ function Hub({ n }: { n: number }) {
 }
 
 /* ── PIE ── */
-function Pie() {
+/** El pie de la home, con el mapa del sitio. También lo usa /entradas. */
+export function Pie() {
   const hivrido = [
     ...PUERTAS.filter((p) => p.href && p.href !== "/play/").map((p) => ({ label: p.label, href: p.href! })),
     ...MAS_RUTAS,

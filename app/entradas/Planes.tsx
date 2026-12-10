@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MAX_POR_COMPRA, PLANES, type Plan, type Stock } from "../lib/entradas/planes";
 
 /** Cada cuánto se refresca el contador mientras la página está abierta. */
@@ -18,14 +18,24 @@ const AVISOS = {
   error: "El pago no se completó. No se te cobró nada: podés intentarlo de nuevo.",
 } as const;
 
-export default function Planes({
-  inicial,
-  resultado,
-}: {
-  inicial: Stock | null;
-  resultado: keyof typeof AVISOS | null;
-}) {
-  const [stock, setStock] = useState(inicial);
+type Resultado = keyof typeof AVISOS;
+
+/* La vuelta de Mercado Pago trae ?resultado=… La página es estática, así que
+   se lee en el navegador; en el servidor no hay aviso. */
+const sinSuscripcion = () => () => {};
+function leerResultado(): Resultado | null {
+  const r = new URLSearchParams(location.search).get("resultado");
+  return r === "ok" || r === "pendiente" || r === "error" ? r : null;
+}
+
+type Comprador = { nombre: string; email: string };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export default function Planes() {
+  const resultado = useSyncExternalStore(sinSuscripcion, leerResultado, () => null);
+  /* undefined: todavía no llegó; null: la base no respondió. */
+  const [stock, setStock] = useState<Stock | null | undefined>(undefined);
   /* Compartido entre tarjetas: si la persona cambia de plan, no lo vuelve a escribir. */
   const [comprador, setComprador] = useState<Comprador>({ nombre: "", email: "" });
 
@@ -36,11 +46,12 @@ export default function Planes({
       try {
         const r = await fetch("/api/entradas/", { cache: "no-store" });
         const data = (await r.json()) as { ok: boolean; stock?: Stock };
-        if (vivo && data.ok && data.stock) setStock(data.stock);
+        if (vivo) setStock((prev) => (data.ok && data.stock ? data.stock : (prev ?? null)));
       } catch {
-        /* Se reintenta en el próximo ciclo. */
+        if (vivo) setStock((prev) => prev ?? null);
       }
     };
+    refrescar();
     const t = setInterval(refrescar, REFRESCO_MS);
     document.addEventListener("visibilitychange", refrescar);
     return () => {
@@ -58,11 +69,12 @@ export default function Planes({
         </p>
       )}
       <div className="ent-planes">
-        {PLANES.map((plan) => (
+        {PLANES.map((plan, i) => (
           <TarjetaPlan
             key={plan.id}
             plan={plan}
-            disponibles={stock ? stock[plan.id].disponibles : null}
+            orden={i}
+            disponibles={stock === undefined ? undefined : stock ? stock[plan.id].disponibles : null}
             comprador={comprador}
             setComprador={setComprador}
           />
@@ -72,18 +84,50 @@ export default function Planes({
   );
 }
 
-type Comprador = { nombre: string; email: string };
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/**
+ * Giro 3D hacia el cursor, como el afiche de la home (Afiche3D.tsx). Escribe
+ * variables CSS directo en el elemento: mover el mouse no re-renderiza nada.
+ * Solo con mouse y sin movimiento reducido; con el formulario abierto queda
+ * quieto, para no escribir sobre una tarjeta que se mueve.
+ */
+function useGiro<T extends HTMLElement>(quieto: boolean) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || quieto) return;
+    if (!matchMedia("(pointer: fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mover = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--gy", `${(x - 0.5) * 10}deg`);
+      el.style.setProperty("--gx", `${-(y - 0.5) * 8}deg`);
+      el.style.setProperty("--mx", `${x * 100}%`);
+      el.style.setProperty("--my", `${y * 100}%`);
+    };
+    const salir = () => ["--gy", "--gx", "--mx", "--my"].forEach((v) => el.style.removeProperty(v));
+    el.addEventListener("pointermove", mover);
+    el.addEventListener("pointerleave", salir);
+    return () => {
+      salir();
+      el.removeEventListener("pointermove", mover);
+      el.removeEventListener("pointerleave", salir);
+    };
+  }, [quieto]);
+  return ref;
+}
 
 function TarjetaPlan({
   plan,
+  orden,
   disponibles,
   comprador,
   setComprador,
 }: {
   plan: Plan;
-  disponibles: number | null;
+  orden: number;
+  /** undefined: cargando; null: sin dato. */
+  disponibles: number | null | undefined;
   comprador: Comprador;
   setComprador: (c: Comprador) => void;
 }) {
@@ -91,12 +135,15 @@ function TarjetaPlan({
   const [datos, setDatos] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const giro = useGiro<HTMLElement>(datos);
 
+  const conDato = typeof disponibles === "number";
   const agotado = disponibles === 0;
-  const tope = Math.min(MAX_POR_COMPRA, disponibles ?? 0);
+  const tope = Math.min(MAX_POR_COMPRA, conDato ? disponibles : 0);
   const cant = Math.min(cantidad, Math.max(1, tope));
-  const vendido = disponibles === null ? 0 : (plan.cupo - disponibles) / plan.cupo;
-  const sePuedeComprar = plan.precio !== null && disponibles !== null && !agotado;
+  const vendido = conDato ? (plan.cupo - disponibles) / plan.cupo : 0;
+  const sePuedeComprar = plan.precio !== null && conDato && !agotado;
+  const ultimas = conDato && disponibles > 0 && disponibles <= Math.max(5, plan.cupo * 0.1);
 
   async function comprar(e: React.FormEvent) {
     e.preventDefault();
@@ -123,11 +170,18 @@ function TarjetaPlan({
   }
 
   return (
-    <article className={`ent-plan ent-plan--${plan.id}${agotado ? " es-agotado" : ""}`}>
-      <div className="ent-plan-cabeza">
+    <article
+      ref={giro}
+      className={`ent-plan ent-plan--${plan.id} relieve luz-borde${agotado ? " es-agotado" : ""}`}
+      style={{ "--i": orden, "--luz-delay": `${-orden * 1.2}s` } as React.CSSProperties}
+    >
+      <span className="ent-plan-reflejo" aria-hidden="true" />
+
+      <header className="ent-plan-cabeza">
+        <span className="ent-plan-n">{String(orden + 1).padStart(2, "0")}</span>
         <h2 className="ent-plan-nombre">{plan.nombre}</h2>
         <p className="ent-plan-acceso">{plan.acceso}</p>
-      </div>
+      </header>
 
       <p className="ent-plan-precio">
         {plan.precio === null ? "Precio a confirmar" : pesos.format(plan.precio)}
@@ -138,11 +192,18 @@ function TarjetaPlan({
           <span style={{ transform: `scaleX(${1 - vendido})` }} />
         </div>
         <p className="ent-cupo-texto">
-          {disponibles === null
-            ? `Cupo de ${plan.cupo}`
-            : agotado
-              ? "Sin lugares"
-              : `Quedan ${disponibles} de ${plan.cupo}`}
+          {disponibles === undefined ? (
+            <span className="ent-cargando">Consultando cupo…</span>
+          ) : !conDato ? (
+            `Cupo de ${plan.cupo}`
+          ) : agotado ? (
+            "Sin lugares"
+          ) : (
+            <>
+              Quedan <strong>{disponibles}</strong> de {plan.cupo}
+              {ultimas && <span className="ent-ultimas">Últimas</span>}
+            </>
+          )}
         </p>
       </div>
 
