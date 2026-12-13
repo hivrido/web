@@ -85,13 +85,6 @@ const RAYOS = [
   descarga([660, 124], [812, 130], 53, 20, 18),
 ];
 
-/* Pistas de circuito a los costados: quiebres a 45°, nodo en la punta. */
-const PISTAS = [
-  { d: "M-190,62H-92L-70,84H96", nodo: [-190, 62] as Pt },
-  { d: "M-150,150H-58L-40,132H104", nodo: [-150, 150] as Pt },
-  { d: "M1150,54H1060L1038,76H852", nodo: [1150, 54] as Pt },
-  { d: "M1120,140H1030L1010,120H836", nodo: [1120, 140] as Pt },
-];
 
 
 function Hero() {
@@ -123,13 +116,6 @@ function Hero() {
                   <feGaussianBlur stdDeviation="2.4" />
                 </filter>
               </defs>
-              {PISTAS.map((p, i) => (
-                <g key={`p${i}`} className="hh-pista" style={{ "--a": i } as Vars}>
-                  <path d={p.d} className="hh-pista-base" />
-                  <path d={p.d} className="hh-pista-pulso" pathLength={1} />
-                  <circle cx={p.nodo[0]} cy={p.nodo[1]} r="2.6" className="hh-pista-nodo" />
-                </g>
-              ))}
               {RAYOS.map((r, i) => (
                 <g key={i} className="hh-arco" style={{ "--a": i } as Vars}>
                   {[r.tronco, ...r.ramas].map((d, j) => (
@@ -209,7 +195,13 @@ function Manifiesto() {
             ))}
           </ul>
         </div>
-        <div className="hh-mani-marca" data-rv>
+        <div className="hh-mani-marca" data-rv aria-hidden="true">
+          {/* Anillos concéntricos en capas, todos con el mismo centro que el H▷ */}
+          <span className="hh-orbe is-1" />
+          <span className="hh-orbe is-2" />
+          <span className="hh-orbe is-3"><i /></span>
+          <span className="hh-orbe is-4" />
+          <span className="hh-orbe is-5"><i /></span>
           <HMark className="hh-mani-hmark" />
         </div>
       </div>
@@ -355,7 +347,7 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
             <li key={t}>{t}</li>
           ))}
         </ul>
-        <a href={c.href} className="hh-cap-cta" data-medir="capitulo_click" data-medir-destino={c.titulo}>
+        <a href={c.href} className="hh-btn is-ghost hh-haz hh-cap-cta" data-medir="capitulo_click" data-medir-destino={c.titulo}>
           {c.cta} {flecha}
         </a>
       </div>
