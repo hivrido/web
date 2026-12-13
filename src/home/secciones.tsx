@@ -27,41 +27,11 @@ import { CATALOG, SELECTION } from "../../app/lib/catalog";
 import { ARTISTAS } from "../../app/lib/artistas";
 import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
 import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
+import { AGENTES } from "../../app/lib/agentes";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 const flecha = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const arriba = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>;
-
-/* ── EL ANILLO CHICO ──
-   Las siete tarjetas en un carrusel 3D de CSS: gira solo, se frena bajo el
-   puntero y cada tarjeta lleva a su sección. */
-function Anillo() {
-  return (
-    <nav className="hh-anillo" aria-label="Las disciplinas de Hivrido">
-      <ul className="hh-anillo-giro" style={{ "--n": CAPITULOS.length } as Vars}>
-        {CAPITULOS.map((c, i) => (
-          <li key={c.id} className="hh-carta" style={{ "--i": i, "--ac": c.acento } as Vars}>
-            <a href={c.href} className="hh-carta-in" data-medir="anillo_home_click" data-medir-destino={c.titulo}>
-              <span className="hh-carta-cara">
-                {c.imagen ? (
-                  <img src={c.imagen} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span className="hh-carta-proc" aria-hidden="true" />
-                )}
-                <span className="hh-carta-n">{c.n}</span>
-                <span className="hh-carta-palabra">{c.palabra}</span>
-                <span className="hh-sr">: {c.titulo}</span>
-              </span>
-              <span className="hh-carta-dorso" aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <span className="hh-anillo-piso" aria-hidden="true" />
-    </nav>
-  );
-}
 
 /* ── Rayos del logo ──
    Descargas fractales (desplazamiento del punto medio), finas y con ramas,
@@ -179,17 +149,12 @@ function Hero() {
           <strong>No es una agencia: es un sistema de crecimiento.</strong>
         </p>
         <div className="hh-ctas">
-          <a href="#arriba" className="hh-btn is-primary" data-arriba data-medir="anillo_click" data-medir-origen="hero">
-            Volver al anillo {arriba}
-          </a>
-          <a href="/play/" className="hh-btn is-ghost" data-medir="explorar_play" data-medir-origen="hero">
+          <a href="/play/" className="hh-btn is-primary is-haz" data-medir="explorar_play" data-medir-origen="hero">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
             Hivrido PLAY
           </a>
         </div>
       </div>
-
-      <Anillo />
 
       <a href="#universo" className="hh-bajar" aria-label="Bajar a las disciplinas">
         <span />
@@ -252,6 +217,108 @@ function Manifiesto() {
   );
 }
 
+/* ── LA COLMENA (capítulo de agentes) ──
+   En lugar de foto, la órbita de agentes de /colmena-agentes dentro de su
+   recuadro: los agentes giran alrededor del núcleo y al tocar uno se abre su
+   ficha encima. El HTML sale escrito; el giro es CSS y la ficha la llena
+   src/home/cliente.ts con los datos que van en el <script> de abajo. */
+const COLMENA_ID = "docke";
+const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
+
+function hexagono(cx: number, cy: number, r: number) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = ((i * 60 - 90) * Math.PI) / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+}
+
+function Colmena() {
+  const datos = AGENTES.map((a) => ({
+    ...a,
+    wa: whatsapp(`Hola Hivrido! Me interesa el agente de ${a.label}.`),
+  }));
+  return (
+    <div className="hh-cap-media hh-colmena" data-colmena>
+      <span className="hh-colmena-esq is-tl" />
+      <span className="hh-colmena-esq is-tr" />
+      <span className="hh-colmena-esq is-bl" />
+      <span className="hh-colmena-esq is-br" />
+      <svg viewBox="0 0 300 300" className="hh-colmena-svg" role="group" aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona">
+        <defs>
+          <filter id="hh-col-brillo" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.5" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <radialGradient id="hh-col-fondo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="rgba(255,10,130,0.4)" />
+            <stop offset="55%" stopColor="rgba(123,0,255,0.12)" />
+            <stop offset="100%" stopColor="rgba(255,10,130,0)" />
+          </radialGradient>
+        </defs>
+        <circle cx={OC} cy={OC} r={ORBITA + 32} className="hh-col-aro is-1" />
+        <circle cx={OC} cy={OC} r={ORBITA + 17} className="hh-col-aro is-2" />
+        <circle cx={OC} cy={OC} r={ORBITA} className="hh-col-aro is-orbita" />
+        <circle cx={OC} cy={OC} r={52} className="hh-col-aro is-1" />
+        <circle cx={OC} cy={OC} r={68} fill="url(#hh-col-fondo)" />
+        <g className="hh-col-radar">
+          <line x1={OC} y1={OC} x2={OC} y2={OC - ORBITA - 12} />
+          <circle cx={OC} cy={OC - ORBITA - 12} r="2" />
+        </g>
+        <g className="hh-col-giro">
+          {AGENTES.map((a, i) => {
+            const ang = (i / AGENTES.length) * Math.PI * 2 - Math.PI / 2;
+            const x = OC + ORBITA * Math.cos(ang), y = OC + ORBITA * Math.sin(ang);
+            return <line key={a.id} x1={OC} y1={OC} x2={x.toFixed(1)} y2={y.toFixed(1)} className="hh-col-enlace" data-i={i} />;
+          })}
+          {AGENTES.map((a, i) => {
+            const ang = (i / AGENTES.length) * Math.PI * 2 - Math.PI / 2;
+            const x = OC + ORBITA * Math.cos(ang), y = OC + ORBITA * Math.sin(ang);
+            return (
+              <g key={a.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+                <g className="hh-col-nodo" role="button" tabIndex={0} aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
+                  <circle r={NODO * 2.5} className="hh-col-nodo-aura" />
+                  <polygon points={hexagono(0, 0, NODO * 1.52)} className="hh-col-nodo-eco" />
+                  <polygon points={hexagono(0, 0, NODO)} className="hh-col-nodo-hex" />
+                  <circle r="3" className="hh-col-nodo-punto" />
+                  <text y={NODO + 13} className="hh-col-nodo-t">{a.label}</text>
+                </g>
+              </g>
+            );
+          })}
+        </g>
+        <polygon points={hexagono(OC, OC, NUCLEO * 1.48)} className="hh-col-nucleo-eco" />
+        <polygon points={hexagono(OC, OC, NUCLEO)} className="hh-col-nucleo" filter="url(#hh-col-brillo)" />
+        <polygon points={hexagono(OC, OC, NUCLEO * 0.54)} className="hh-col-nucleo-in" />
+        <text x={OC} y={OC + 0.5} className="hh-col-nucleo-t" filter="url(#hh-col-brillo)">AI</text>
+      </svg>
+      <p className="hh-colmena-pista">Tocá un agente para ver cómo funciona</p>
+
+      <div className="hh-colmena-ficha" data-ficha hidden>
+        <div className="hh-colmena-ficha-cab">
+          <span data-f="rot" />
+          <button type="button" className="hh-colmena-cerrar" data-cerrar aria-label="Cerrar">×</button>
+        </div>
+        <h4 data-f="headline" />
+        <p className="hh-colmena-desc" data-f="desc" />
+        <div className="hh-colmena-dato">
+          <div>
+            <b data-f="stat" />
+            <small data-f="statLabel" />
+          </div>
+          <div className="hh-colmena-barra">
+            <div><small>Eficiencia</small><small data-f="energy" /></div>
+            <span><i data-f="barra" /></span>
+          </div>
+        </div>
+        <small className="hh-colmena-con">Conectado con</small>
+        <div className="hh-colmena-tags" data-f="connected" />
+        <a className="hh-colmena-cta" data-f="wa" target="_blank" rel="noopener noreferrer">Activar este agente →</a>
+      </div>
+      <script type="application/json" data-agentes dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
+    </div>
+  );
+}
+
 function Cap({ c, i }: { c: Capitulo; i: number }) {
   return (
     <article
@@ -261,6 +328,9 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
       aria-labelledby={`hh-cap-${c.id}`}
       data-rv
     >
+      {c.id === COLMENA_ID ? (
+        <Colmena />
+      ) : (
       <a href={c.href} className="hh-cap-media" tabIndex={-1} aria-hidden="true">
         {c.imagen ? (
           <img src={c.imagen} alt="" loading="lazy" decoding="async" className={c.id === "ritual" ? "is-retrato" : undefined} />
@@ -271,6 +341,7 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
         )}
         <span className="hh-cap-n">{c.n}</span>
       </a>
+      )}
       <div className="hh-cap-copy">
         <p className="hh-cap-kicker">
           <span className="hh-cap-linea" />

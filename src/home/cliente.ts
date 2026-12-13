@@ -60,6 +60,57 @@ document.querySelectorAll<HTMLElement>(".hh-rayo").forEach((el) =>
   new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),
 );
 
+/* ── La colmena del capítulo de agentes ──
+   El giro es CSS; acá, elegir un agente y llenar su ficha. */
+type Agente = { label: string; headline: string; desc: string; stat: string; statLabel: string; energy: number; connected: string[]; wa: string };
+
+document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
+  const datos = JSON.parse(caja.querySelector("[data-agentes]")?.textContent || "[]") as Agente[];
+  const ficha = caja.querySelector<HTMLElement>("[data-ficha]")!;
+  const nodos = [...caja.querySelectorAll<SVGGElement>(".hh-col-nodo")];
+  const enlaces = [...caja.querySelectorAll<SVGLineElement>(".hh-col-enlace")];
+  const campo = (k: string) => ficha.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
+  let sel = -1;
+
+  const elegir = (i: number) => {
+    sel = sel === i ? -1 : i;
+    nodos.forEach((n, j) => n.setAttribute("aria-pressed", String(j === sel)));
+    enlaces.forEach((l, j) => l.classList.toggle("is-sel", j === sel));
+    caja.classList.toggle("is-abierta", sel >= 0);
+    ficha.hidden = sel < 0;
+    if (sel < 0) return;
+    const a = datos[sel];
+    campo("rot").textContent = `Agente · ${a.label}`;
+    campo("headline").textContent = a.headline;
+    campo("desc").textContent = a.desc;
+    campo("stat").textContent = a.stat;
+    campo("statLabel").textContent = a.statLabel;
+    campo("energy").textContent = `${a.energy}%`;
+    const barra = campo("barra");
+    barra.style.width = "0";
+    requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.width = `${a.energy}%`; }));
+    (campo("wa") as HTMLAnchorElement).href = a.wa;
+    campo("connected").replaceChildren(...a.connected.map((nombre) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = nombre;
+      b.addEventListener("click", () => { sel = -1; elegir(datos.findIndex((d) => d.label === nombre)); });
+      return b;
+    }));
+  };
+
+  nodos.forEach((n, i) => {
+    n.addEventListener("click", () => elegir(i));
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(i); }
+    });
+    n.addEventListener("mouseenter", () => enlaces[i]?.classList.add("is-on"));
+    n.addEventListener("mouseleave", () => enlaces[i]?.classList.remove("is-on"));
+  });
+  ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos[0]?.focus({ preventScroll: true }); });
+  new IntersectionObserver(([e]) => caja.classList.toggle("is-viendo", e.isIntersecting)).observe(caja);
+});
+
 /* ── H▷ y colmena en 3D ──
    Encima del SVG y del patrón CSS que ya se ven, mismo encuadre: el lienzo
    funde sin salto. Con ahorro de datos o equipos que no dan, queda el

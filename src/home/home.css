@@ -88,6 +88,17 @@
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
   background-size: 250% 100%; background-position: 140% 0;
 }
+/* El destacado: una luz que recorre el borde, la de los botones del anillo. */
+.hh-btn.is-haz { padding: 0 34px; min-height: 58px; font-size: 13px; }
+.hh-btn.is-haz::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--hh-haz), transparent 0deg, transparent 200deg, rgba(232, 201, 122, 0.55) 300deg, #fff 342deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+@property --hh-haz { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes hh-haz { to { --hh-haz: 360deg; } }
+@media (prefers-reduced-motion: no-preference) { .hh-btn.is-haz::before { animation: hh-haz 2.6s linear infinite; } }
 .hh-btn.is-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.8) inset, 0 0 48px -4px rgba(124, 58, 237, 1), 0 22px 44px -20px #000; }
 .hh-btn.is-ghost {
   color: var(--hh-tinta);
@@ -103,9 +114,9 @@
 /* ── HERO ── */
 .hh-hero {
   position: relative; isolation: isolate;
-  display: flex; flex-direction: column; align-items: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 6vh, 64px);
   min-height: 100svh;
-  padding: clamp(92px, 11vh, 120px) var(--hh-pad) clamp(20px, 3vh, 36px);
+  padding: clamp(92px, 11vh, 120px) var(--hh-pad) clamp(28px, 4vh, 44px);
   text-align: center;
 }
 .hh-hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
@@ -245,106 +256,6 @@
 .hh-lead strong { color: var(--hh-tinta); font-weight: 500; }
 .hh-hero .hh-ctas { justify-content: center; margin-top: 4px; }
 
-/* ── EL ANILLO (CSS 3D) ──
-   7 tarjetas en un heptágono: el radio es lo justo para que no se toquen
-   (apotema = ancho / (2·tan(π/7)) ≈ 1,04 × ancho) más aire. */
-.hh-anillo {
-  --w: clamp(88px, 11.5vw, 172px);
-  --h: calc(var(--w) * 1.38);
-  --r: calc(var(--w) * 1.34);
-  position: relative; z-index: 2;
-  flex: 1 0 auto;
-  width: 100%; height: calc(var(--h) * 1.45); min-height: calc(var(--h) * 1.45);
-  margin-top: clamp(0px, 1vh, 12px);
-  perspective: calc(var(--w) * 12);
-  perspective-origin: 50% 35%;
-}
-.hh-anillo-giro {
-  position: absolute; left: 50%; top: 33%;
-  width: var(--w); height: var(--h);
-  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
-  transform-style: preserve-3d;
-  transform: rotateX(-9deg) rotateY(0deg);
-}
-.hh-carta {
-  position: absolute; inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r));
-}
-.hh-carta-in { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
-.hh-carta-cara,
-.hh-carta-dorso {
-  position: absolute; inset: 0; border-radius: clamp(10px, 1.2vw, 16px); overflow: hidden;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-}
-.hh-carta-cara {
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: clamp(8px, 1vw, 14px);
-  background: #0b0914;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ac) 55%, transparent) inset,
-    0 0 36px -10px var(--ac),
-    0 24px 40px -24px #000;
-  transition: box-shadow 0.4s, transform 0.5s var(--hh-ease);
-}
-.hh-carta-cara img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  filter: saturate(0.9) brightness(0.72);
-  transition: filter 0.5s, transform 0.8s var(--hh-ease);
-}
-.hh-carta-cara::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(4, 4, 10, 0.1) 30%, rgba(4, 4, 10, 0.88)), linear-gradient(140deg, color-mix(in srgb, var(--ac) 30%, transparent), transparent 55%);
-}
-/* Sin arte: el fondo procedural en el acento, como hace cards.js. */
-.hh-carta-proc {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(70% 55% at 30% 25%, color-mix(in srgb, var(--ac) 70%, transparent), transparent 70%),
-    radial-gradient(60% 50% at 80% 85%, color-mix(in srgb, var(--ac) 35%, transparent), transparent 70%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 9px),
-    #0c0a16;
-}
-.hh-carta-n, .hh-carta-palabra { position: relative; z-index: 1; text-align: left; }
-.hh-carta-n { font-family: var(--hh-disp); font-size: clamp(8px, 0.75vw, 10px); font-weight: 700; letter-spacing: 0.2em; color: var(--ac); }
-.hh-carta-palabra {
-  font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(11px, 1.35vw, 19px); letter-spacing: 0.04em; line-height: 1; color: #fff;
-  text-shadow: 0 0 18px color-mix(in srgb, var(--ac) 70%, transparent);
-  overflow-wrap: anywhere;
-}
-.hh-carta-dorso {
-  transform: rotateY(180deg);
-  background: radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--ac) 45%, transparent), transparent 75%), #07060d;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 30%, transparent) inset;
-  opacity: 0.55;
-}
-.hh-carta-in:hover .hh-carta-cara,
-.hh-carta-in:focus-visible .hh-carta-cara {
-  box-shadow: 0 0 0 1.5px var(--ac) inset, 0 0 60px -6px var(--ac), 0 24px 40px -24px #000;
-  transform: translateZ(14px) scale(1.04);
-}
-.hh-carta-in:hover img { filter: saturate(1.1) brightness(0.95); transform: scale(1.06); }
-/* El piso: el reflejo de luz donde "apoya" el anillo. */
-.hh-anillo-piso {
-  position: absolute; left: 50%; bottom: 2%; width: min(92vw, calc(var(--r) * 3.4)); height: calc(var(--h) * 0.32);
-  transform: translateX(-50%);
-  background: radial-gradient(50% 50% at 50% 50%, rgba(124, 58, 237, 0.45), rgba(124, 58, 237, 0.08) 55%, transparent 72%);
-  filter: blur(6px);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hh-anillo-giro { animation: hh-giro 64s linear infinite; }
-  .hh-anillo:hover .hh-anillo-giro,
-  .hh-anillo:focus-within .hh-anillo-giro { animation-play-state: paused; }
-  .hh-anillo-piso { animation: hh-respira 6s ease-in-out infinite; }
-}
-@keyframes hh-giro { to { transform: rotateX(-9deg) rotateY(-360deg); } }
-@keyframes hh-respira { 50% { opacity: 0.6; transform: translateX(-50%) scaleX(0.92); } }
-@media (prefers-reduced-motion: reduce) {
-  .hh-anillo-giro { transform: rotateX(-9deg) rotateY(-22deg); }
-}
-
 .hh-bajar {
   position: relative; z-index: 3; display: grid; place-items: center;
   width: 26px; height: 42px; margin-top: 6px; border-radius: 999px;
@@ -358,7 +269,6 @@
   .hh-titulo-tag { animation: hh-letras 1.6s var(--hh-ease) 0.9s both; }
   .hh-lead { animation: hh-sube 0.9s var(--hh-ease) 1.05s both; }
   .hh-hero .hh-ctas { animation: hh-sube 0.9s var(--hh-ease) 1.25s both; }
-  .hh-anillo { animation: hh-anillo-in 2s var(--hh-ease) 0.3s both; }
   .hh-aurora { animation: hh-deriva 18s ease-in-out infinite alternate; }
   .hh-kicker-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--hh-oro); animation: hh-pulso 1.8s ease-out infinite; }
   .hh-header-orbita { animation: hh-gira 2.4s linear infinite; }
@@ -367,7 +277,6 @@
 }
 @keyframes hh-sube { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes hh-letras { from { opacity: 0; letter-spacing: 1.4em; } to { opacity: 1; letter-spacing: 0.62em; } }
-@keyframes hh-anillo-in { from { opacity: 0; transform: translateY(40px) scale(0.82); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes hh-deriva { to { transform: translate3d(3%, -4%, 0) scale(1.08); } }
 @keyframes hh-pulso { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(2.2); } }
 @keyframes hh-gira { to { transform: rotate(360deg); } }
@@ -610,3 +519,113 @@
 .hh-rv .hh-mani-t[data-rv].is-in span { opacity: 1; transform: none; }
 .hh-rv .hh-mani-t[data-rv].is-in span:nth-child(2) { transition-delay: 0.18s; }
 .hh-rv .hh-mani-t[data-rv] { opacity: 1; transform: none; }
+
+/* ── LA COLMENA (capítulo 07) ──
+   La órbita de /colmena-agentes en el recuadro del capítulo: mismo magenta,
+   mismas esquinas. Gira por CSS; los nodos contragiran para que el texto
+   quede derecho. La ficha de un agente se abre encima del recuadro. */
+.hh-colmena {
+  --cm: #ff0a82;
+  display: grid; place-items: center; align-content: center; gap: 6px; padding: clamp(18px, 3vw, 34px);
+  aspect-ratio: 16 / 11; min-height: 420px;
+  background: radial-gradient(70% 70% at 50% 45%, rgba(255, 10, 130, 0.07), transparent 70%), #0a0910;
+  box-shadow: 0 0 0 1px rgba(255, 10, 130, 0.22) inset, 0 40px 90px -50px var(--ac), 0 30px 60px -40px #000;
+}
+.hh-colmena::after { display: none; }
+.hh-colmena-esq { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(255, 10, 130, 0.55); }
+.hh-colmena-esq.is-tl { top: 12px; left: 12px; border-top-width: 1px; border-left-width: 1px; }
+.hh-colmena-esq.is-tr { top: 12px; right: 12px; border-top-width: 1px; border-right-width: 1px; }
+.hh-colmena-esq.is-bl { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
+.hh-colmena-esq.is-br { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
+.hh-colmena-svg { width: min(100%, 340px); height: auto; overflow: visible; }
+.hh-col-aro { fill: none; }
+.hh-col-aro.is-1 { stroke: rgba(255, 10, 130, 0.06); stroke-width: 0.5; }
+.hh-col-aro.is-2 { stroke: rgba(255, 10, 130, 0.08); stroke-width: 0.5; stroke-dasharray: 2 9; }
+.hh-col-aro.is-orbita { stroke: rgba(255, 10, 130, 0.22); stroke-width: 1; stroke-dasharray: 4 5; }
+.hh-col-radar line { stroke: rgba(255, 10, 130, 0.16); stroke-width: 1; }
+.hh-col-radar circle { fill: rgba(255, 10, 130, 0.3); }
+.hh-col-radar, .hh-col-giro { transform-origin: 150px 150px; }
+.hh-col-enlace { stroke: rgba(255, 10, 130, 0.12); stroke-width: 0.6; stroke-dasharray: 3 5; transition: stroke 0.3s, stroke-width 0.3s; }
+.hh-col-enlace.is-on { stroke: rgba(255, 10, 130, 0.35); }
+.hh-col-enlace.is-sel { stroke: rgba(255, 10, 130, 0.8); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.hh-col-nodo { cursor: pointer; outline: none; transform-box: view-box; transform-origin: 0 0; }
+.hh-col-nodo-aura { fill: rgba(255, 10, 130, 0.03); transition: fill 0.3s; }
+.hh-col-nodo-eco { fill: none; stroke: rgba(255, 10, 130, 0.08); stroke-width: 0.5; stroke-dasharray: 2 4; transition: stroke 0.3s; }
+.hh-col-nodo-hex { fill: rgba(255, 10, 130, 0.06); stroke: rgba(255, 10, 130, 0.3); stroke-width: 1; transition: fill 0.25s, stroke 0.25s; }
+.hh-col-nodo-punto { fill: rgba(255, 10, 130, 0.55); transition: fill 0.25s; }
+.hh-col-nodo-t { font: 9.5px "Courier New", monospace; fill: rgba(255, 255, 255, 0.72); text-anchor: middle; dominant-baseline: middle; pointer-events: none; transition: fill 0.25s; }
+.hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-aura { fill: rgba(255, 10, 130, 0.11); }
+.hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-eco { stroke: rgba(255, 10, 130, 0.32); stroke-dasharray: none; }
+.hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-hex { fill: rgba(255, 10, 130, 0.18); stroke: rgba(255, 10, 130, 0.95); filter: url(#hh-col-brillo); }
+.hh-col-nodo[aria-pressed="true"] .hh-col-nodo-hex { fill: rgba(255, 10, 130, 0.3); stroke-width: 1.5; }
+.hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-punto { fill: var(--cm); }
+.hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-t { fill: #fff; }
+.hh-col-nucleo-eco { fill: none; stroke: rgba(255, 10, 130, 0.14); stroke-width: 0.5; }
+.hh-col-nucleo { fill: rgba(255, 10, 130, 0.22); stroke: rgba(255, 10, 130, 0.8); stroke-width: 1.5; }
+.hh-col-nucleo-in { fill: rgba(255, 10, 130, 0.38); stroke: rgba(255, 10, 130, 0.95); stroke-width: 1; }
+.hh-col-nucleo-t { font: 700 11px monospace; letter-spacing: 0.12em; fill: #ffe8f4; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.hh-colmena-pista {
+  font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(240, 240, 240, 0.72); text-align: center; transition: opacity 0.3s;
+}
+.hh-colmena.is-abierta .hh-colmena-pista { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hh-col-giro { animation: hh-col-giro 32.7s linear infinite; }
+  .hh-col-nodo { animation: hh-col-contra 32.7s linear infinite; }
+  .hh-col-radar { animation: hh-col-giro 5s linear infinite; }
+  .hh-col-nucleo { animation: hh-col-late 2.6s ease-in-out infinite; }
+  .hh-col-enlace.is-sel { animation: hh-col-flujo 0.9s linear infinite; }
+  .hh-colmena.is-abierta :is(.hh-col-giro, .hh-col-nodo) { animation-play-state: paused; }
+  .hh-colmena:not(.is-viendo) * { animation-play-state: paused !important; }
+}
+@keyframes hh-col-giro { to { transform: rotate(360deg); } }
+@keyframes hh-col-contra { to { transform: rotate(-360deg); } }
+@keyframes hh-col-late { 50% { opacity: 0.75; } }
+@keyframes hh-col-flujo { to { stroke-dashoffset: -20; } }
+
+/* La ficha del agente: encima del recuadro, con su vidrio. */
+.hh-colmena-ficha {
+  position: absolute; inset: clamp(10px, 1.6vw, 18px); z-index: 2; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; align-content: center; gap: 12px; padding: clamp(20px, 3vw, 34px);
+  background: linear-gradient(135deg, rgba(255, 10, 130, 0.1), rgba(10, 9, 16, 0.92) 60%);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 10, 130, 0.3); border-radius: clamp(10px, 1.4vw, 18px);
+}
+.hh-colmena-ficha[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hh-colmena-ficha:not([hidden]) { animation: hh-col-ficha 0.38s var(--hh-ease) both; }
+}
+@keyframes hh-col-ficha { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+.hh-colmena-ficha-cab { display: flex; justify-content: space-between; align-items: center; }
+.hh-colmena-ficha-cab span { font-family: var(--hh-disp); font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255, 10, 130, 0.8); }
+.hh-colmena-cerrar {
+  width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer;
+  background: none; border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.5); font-size: 15px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.hh-colmena-cerrar:hover { border-color: rgba(255, 10, 130, 0.6); color: var(--cm); }
+.hh-colmena-ficha h4 { margin: 0; font-family: var(--hh-disp); font-size: clamp(15px, 1.6vw, 19px); font-weight: 700; line-height: 1.3; color: #fff; }
+.hh-colmena-desc { font-size: 14px; line-height: 1.7; color: var(--hh-gris); }
+.hh-colmena-dato { display: flex; align-items: flex-start; gap: 20px; }
+.hh-colmena-dato b { display: block; font-family: var(--hh-disp); font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 900; line-height: 1; color: var(--hh-lila); }
+.hh-colmena-ficha small { display: block; font-family: var(--hh-disp); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hh-tenue); margin-top: 6px; }
+.hh-colmena-barra { flex: 1; padding-top: 2px; }
+.hh-colmena-barra > div { display: flex; justify-content: space-between; }
+.hh-colmena-barra > div small { margin: 0 0 8px; }
+.hh-colmena-barra > div small:last-child { color: var(--hh-lila); }
+.hh-colmena-barra > span { display: block; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(255, 10, 130, 0.12); }
+.hh-colmena-barra i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #ff0a82, #7b00ff); transition: width 0.9s ease-out; }
+.hh-colmena-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.hh-colmena-tags button {
+  font-family: var(--hh-disp); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; cursor: pointer;
+  border: 1px solid rgba(255, 10, 130, 0.3); color: rgba(255, 10, 130, 0.8); background: rgba(255, 10, 130, 0.04);
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.hh-colmena-tags button:hover { border-color: rgba(255, 10, 130, 0.8); color: var(--cm); background: rgba(255, 10, 130, 0.1); }
+.hh-colmena-cta {
+  justify-self: start; margin-top: 4px; padding: 13px 26px; background: var(--cm); color: #fff !important;
+  font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.hh-colmena-cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px -6px var(--cm); }
+@media (max-width: 560px) { .hh-colmena { aspect-ratio: auto; min-height: 440px; } }
