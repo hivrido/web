@@ -23,7 +23,7 @@ export const PUERTAS: Puerta[] = [
   /* El casting de RYTMOS terminó el 13/12/2026 y salió del mapa: /casting
      sigue publicado como cierre, enlazado solo desde la ficha de la serie. */
   { n: "01", label: "Hivrido PLAY", fondo: "01", bajada: "Series y películas", href: "/play/" },
-  { n: "02", label: "El anillo", fondo: "03", bajada: "Inteligencia creativa", href: "/web/" },
+  { n: "02", label: "La productora", fondo: "03", bajada: "Inteligencia creativa", href: "/" },
   { n: "03", label: "Artistas", fondo: "04", bajada: "Representación", href: "/artistas/" },
   { n: "04", label: "Grow Digital", fondo: "05", bajada: "Diseño web & app", href: "/diseno-web/" },
   { n: "05", label: "Branding", fondo: "06", bajada: "Identidad de marca", href: "/branding/" },

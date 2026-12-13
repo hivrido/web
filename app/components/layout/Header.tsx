@@ -18,10 +18,8 @@ import WaGeneral from "../../components/ui/WaGeneral";
    Esta lista está duplicada a mano en el drawer de `public/web/index.html`, que no
    comparte código con este componente; las dos se mueven juntas. */
 const NAV_ITEMS = [
-  /* Home es la portada de la casa (app/components/home); el anillo 3D vive
-     en /web/ y va segundo. */
+  /* Home es el anillo: se sirve en / (public/web/index.html). */
   { label: "Home",         href: "/" },
-  { label: "El anillo",    href: "/web/" },
   { label: "Artistas",     href: "/artistas/" },
   { label: "Hivrido PLAY", href: "/play/" },
   { label: "Grow Digital", href: "/diseno-web/" },
@@ -45,7 +43,7 @@ export default function Header({ base = "", logoDelay }: { base?: string; logoDe
   return (
     <>
       <header className="main-header">
-        {/* El logo siempre vuelve a la raíz, la home de Hivrido */}
+        {/* El logo siempre vuelve a la raíz, que es el anillo */}
         <a href="/" className="logo-holder" onClick={close}>
           {/* El logo arranca invisible y se dibuja al vencer el retardo. El
               valor por defecto espera al preloader de la home; en una página

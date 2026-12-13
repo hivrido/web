@@ -8,6 +8,11 @@
  *         palabra de la pastilla, que por defecto dice PLAY.
  * `link`  es la alternativa a `href` para las fichas sin nada publicado: da
  *         destino y etiqueta al botón del panel, sin encender el PLAY.
+ * `ficha`  es la tarjeta del anillo, con el estilo de las fichas de la casa:
+ *         título grande, bajada en mono y un dibujo de trazo animado
+ *         (`dibujo`, ver DIBUJOS en src/cosmos/cards.js) en el acento propio.
+ *         Las tarjetas ya no llevan foto: `image` queda como dato de la
+ *         sección, no se pinta en el anillo.
  * `hudCategory` es opcional: reemplaza a `category` en el rótulo del HUD,
  *         para las fichas donde la disciplina repetiría el título que ya se
  *         lee gigante debajo. La lista de disciplinas sigue usando
@@ -18,6 +23,7 @@ export const PROJECTS = [
   {
     id: 'roster',
     index: '01',
+    ficha: { titulo: 'Artistas', bajada: 'Representación', dibujo: 'ecualizador' },
     title: 'ARTISTAS',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Artistas'],
@@ -55,6 +61,7 @@ export const PROJECTS = [
   {
     id: 'monolito',
     index: '02',
+    ficha: { titulo: 'Hivrido PLAY', bajada: 'Series y películas', dibujo: 'play' },
     title: 'HIVRIDO PLAY',
     /* La ficha lleva el logotipo en blanco en lugar de un título tipografiado */
     brandLogo: true,
@@ -78,6 +85,7 @@ export const PROJECTS = [
   {
     id: 'nebula',
     index: '03',
+    ficha: { titulo: 'Grow Digital', bajada: 'Diseño web & app', dibujo: 'curva' },
     title: 'GROW DIGITAL',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Digital'],
@@ -100,6 +108,7 @@ export const PROJECTS = [
   {
     id: 'oraculo',
     index: '04',
+    ficha: { titulo: 'Branding', bajada: 'Identidad de marca', dibujo: 'construccion' },
     title: 'BRANDING',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Marcas'],
@@ -124,6 +133,7 @@ export const PROJECTS = [
   {
     id: 'ritual',
     index: '05',
+    ficha: { titulo: 'Equipo', bajada: 'Quiénes hacemos Hivrido', dibujo: 'orbitas' },
     title: 'EQUIPO',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Equipo'],
@@ -144,6 +154,7 @@ export const PROJECTS = [
   {
     id: 'puny',
     index: '06',
+    ficha: { titulo: 'Publicidad', bajada: 'Partner de Google y Meta', dibujo: 'senal' },
     title: 'PUBLICIDAD',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Ads'],
@@ -169,6 +180,7 @@ export const PROJECTS = [
   {
     id: 'docke',
     index: '07',
+    ficha: { titulo: 'Agentes IA', bajada: 'Automatización', dibujo: 'red' },
     title: 'AGENTES',
     /* La ficha dice otra cosa que el HUD */
     cardTitle: ['Colmena'],

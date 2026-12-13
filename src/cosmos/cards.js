@@ -1,15 +1,19 @@
 /**
- * Composición de las texturas de las tarjetas.
+ * Composición de las texturas de las tarjetas del anillo.
  *
- * Cada tarjeta se dibuja en un canvas 2D: foto real (si carga) con tratamiento
- * duotono hacia el acento del proyecto, más scrim, grano y tipografía. El
- * duotono es lo que unifica material de orígenes distintos en un solo sistema.
- * Si la imagen falla, se genera un fondo procedural con la misma paleta.
+ * Cada tarjeta es una "ficha" de la casa, como las puertas del hub que tuvo la
+ * home: fondo violeta profundo teñido con el acento de la sección, el número
+ * en mono, la flecha, el título grande en Anton, la bajada en mono y un dibujo
+ * de trazo fino que se anima (DIBUJOS, abajo). Sin fotos: material vectorial
+ * dibujado a la resolución de la textura, así se ve limpio y nítido.
+ *
+ * El dibujo animado obliga a redibujar la textura: para que eso sea barato,
+ * el fondo y la tipografía se componen una sola vez en dos lienzos aparte y
+ * cada cuadro solo los estampa con el dibujo en el medio. scene.js decide
+ * cuándo y a qué ritmo (`texture.userData.tick`).
  */
 
 import * as THREE from 'three';
-import { BRAND_PATHS, BRAND_W, BRAND_H } from './brand.js';
-import { loadImage, cardImage } from './images.js';
 
 // Apaisado, como las "tablets" de la referencia.
 // W y H son unidades de diseño, no píxeles: todo el dibujo de abajo trabaja en
@@ -19,69 +23,17 @@ const W = 1024;
 const H = 768;
 
 /* En un teléfono la tarjeta enfocada ocupa unos 340 px de ancho: 1024 son
-   nueve veces los píxeles que se ven, y cada uno se paga tres veces —el filtro
-   de duotono sobre el canvas entero, los shadowBlur de la tipografía y la
-   generación de mipmaps al subirla a la GPU—. Componer siete de estas en serie
-   era el grueso del bloqueo del hilo durante la carga. */
+   nueve veces los píxeles que se ven, y cada uno se paga al subir la textura
+   a la GPU, que con el dibujo animado pasa varias veces por segundo. */
 const COARSE = matchMedia('(pointer: coarse)').matches;
-const TEX_SCALE = COARSE ? 0.5 : 1;   // 512 x 384 en táctiles
+const TEX_SCALE = COARSE ? 0.75 : 1;  // 768 x 576 en táctiles: la letra queda nítida en pantallas densas
 
 /* shadowBlur es la única medida del canvas que ignora la transformación: se
-   aplica en píxeles del mapa de bits, no en unidades de diseño. Sin corregirlo
-   el mismo 34 rendía un halo proporcionalmente más grande en el canvas chico
-   —el glow se veía más marcado en el teléfono que en escritorio—, y encima
-   el costo de un desenfoque crece con el cuadrado del radio. */
+   aplica en píxeles del mapa de bits, no en unidades de diseño. */
 const blur = (px) => px * TEX_SCALE;
 
-/** Dibuja el logotipo de HIVRIDO centrado en (cx, cy), con `width` de ancho.
- *  Sale de los mismos trazos vectoriales que usan el preloader y el header,
- *  así que no hace falta un PNG y queda nítido a cualquier tamaño. */
-function drawBrandLogo(ctx, cx, cy, width, color) {
-  const scale = width / BRAND_W;
-  ctx.save();
-  ctx.translate(cx - width / 2, cy - (BRAND_H * scale) / 2);
-  ctx.scale(scale, scale);
-  ctx.fillStyle = color;
-  for (const d of BRAND_PATHS) ctx.fill(new Path2D(d));
-  ctx.restore();
-}
-
-/** Dibuja la imagen cubriendo el canvas sin deformarla (object-fit: cover). */
-function drawCover(ctx, img) {
-  const ir = img.width / img.height;
-  const cr = W / H;
-  let w, h, x, y;
-  if (ir > cr) { h = H; w = H * ir; x = (W - w) / 2; y = 0; }
-  else         { w = W; h = W / ir; x = 0; y = (H - h) / 2; }
-  ctx.drawImage(img, x, y, w, h);
-}
-
-/** Fondo generativo: campo de bandas y ruido en la paleta del proyecto. */
-function drawProcedural(ctx, accent) {
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#150a24');
-  g.addColorStop(0.5, '#0a0710');
-  g.addColorStop(1, '#1d0a2e');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  // Arcos concéntricos descentrados: da profundidad sin parecer un degradado plano
-  ctx.strokeStyle = accent;
-  ctx.globalAlpha = 0.16;
-  for (let i = 0; i < 26; i++) {
-    ctx.lineWidth = 1 + (i % 3);
-    ctx.beginPath();
-    ctx.arc(W * 0.5, H * 1.05, 90 + i * 46, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  const halo = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.85);
-  halo.addColorStop(0, accent + '55');
-  halo.addColorStop(1, 'transparent');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, W, H);
-}
+const DISPLAY = '"Anton", "Impact", sans-serif';
+const MONO = '"Geist Mono", ui-monospace, monospace';
 
 /* Dorado de la pastilla PLAY: no usa el acento del proyecto a propósito.
    El acento identifica al proyecto; el dorado marca "esto se puede ver". */
@@ -188,284 +140,324 @@ function getGrain(ctx) {
   return grainPattern;
 }
 
-/**
- * @param {object} project  entrada de PROJECTS
- * @returns {Promise<THREE.CanvasTexture>}
- */
-export async function makeCardTexture(project) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(W * TEX_SCALE);
-  canvas.height = Math.round(H * TEX_SCALE);
-  const ctx = canvas.getContext('2d');
+
+/* ──────────────────────── Dibujos ────────────────────────
+   Los mismos de las puertas del hub (app/components/rytmos/PuertaFondo.tsx),
+   portados a canvas: viewBox de 120, trazo de 1,6 y la animación como función
+   del tiempo `t` en segundos. Cada sección elige el suyo en projects.js
+   (`ficha.dibujo`). */
+
+const TAU = Math.PI * 2;
+/** Fase 0..1 de un ciclo de `per` segundos, corrida en `off` ciclos. */
+const fase = (t, per, off = 0) => (((t / per + off) % 1) + 1) % 1;
+/** Ida y vuelta suave 0 → 1 → 0 a lo largo de una fase. */
+const vaiven = (f) => 0.5 - 0.5 * Math.cos(f * TAU);
+
+function circulo(ctx, x, y, r, fill = false) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  fill ? ctx.fill() : ctx.stroke();
+}
+function linea(ctx, x1, y1, x2, y2) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+function hexagono(r, cx = 60, cy = 60) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+}
+/** Arco de la señal: pasa por (x1,y) y (x2,y) con radio r, abierto hacia abajo. */
+function arcoSenal(ctx, x1, x2, y, r) {
+  const cx = (x1 + x2) / 2;
+  const cy = y + Math.sqrt(r * r - ((x2 - x1) / 2) ** 2);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.atan2(y - cy, x1 - cx), Math.atan2(y - cy, x2 - cx));
+  ctx.stroke();
+}
+
+const RED_ARISTAS = [
+  [24, 34, 60, 22], [24, 34, 60, 60], [24, 86, 60, 60], [24, 86, 60, 98],
+  [60, 22, 96, 46], [60, 60, 96, 46], [60, 60, 96, 74], [60, 98, 96, 74],
+];
+const RED_NODOS = [[24, 34], [24, 86], [60, 22], [60, 60], [60, 98], [96, 46], [96, 74]];
+const CURVA = [[20, 90], [40, 76], [54, 82], [72, 56], [86, 60], [100, 28]];
+const CURVA_LARGO = CURVA.slice(1).reduce((a, [x, y], i) => a + Math.hypot(x - CURVA[i][0], y - CURVA[i][1]), 0);
+
+const DIBUJOS = {
+  /* Hivrido PLAY: el play, un anillo que gira y ondas que salen. */
+  play(ctx, t) {
+    ctx.save();
+    ctx.translate(60, 60);
+    ctx.rotate((t / 14) * TAU);
+    ctx.setLineDash([3, 9]);
+    circulo(ctx, 0, 0, 44);
+    ctx.restore();
+    for (const off of [0, 0.5]) {
+      const f = fase(t, 2.8, off);
+      ctx.globalAlpha = (1 - f) * 0.9;
+      circulo(ctx, 60, 60, 30 + f * 24);
+    }
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(52, 44); ctx.lineTo(78, 60); ctx.lineTo(52, 76); ctx.closePath();
+    ctx.stroke();
+  },
+  /* Artistas: el ecualizador. */
+  ecualizador(ctx, t) {
+    for (let i = 0; i < 7; i++) {
+      const x = 24 + i * 12;
+      const alto = 0.25 + 0.75 * vaiven(fase(t, 1.5, i * 0.17));
+      linea(ctx, x, 92, x, 92 - 60 * alto);
+    }
+    linea(ctx, 16, 96, 104, 96);
+  },
+  /* Grow Digital: la curva que crece y se dibuja. */
+  curva(ctx, t) {
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(18, 98); ctx.lineTo(102, 98); ctx.moveTo(18, 98); ctx.lineTo(18, 20); ctx.stroke();
+    ctx.globalAlpha = 1;
+    const f = Math.min(1, fase(t, 4) * 1.3);
+    ctx.setLineDash([CURVA_LARGO * f, CURVA_LARGO]);
+    ctx.beginPath();
+    CURVA.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = f >= 1 ? 1 : 0.35;
+    circulo(ctx, 100, 28, 4 + 1.2 * vaiven(fase(t, 1.4)), true);
+    ctx.globalAlpha = 1;
+  },
+  /* Branding: la construcción geométrica de una marca. */
+  construccion(ctx, t) {
+    circulo(ctx, 60, 60, 34 * (1 + 0.07 * vaiven(fase(t, 3.2))));
+    ctx.save();
+    ctx.translate(60, 60);
+    ctx.rotate((t / 24) * TAU);
+    ctx.strokeRect(-24, -24, 48, 48);
+    ctx.restore();
+    ctx.globalAlpha = 0.6;
+    ctx.setLineDash([2, 6]);
+    linea(ctx, 60, 14, 60, 106);
+    linea(ctx, 14, 60, 106, 60);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  },
+  /* Equipo: órbitas alrededor de un centro. */
+  orbitas(ctx, t) {
+    circulo(ctx, 60, 60, 7);
+    ctx.globalAlpha = 0.5; circulo(ctx, 60, 60, 26);
+    ctx.globalAlpha = 0.35; circulo(ctx, 60, 60, 44);
+    ctx.globalAlpha = 1;
+    const a = (t / 7) * TAU;
+    circulo(ctx, 60 + 26 * Math.cos(a), 60 + 26 * Math.sin(a), 4, true);
+    const b = -(t / 16) * TAU - Math.PI / 2;
+    circulo(ctx, 60 + 44 * Math.cos(b), 60 + 44 * Math.sin(b), 4, true);
+    circulo(ctx, 60 - 44 * Math.cos(b), 60 - 44 * Math.sin(b), 3, true);
+  },
+  /* Publicidad: la señal que sale en ondas. */
+  senal(ctx, t) {
+    circulo(ctx, 60, 74, 5, true);
+    [[46, 74, 60, 20], [36, 84, 50, 34], [26, 94, 40, 48]].forEach(([x1, x2, y, r], k) => {
+      ctx.globalAlpha = 0.2 + 0.8 * vaiven(fase(t, 1.8, -k * 0.18));
+      arcoSenal(ctx, x1, x2, y, r);
+    });
+    ctx.globalAlpha = 1;
+    linea(ctx, 60, 79, 60, 100);
+    linea(ctx, 50, 100, 70, 100);
+  },
+  /* Agentes IA: la red, con pulsos que viajan por las conexiones. */
+  red(ctx, t, acento) {
+    ctx.globalAlpha = 0.45;
+    for (const [x1, y1, x2, y2] of RED_ARISTAS) linea(ctx, x1, y1, x2, y2);
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.strokeStyle = '#fff4dc';
+    ctx.lineWidth = 2.2;
+    RED_ARISTAS.forEach(([x1, y1, x2, y2], i) => {
+      const f = fase(t, 2.2, -i * 0.17);
+      const g = Math.min(1, f + 0.1);
+      linea(ctx, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, x1 + (x2 - x1) * g, y1 + (y2 - y1) * g);
+    });
+    ctx.restore();
+    for (const [x, y] of RED_NODOS) {
+      ctx.fillStyle = '#0d0717';
+      circulo(ctx, x, y, 4.5, true);
+      ctx.fillStyle = acento;
+      circulo(ctx, x, y, 4.5);
+    }
+  },
+};
+
+/* ──────────────────────── La ficha ──────────────────────── */
+
+const RADIO = 70;                       // el CORNER de scene.js, en píxeles de textura
+const PAD = 70;
+const DIBUJO_LADO = 330;                // lado del dibujo, en unidades de la textura
+const DIBUJO_X = W - PAD - DIBUJO_LADO;
+const DIBUJO_Y = H * 0.4 - DIBUJO_LADO / 2;
+
+function lienzo() {
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * TEX_SCALE);
+  c.height = Math.round(H * TEX_SCALE);
+  const ctx = c.getContext('2d');
   if (TEX_SCALE !== 1) ctx.scale(TEX_SCALE, TEX_SCALE);
+  return [c, ctx];
+}
 
-  const [img, logo] = await Promise.all([
-    loadImage(cardImage(project.image)),
-    loadImage(project.logo),
-  ]);
+/** Texto con interletrado dibujado a mano (ctx.letterSpacing no está en todos lados). */
+function espaciado(ctx, texto, x, y, track) {
+  let px = x;
+  for (const c of texto) {
+    ctx.fillText(c, px, y);
+    px += ctx.measureText(c).width + track;
+  }
+}
 
-  /* ── Capa base ── */
-  ctx.fillStyle = '#0a0710';
+/** El fondo: el material de la ficha, teñido con el acento de la sección. */
+function fondo(ctx, acento) {
+  const base = ctx.createLinearGradient(0, 0, W * 0.55, H);
+  base.addColorStop(0, '#241533');
+  base.addColorStop(0.55, '#150d21');
+  base.addColorStop(1, '#0d0717');
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
 
-  if (img) {
-    // filter no está en todos los navegadores viejos; si no existe se ve algo
-    // más claro pero el duotono posterior lo compensa.
-    // Bastante oscura a propósito: varias fotos ya traen texto quemado y la
-    // tipografía que componemos encima tiene que ganar siempre.
-    ctx.filter = 'grayscale(1) contrast(1.05) brightness(0.42)';
-    drawCover(ctx, img);
-    ctx.filter = 'none';
+  // El acento entra por la esquina de arriba y sube desde abajo a la izquierda
+  const arriba = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 1.05);
+  arriba.addColorStop(0, acento + '44');
+  arriba.addColorStop(0.6, acento + '00');
+  ctx.fillStyle = arriba;
+  ctx.fillRect(0, 0, W, H);
+  const abajo = ctx.createRadialGradient(0, H, 0, 0, H, W * 0.8);
+  abajo.addColorStop(0, acento + '30');
+  abajo.addColorStop(1, acento + '00');
+  ctx.fillStyle = abajo;
+  ctx.fillRect(0, 0, W, H);
+  // Y un halo detrás del dibujo, para que el trazo tenga de dónde brillar
+  const cx = DIBUJO_X + DIBUJO_LADO / 2;
+  const cy = DIBUJO_Y + DIBUJO_LADO / 2;
+  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, DIBUJO_LADO * 0.75);
+  halo.addColorStop(0, acento + '22');
+  halo.addColorStop(1, acento + '00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, H);
 
-    // Duotone: multiplica hacia el acento y levanta las sombras al violeta
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = project.accent;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.globalCompositeOperation = 'screen';
-    ctx.fillStyle = '#140823';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'source-over';
-
-    // Velo final: la foto queda como atmósfera, no como contenido. Sin esto,
-    // el texto quemado de algunas fotos compite con el título de la tarjeta.
-    ctx.fillStyle = 'rgba(6,5,12,0.34)';
-    ctx.fillRect(0, 0, W, H);
-  } else {
-    drawProcedural(ctx, project.accent);
-  }
-
-  /* ── Grano ── */
   ctx.globalCompositeOperation = 'overlay';
-  ctx.globalAlpha = 0.09;
+  ctx.globalAlpha = 0.06;
   ctx.fillStyle = getGrain(ctx);
   ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
 
-  /* ── Scrim inferior para que la tipografía siempre lea ── */
-  const scrim = ctx.createLinearGradient(0, H * 0.34, 0, H);
-  scrim.addColorStop(0, 'rgba(6,5,10,0)');
-  scrim.addColorStop(0.55, 'rgba(6,5,10,0.72)');
-  scrim.addColorStop(1, 'rgba(6,5,10,0.96)');
-  ctx.fillStyle = scrim;
-  ctx.fillRect(0, 0, W, H);
+  // El filo de vidrio: blanco muy tenue, como el borde de 1 px de las fichas
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 3;
+  roundRect(ctx, 3, 3, W - 6, H - 6, RADIO - 3);
+  ctx.stroke();
+}
 
-  // Scrim superior, más suave
-  const top = ctx.createLinearGradient(0, 0, 0, H * 0.26);
-  top.addColorStop(0, 'rgba(6,5,10,0.7)');
-  top.addColorStop(1, 'rgba(6,5,10,0)');
-  ctx.fillStyle = top;
-  ctx.fillRect(0, 0, W, H * 0.26);
-
-  /* ── Scanlines: ahora traman la imagen, no la letra ──
-     Iban al final, encima de todo: cada renglón de tipografía se comía una
-     franja oscura de 1.4px cada 4 y los cuerpos chicos —el rótulo de arriba
-     y el pie— salían deshilachados. La textura de pantalla es de la foto; la
-     tipografía va apoyada encima, entera. */
-  ctx.globalAlpha = 0.13;
-  ctx.fillStyle = '#04040a';
-  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
-  ctx.globalAlpha = 1;
-
-  /* ── Tipografía centrada, estilo terminal ── */
-  const CX = W / 2;
-  ctx.textAlign = 'center';
+/** La tipografía: número, flecha, título y bajada. */
+function letras(ctx, project) {
+  const ficha = project.ficha ?? {};
   ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
 
-  /* Ornamento sobre el título: el índice, o el `kicker` del proyecto si trae
-     uno. Sube cuando hay logo: los logos son más altos que una línea de texto
-     y le comían el aire. Va en blanco —el acento pelado desaparecía sobre las
-     fotos oscuras— y con sombra negra corta en vez del halo del acento, que
-     con 18px de resplandor envolvía un cuerpo de 34 y lo dejaba borroso. */
-  ctx.fillStyle = '#f2f0f7';
-  ctx.shadowColor = 'rgba(0,0,0,0.9)';
-  ctx.shadowBlur = blur(6);
-  // 900: el peso de los títulos epic de la home. waitForFonts lo espera —
-  // si no está cargado, el canvas cae al peso más cercano y sale flaco.
-  ctx.font = '900 34px "Orbitron", sans-serif';
+  ctx.font = `500 34px ${MONO}`;
+  ctx.fillStyle = project.accent;
+  espaciado(ctx, project.index, PAD, PAD + 34, 6);
 
-  /* El kicker admite varias líneas. Se ancla la última a la altura de
-     siempre y las anteriores crecen hacia arriba: así el aire entre el
-     ornamento y el título no cambia según cuántas líneas traiga. */
-  const kickerSource = project.kicker ?? `[= ${project.index} =]`;
-  const kickerLines = (Array.isArray(kickerSource) ? kickerSource : [kickerSource])
-    .map((s) => s.toUpperCase());
-  const kickerBase = H * (logo ? 0.21 : 0.30);
-  const kickerLH = 34 * 1.18;
-  kickerLines.forEach((l, i) =>
-    ctx.fillText(l, CX, kickerBase - kickerLH * (kickerLines.length - 1 - i)));
-  ctx.shadowBlur = 0;
-
-  /* ── Marca propia del proyecto ──
-     Cuando la pieza tiene logo, manda el logo: componer encima un título
-     tipográfico sería decir dos veces lo mismo con dos tipografías distintas.
-     El PLAY solo aparece si hay algo que ver (`href`). */
-  if (project.brandLogo) {
-    /* El logotipo de HIVRIDO en blanco, vectorial: es una pieza propia y la
-       marca la firma, no un título tipografiado. */
-    const lw = W * 0.52;
-    const ly = H * 0.5;
+  /* La flecha de las fichas. Con pastilla no va: el VER/PLAY ocupa esa
+     esquina (scene.js) y es la misma promesa. */
+  if (!project.href) {
     ctx.save();
-    ctx.shadowColor = project.accent;
-    ctx.shadowBlur = blur(34);
-    drawBrandLogo(ctx, CX, ly, lw, '#ffffff');
-    // Segunda pasada sin sombra: la primera queda lavada por su propio glow
-    ctx.shadowBlur = 0;
-    drawBrandLogo(ctx, CX, ly, lw, '#ffffff');
-    ctx.restore();
-
-    // Sin filete de acento: el logotipo ya cierra por sí solo, y una raya
-    // debajo solo mete ruido entre la marca y el PLAY.
-  } else if (logo) {
-    const lw = Math.min(W * 0.46, logo.width * 1.4);  // el PNG es chico: upscale contenido
-    const lh = lw * (logo.height / logo.width);
-    const ly = H * 0.47 - lh / 2;
-
-    ctx.save();
-    ctx.shadowColor = project.accent;
-    ctx.shadowBlur = blur(34);
-    ctx.drawImage(logo, CX - lw / 2, ly, lw, lh);
-    // Segunda pasada sin sombra: la primera queda lavada por su propio glow
-    ctx.shadowBlur = 0;
-    ctx.drawImage(logo, CX - lw / 2, ly, lw, lh);
-    ctx.restore();
-
-    // Sin filete de acento acá: el logo ya trae sus propias barras y sumarle
-    // otra raya horizontal ensucia la marca. El PLAY tampoco se hornea:
-    // lo monta scene.js como plano aparte para poder animarlo.
-  } else {
-    /* Título con la tipografía de la home: Orbitron 900, tracking apretado
-       y líneas juntas, en blanco con el acento puesto en el resplandor.
-
-       Sin glitch por franjas ni eco cromático: a este cuerpo partían los
-       glifos —una línea desplazada corta la letra al medio— y el fantasma
-       en acento ensuciaba los bordes. La textura ya trae scanlines, que es
-       de donde sale el aire de pantalla sin romper la tipografía.
-
-       `cardTitle` manda sobre `title` cuando la ficha quiere decir otra cosa
-       que el HUD, y si es un array cada entrada es una línea. */
-    const source = project.cardTitle ?? project.title;
-    const lines = (Array.isArray(source) ? source : [source]).map((s) => s.toUpperCase());
-
-    // `cardTitleScale` deja bajarlo por ficha sin tocar al resto
-    let size = Math.round(104 * (project.cardTitleScale ?? 1));
-
-    // El tracking se declara junto con la fuente: entra en la medición, y sin
-    // resetearlo después se contagiaría al pie de la ficha.
-    const setFont = () => {
-      ctx.font = `900 ${size}px "Orbitron", sans-serif`;
-      ctx.letterSpacing = `${(-0.01 * size).toFixed(2)}px`;   // el -0.01em de la home
-    };
-
-    const widest = () => {
-      setFont();
-      return Math.max(...lines.map((l) => ctx.measureText(l).width));
-    };
-    while (widest() > W - 150 && size > 34) size -= 3;
-    setFont();
-
-    const lineH = size * 0.98;          // el line-height de la home
-    const textH = lineH * lines.length;
-    /* Por debajo del centro la ficha respira arriba. Con pastilla —que
-       scene.js monta a -0.17 del alto— el título sube para dejarle aire. */
-    const titleY = H * (project.href ? 0.47 : 0.545);
-
-    /* Velo detrás del título. El fondo de la ficha es una foto y su detalle
-       —textos, caras, luces— compite con la tipografía: es lo que hace que
-       el mismo blanco se vea sólido en una ficha y lavado en otra. Elipse
-       oscura centrada en el bloque, suave en todos los bordes para que no se
-       lea como una caja, y del ancho del texto para no oscurecer de más en
-       los títulos cortos. */
-    const scrimW = Math.min(W * 0.95, widest() + 260);
-    const scrimH = textH + 150;
-    ctx.save();
-    ctx.translate(CX, titleY);
-    ctx.scale(1, scrimH / scrimW);
-    const scrim = ctx.createRadialGradient(0, 0, 0, 0, 0, scrimW / 2);
-    scrim.addColorStop(0, 'rgba(4,4,10,0.86)');
-    scrim.addColorStop(0.5, 'rgba(4,4,10,0.62)');
-    scrim.addColorStop(1, 'rgba(4,4,10,0)');
-    ctx.fillStyle = scrim;
+    ctx.translate(W - PAD - 34, PAD + 4);
+    ctx.strokeStyle = 'rgba(242,240,247,0.6)';
+    ctx.lineWidth = 3.4;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, scrimW / 2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(4, 30); ctx.lineTo(30, 4); ctx.moveTo(10, 4); ctx.lineTo(30, 4); ctx.lineTo(30, 24);
+    ctx.stroke();
     ctx.restore();
-
-    // Cada línea centrada sobre el eje de la ficha
-    setFont();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.shadowColor = project.accent;
-    ctx.shadowBlur = blur(26);
-    ctx.fillStyle = '#ffffff';
-    lines.forEach((l, i) => ctx.fillText(l, CX, titleY - textH / 2 + lineH * (i + 0.5)));
-    ctx.shadowBlur = 0;
-    ctx.letterSpacing = '0px';
-
-    // Filete de acento al pie del bloque; con pastilla, ella cierra el bloque
-    if (!project.href) {
-      ctx.fillStyle = project.accent;
-      ctx.fillRect(CX - 38, titleY + textH / 2 + 26, 76, 3);
-    }
   }
 
-  /* Pie de la ficha: categoría y año, o el `meta` del proyecto si trae uno
-     —para las piezas donde el año no dice nada y sí importa la frase—.
-
-     Blanco puro a 30px: el 44 quedaba desmedido contra el título. Lo que
-     lo hace legible no es el cuerpo sino el fondo — debajo hay una foto
-     con luces y el blanco sobre claro no contrasta—: va sobre una banda
-     oscura propia, degradada hacia los costados para no leerse como una
-     caja pegada, y con doble sombra, negra para separar del fondo y del
-     acento para integrarlo a la pieza. */
-  const metaSource = project.meta ?? `${project.category} · ${project.year}`;
-  const metaLines = (Array.isArray(metaSource) ? metaSource : [metaSource])
-    .map((s) => s.toUpperCase());
-
-  // Se achica sola si alguna línea no entra: el pie nunca se sale de la ficha
-  let ms = 30;
-  const metaWidest = () => {
-    ctx.font = `900 ${ms}px "Orbitron", sans-serif`;
-    return Math.max(...metaLines.map((l) => ctx.measureText(l).width));
-  };
-  while (metaWidest() > W - 80 && ms > 20) ms -= 1;
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-
-  // Anclado abajo: la última línea siempre cae a la misma altura
-  const metaLH = ms * 1.22;
-  const metaBase = (i) => H - 56 - metaLH * (metaLines.length - 1 - i);
-
-  /* Banda de contraste: el texto necesita fondo propio, si no compite con
-     lo que haya en la foto. Se desvanece a los lados para no leerse como
-     una caja pegada encima. */
-  const bandTop = metaBase(0) - ms;
-  const bandH = H - bandTop;
-  const band = ctx.createLinearGradient(0, 0, W, 0);
-  band.addColorStop(0, 'rgba(4,4,10,0)');
-  band.addColorStop(0.18, 'rgba(4,4,10,0.82)');
-  band.addColorStop(0.82, 'rgba(4,4,10,0.82)');
-  band.addColorStop(1, 'rgba(4,4,10,0)');
-  ctx.fillStyle = band;
-  ctx.fillRect(0, bandTop - 14, W, bandH + 14);
-
-  /* Una sola pasada con sombra negra corta. La segunda, con glow del acento,
-     integraba el pie a la pieza pero le comía el filo: sobre la banda oscura
-     el contraste ya alcanza, y lo que se pide de este renglón es que se lea. */
-  ctx.fillStyle = '#ffffff';
-  ctx.shadowColor = 'rgba(0,0,0,0.9)';
-  ctx.shadowBlur = blur(8);
-  metaLines.forEach((l, i) => ctx.fillText(l, CX, metaBase(i)));
+  const titulo = (ficha.titulo ?? project.title).toUpperCase();
+  let size = 168;
+  const setFont = () => { ctx.font = `400 ${size}px ${DISPLAY}`; };
+  setFont();
+  while (ctx.measureText(titulo).width > W - PAD * 2 && size > 60) { size -= 4; setFont(); }
+  const base = H - PAD - 64;
+  ctx.fillStyle = '#f2f0f7';
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = blur(18);
+  ctx.fillText(titulo, PAD - 4, base);
   ctx.shadowBlur = 0;
 
-  ctx.textAlign = 'left';
+  if (ficha.bajada) {
+    ctx.font = `400 30px ${MONO}`;
+    ctx.fillStyle = 'rgba(207,199,222,0.78)';
+    espaciado(ctx, ficha.bajada.toUpperCase(), PAD, H - PAD - 8, 4.5);
+  }
+}
+
+/**
+ * @param {object} project  entrada de PROJECTS
+ * @returns {Promise<THREE.CanvasTexture>} con `userData.tick(t)`, que redibuja
+ *   el dibujo animado al tiempo `t` (segundos) y marca la textura para subir.
+ */
+export async function makeCardTexture(project) {
+  const acento = project.accent;
+  const [capaFondo, cf] = lienzo();
+  fondo(cf, acento);
+  const [capaLetras, cl] = lienzo();
+  letras(cl, project);
+
+  const [canvas, ctx] = lienzo();
+  const dibujo = DIBUJOS[project.ficha?.dibujo];
+  const escala = DIBUJO_LADO / 120;
+
+  const pintar = (t) => {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(capaFondo, 0, 0);
+    ctx.restore();
+
+    if (dibujo) {
+      ctx.save();
+      ctx.translate(DIBUJO_X, DIBUJO_Y);
+      ctx.scale(escala, escala);
+      ctx.strokeStyle = acento;
+      ctx.fillStyle = acento;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = 1;
+      // El resplandor del trazo, como el drop-shadow de las fichas. En el
+      // teléfono no: cada cuadro lo pagaría entero.
+      if (!COARSE) { ctx.shadowColor = acento; ctx.shadowBlur = blur(16); }
+      dibujo(ctx, t, acento);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(capaLetras, 0, 0);
+    ctx.restore();
+  };
+
+  // Un instante con todo a la vista: la curva dibujada, las barras arriba
+  pintar(3.4);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = COARSE ? 2 : 8;
   tex.needsUpdate = true;
+  tex.userData.tick = dibujo
+    ? (t) => { pintar(t); tex.needsUpdate = true; }
+    : null;
   return tex;
 }
 
@@ -482,6 +474,10 @@ export async function waitForFonts() {
       document.fonts.load('700 96px "Orbitron"'),
       document.fonts.load('500 21px "Orbitron"'),
       document.fonts.load('400 16px "Rubik"'),
+      // Los de las fichas del anillo
+      document.fonts.load('400 120px "Anton"'),
+      document.fonts.load('400 30px "Geist Mono"'),
+      document.fonts.load('500 34px "Geist Mono"'),
     ]);
     await document.fonts.ready;
   } catch {

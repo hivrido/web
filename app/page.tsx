@@ -1,23 +1,24 @@
 import type { Metadata, Viewport } from "next";
+import { redirect } from "next/navigation";
 import PlayPortada, { playMetadata } from "./components/play/PlayPortada";
 import RytmosHome, { rytmosMetadata } from "./components/rytmos/RytmosHome";
-import HivridoHome, { hivridoMetadata } from "./components/home/HivridoHome";
 import { PORTADA } from "./lib/portada";
 
 /* La raíz del dominio. Qué se sirve lo decide app/lib/portada.ts:
-   - "hivrido": la home de la casa, con el anillo y las siete disciplinas;
+   - "web": el anillo (public/web/index.html). Lo sirve el rewrite
+     `beforeFiles` de next.config.ts, que gana sobre esta página: acá nunca
+     se llega. Si el rewrite faltara, la página manda a /web/ en lugar de
+     mostrar otra cosa;
    - "rytmos": la home de lanzamiento de la serie;
-   - "play": el catálogo.
-   El anillo institucional vive en /web (public/web/index.html, servido por
-   el rewrite de next.config.ts). */
+   - "play": el catálogo. */
 
-export const viewport: Viewport = { themeColor: PORTADA === "hivrido" ? "#04040a" : "#0a0a0b" };
+export const viewport: Viewport = { themeColor: "#0a0a0b" };
 
 export const metadata: Metadata =
-  PORTADA === "play" ? playMetadata("/") : PORTADA === "rytmos" ? rytmosMetadata : hivridoMetadata;
+  PORTADA === "play" ? playMetadata("/") : PORTADA === "rytmos" ? rytmosMetadata : {};
 
 export default function Page() {
   if (PORTADA === "play") return <PlayPortada canonical="/" />;
   if (PORTADA === "rytmos") return <RytmosHome />;
-  return <HivridoHome />;
+  redirect("/web/");
 }

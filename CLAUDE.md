@@ -626,11 +626,12 @@ build las marca `○ (Static)`—, así que en la práctica se sirven estáticas
 
 ### Las dos portadas
 
-- **`/` — la home de Hivrido** (desde el 13/12/2026): `app/page.tsx` monta
-  `app/components/home/HivridoHome.tsx`, que despliega las siete disciplinas
-  de `public/cosmos/projects.js` y lleva al anillo. El interruptor
-  `app/lib/portada.ts` puede volver a servir la home de RYTMOS o el catálogo
-  (ver docs/HOME-HIVRIDO.md). El catálogo de PLAY vive en `/play/` y las
+- **`/` — el anillo** (desde el 13/12/2026): la raíz sirve
+  `public/web/index.html` con un rewrite `beforeFiles` de `next.config.ts`,
+  que gana sobre `app/page.tsx`. El interruptor `app/lib/portada.ts` puede
+  volver a servir la home de RYTMOS o el catálogo. Las tarjetas del anillo
+  son fichas vectoriales con un dibujo animado (`src/cosmos/cards.js`, datos
+  en `ficha` de `projects.js`). El catálogo de PLAY vive en `/play/` y las
   fichas en `/play/<id>`.
 - **`/web/` — la institucional**, el anillo 3D. **No es una página de Next**:
   es `public/web/index.html`, HTML escrito a mano con el CSS incrustado por

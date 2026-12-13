@@ -6,7 +6,6 @@
  */
 
 import { PROJECTS } from './projects.js';
-import { preloadCardImages } from './images.js';
 import { mountLogo } from './brand.js';
 import { bootT0 } from './boot.js';
 
@@ -296,12 +295,8 @@ const nextPaint = () =>
   new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
 
 (async () => {
-  /* La red arranca primero: las fotos son el bulto más grande de la carga y
-     no dependen ni de las fuentes ni del motor. Descomprimirlas ya no ocupa
-     el hilo —images.js usa createImageBitmap—, así que pedirlas de entrada
-     solo adelanta el momento en que el anillo puede armarse. */
-  preloadCardImages(PROJECTS);
-
+  /* Las tarjetas ya no llevan foto (son fichas vectoriales, cards.js): no
+     hay imágenes que pedir antes de armar el anillo. */
   await nextPaint();
 
   // Recién acá se evalúa three, con el preloader ya en pantalla

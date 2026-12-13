@@ -629,7 +629,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     if (plays?.[i]) {
       const src = plays[i].image;
       const pAspect = src.width / src.height;
-      const ph = CARD_H * 0.2;
+      const ph = CARD_H * 0.15;
       const pgeo = new THREE.PlaneGeometry(ph * pAspect, ph, 1, 1);
       play = new THREE.Mesh(pgeo, new THREE.MeshBasicMaterial({
         map: plays[i],
@@ -637,10 +637,19 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         depthWrite: false,
         opacity: 0,
       }));
-      // Pegado al logotipo, no flotando a media tarjeta: los dos se leen como
-      // una sola unidad —marca y acción— y no como dos elementos sueltos.
-      play.position.set(0, -CARD_H * 0.17, 0.014);
+      /* Arriba a la derecha, donde las fichas llevan la flecha: es la misma
+         promesa —"esto lleva a algún lado"— y ahí no tapa ni el título ni
+         el dibujo (cards.js no dibuja la flecha cuando hay pastilla). */
+      const px = CARD_W / 2 - (ph * pAspect) / 2 - CARD_W * 0.045;
+      const py = CARD_H / 2 - ph / 2 - CARD_H * 0.055;
+      play.position.set(px, py, 0.014);
       play.userData.play = i;
+      /* La tarjeta es transparente y no escribe profundidad: three ordena por
+         distancia al centro de cada plano. Con la tarjeta inclinada, la
+         esquina superior derecha queda más lejos que su centro y la tarjeta
+         se pintaba encima. El orden explícito la deja siempre arriba (solo
+         la enfocada tiene opacidad, así que no asoma desde el fondo). */
+      play.renderOrder = 2;
       holder.add(play);
 
       /* Copia aditiva encima, con la misma textura: al subirle la opacidad,
@@ -654,15 +663,16 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         blending: THREE.AdditiveBlending,
         opacity: 0,
       }));
-      playGlow.position.set(0, -CARD_H * 0.17, 0.015);
+      playGlow.position.set(px, py, 0.015);
       playGlow.raycast = () => {};        // el click lo recibe el plano de abajo
+      playGlow.renderOrder = 3;
       holder.add(playGlow);
     }
 
     ring.add(holder);
     cards.push({
       holder, mesh, uniforms, glowUniforms, theta,
-      play, playGlow, playHover: 0, playPress: 0,
+      play, playGlow, playHover: 0, playPress: 0, lastTick: 0,
     });
   }
 
@@ -1152,6 +1162,22 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         arr[i * 3 + 1] = v2.y;
       }
       comet.geometry.attributes.position.needsUpdate = true;
+    }
+
+    /* — Fichas: el dibujo de trazo de cada tarjeta se anima —
+       Redibujar una textura cuesta subirla entera a la GPU, así que el ritmo
+       depende del foco: la enfocada a 30 cuadros, las vecinas a 12 y las del
+       fondo —que casi no se ven— quietas. En el teléfono solo la enfocada. */
+    if (!REDUCED) {
+      for (let i = 0; i < N; i++) {
+        const tick = textures[i].userData.tick;
+        if (!tick) continue;
+        const c = cards[i];
+        const hz = i === cometIdx ? (COARSE ? 24 : 30) : !COARSE && c.uniforms.uFocus.value > 0.12 ? 12 : 0;
+        if (!hz || now - c.lastTick < 1000 / hz - 1) continue;
+        c.lastTick = now;
+        tick(time);
+      }
     }
 
     /* — Modo detalle: el anillo se corre y la cámara retrocede — */

@@ -10,8 +10,10 @@
 <meta property="og:title" content="HIVRIDO — Inteligencia creativa">
 <meta property="og:description" content="Producción audiovisual, branding, desarrollo digital, publicidad y agentes IA. No es una agencia: es un sistema de crecimiento.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://hivrido.com/web/">
-<link rel="canonical" href="https://hivrido.com/web/">
+<!-- El anillo es la home: se sirve en / (rewrite de next.config.ts) y
+     también en /web/, que declara la raíz como canónica. -->
+<meta property="og:url" content="https://hivrido.com/">
+<link rel="canonical" href="https://hivrido.com/">
 <meta property="og:site_name" content="HIVRIDO">
 <meta property="og:locale" content="es_AR">
 
@@ -45,6 +47,11 @@
      el ancho de banda a la que sí importa. Baja igual, cuando hace falta. -->
 <link rel="preload" as="font" type="font/woff2" crossorigin
       href="/fonts/orbitron-latin-var.woff2">
+<!-- Las de las fichas del anillo (cards.js): Anton para el título y Geist
+     Mono para el número y la bajada. Se hornean en la textura, así que el
+     anillo las espera; precargadas, llegan junto con Orbitron. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/geist-mono-latin-var.woff2">
 
 <!-- ── El preloader y las fuentes, en línea ──
      #boot es lo único visible hasta que el anillo está listo, y sus reglas
@@ -65,6 +72,14 @@
   font-family:'Rubik';font-style:normal;font-weight:400 700;font-display:swap;
   src:url(/fonts/rubik-latin-var.woff2) format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;
+  src:url(/fonts/anton-latin.woff2) format('woff2');
+}
+@font-face{
+  font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;
+  src:url(/fonts/geist-mono-latin-var.woff2) format('woff2');
 }
 /* Solo baja si aparece un glifo fuera del latín básico. */
 @font-face{
@@ -365,14 +380,13 @@ html,body{height:auto;overflow:auto!important}
        comparte código con la app; las dos se mueven juntas. -->
   <ul class="nav-menu">
     <li><a href="/"><span>01.</span> <b class="lbl">Home</b></a></li>
-    <li><a href="/web/" aria-current="page"><span>02.</span> <b class="lbl">El anillo</b></a></li>
-    <li><a href="/artistas/"><span>03.</span> <b class="lbl">Artistas</b></a></li>
-    <li><a href="/play/"><span>04.</span> <b class="lbl">Hivrido PLAY</b></a></li>
-    <li><a href="/diseno-web/"><span>05.</span> <b class="lbl">Grow Digital</b></a></li>
-    <li><a href="/branding/"><span>06.</span> <b class="lbl">Branding</b></a></li>
-    <li><a href="/equipo/"><span>07.</span> <b class="lbl">Equipo</b></a></li>
-    <li><a href="/publicidad/"><span>08.</span> <b class="lbl">Publicidad</b></a></li>
-    <li><a href="/colmena-agentes/"><span>09.</span> <b class="lbl">Agentes IA</b></a></li>
+    <li><a href="/artistas/"><span>02.</span> <b class="lbl">Artistas</b></a></li>
+    <li><a href="/play/"><span>03.</span> <b class="lbl">Hivrido PLAY</b></a></li>
+    <li><a href="/diseno-web/"><span>04.</span> <b class="lbl">Grow Digital</b></a></li>
+    <li><a href="/branding/"><span>05.</span> <b class="lbl">Branding</b></a></li>
+    <li><a href="/equipo/"><span>06.</span> <b class="lbl">Equipo</b></a></li>
+    <li><a href="/publicidad/"><span>07.</span> <b class="lbl">Publicidad</b></a></li>
+    <li><a href="/colmena-agentes/"><span>08.</span> <b class="lbl">Agentes IA</b></a></li>
   </ul>
   <div class="nav-cta">
     <a href="https://wa.me/5491156072460?text=Hola%20Hivrido!%20Les%20escribo%20desde%20la%20portada%20de%20la%20productora%20(el%20men%C3%BA)." target="_blank" rel="noopener">+ Contacto</a>

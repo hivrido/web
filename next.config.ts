@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PORTADA } from "./app/lib/portada";
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
@@ -23,7 +24,14 @@ const nextConfig: NextConfig = {
      Al salir del export el sitio pasa a modo servidor —que es lo que habilita
      los route handlers de /api/cesion, imposibles en un export— y el rewrite
      vale en los dos lados. */
-  rewrites: async () => [{ source: "/web", destination: "/web/index.html" }],
+  rewrites: async () => ({
+    /* La raíz es el anillo (app/lib/portada.ts). `beforeFiles` porque tiene
+       que ganarle a app/page.tsx, que como página de Next se resolvería
+       antes que cualquier rewrite común. */
+    beforeFiles: PORTADA === "web" ? [{ source: "/", destination: "/web/index.html" }] : [],
+    afterFiles: [{ source: "/web", destination: "/web/index.html" }],
+    fallback: [],
+  }),
 };
 
 export default nextConfig;

@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [
     {
-      /* La raíz: la home de Hivrido (o la que diga app/lib/portada.ts). */
+      /* La raíz: el anillo (o la portada que diga app/lib/portada.ts). */
       url: baseUrl,
       lastModified: new Date(),
       changeFrequency: "weekly",
@@ -21,13 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(PORTADA !== "play"
       ? [{ url: `${baseUrl}/play`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.95 }]
       : []),
-    {
-      /* El anillo institucional. */
-      url: `${baseUrl}/web`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    /* /web no va: es el mismo anillo que la raíz y declara / como canónica. */
     {
       /* El casting de RYTMOS terminó (13/12/2026): la página queda como
          cierre y agradecimiento, ya no es de lo más buscado del sitio. */
