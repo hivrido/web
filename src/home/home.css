@@ -84,14 +84,14 @@
 }
 /* El barrido de luz que cruza el botón cada tanto. */
 .hh-btn.is-primary::after {
-  content: ""; position: absolute; inset: 0; z-index: -1;
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
   background-size: 250% 100%; background-position: 140% 0;
 }
 /* El destacado: una luz que recorre el borde, la de los botones del anillo. */
-.hh-btn.is-haz { padding: 0 34px; min-height: 58px; font-size: 13px; }
+.hh-btn.is-haz { padding: 0 34px; min-height: 58px; font-size: 13px; overflow: visible; }
 .hh-btn.is-haz::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
+  content: ""; position: absolute; inset: -2px; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
   background: conic-gradient(from var(--hh-haz), transparent 0deg, transparent 200deg, rgba(232, 201, 122, 0.55) 300deg, #fff 342deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
