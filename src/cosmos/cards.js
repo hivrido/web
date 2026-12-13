@@ -26,7 +26,9 @@ const H = 768;
    nueve veces los píxeles que se ven, y cada uno se paga al subir la textura
    a la GPU, que con el dibujo animado pasa varias veces por segundo. */
 const COARSE = matchMedia('(pointer: coarse)').matches;
-const TEX_SCALE = COARSE ? 0.75 : 1;  // 768 x 576 en táctiles: la letra queda nítida en pantallas densas
+// Resolución completa también en táctiles: en una pantalla de 3x la ficha
+// enfocada ocupa más de 1000 px reales y cualquier escala menor se ve blanda.
+const TEX_SCALE = 1;
 
 /* shadowBlur es la única medida del canvas que ignora la transformación: se
    aplica en píxeles del mapa de bits, no en unidades de diseño. */
@@ -120,24 +122,6 @@ export function makePlayTexture(label = 'PLAY') {
   tex.anisotropy = COARSE ? 2 : 8;
   tex.needsUpdate = true;
   return tex;
-}
-
-/** Grano fino teselado — evita el banding de los degradados. */
-let grainPattern = null;
-function getGrain(ctx) {
-  if (grainPattern) return grainPattern;
-  const c = document.createElement('canvas');
-  c.width = c.height = 96;
-  const g = c.getContext('2d');
-  const data = g.createImageData(96, 96);
-  for (let i = 0; i < data.data.length; i += 4) {
-    const v = 120 + Math.random() * 135;
-    data.data[i] = data.data[i + 1] = data.data[i + 2] = v;
-    data.data[i + 3] = 255;
-  }
-  g.putImageData(data, 0, 0);
-  grainPattern = ctx.createPattern(c, 'repeat');
-  return grainPattern;
 }
 
 
@@ -345,13 +329,6 @@ function fondo(ctx, acento) {
   halo.addColorStop(1, acento + '00');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, W, H);
-
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.globalAlpha = 0.06;
-  ctx.fillStyle = getGrain(ctx);
-  ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
 
   // El filo de vidrio: blanco muy tenue, como el borde de 1 px de las fichas
   ctx.strokeStyle = 'rgba(255,255,255,0.10)';

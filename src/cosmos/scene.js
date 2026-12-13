@@ -84,8 +84,18 @@ const CARD_FRAG = /* glsl */ `
     col += uAccent * inner * uFocus;
 
     gl_FragColor = vec4(col, shape * uOpacity);
+    /* La textura es sRGB y el muestreo la devuelve lineal: sin convertir de
+       vuelta, el violeta del fondo se aplastaba casi a negro y la ficha se
+       veía como detrás de un vidrio ahumado. */
+    #include <colorspace_fragment>
   }
 `;
+
+/* Capa de las fichas. Se dibujan en una pasada propia, después del bloom y a
+   la resolución completa del renderer: el resplandor queda para la hélice,
+   el polvo y los halos, y la letra y el dibujo de la ficha salen limpios, sin
+   el lavado blanco que el bloom le ponía encima. */
+const CARD_LAYER = 1;
 
 const GLOW_FRAG = /* glsl */ `
   precision mediump float;
@@ -148,7 +158,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
      presupuesto que el bucle ajusta según los fps reales (ver `governor`).
      En un gama media, 1.5 sobre una pantalla de 1080p son 3.5 millones de
      píxeles por frame para una escena que ya está casi quieta. */
-  let dprCap = COARSE ? 1 : 1.8;
+  // 1.5 en táctiles: a 1x la letra de las fichas se ve blanda en pantallas
+  // de 3x. Si el equipo no da abasto, el governor la baja solo.
+  let dprCap = COARSE ? 1.5 : 1.8;
   const DPR_FLOOR = 0.6;
   const setDpr = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
   setDpr();
@@ -597,6 +609,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
 
     const mesh = new THREE.Mesh(cardGeo, mat);
     mesh.userData.index = i;
+    mesh.layers.set(CARD_LAYER);
     holder.add(mesh);
 
     // Halo detrás
@@ -650,6 +663,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
          se pintaba encima. El orden explícito la deja siempre arriba (solo
          la enfocada tiene opacidad, así que no asoma desde el fondo). */
       play.renderOrder = 2;
+      play.layers.set(CARD_LAYER);
       holder.add(play);
 
       /* Copia aditiva encima, con la misma textura: al subirle la opacidad,
@@ -666,6 +680,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       playGlow.position.set(px, py, 0.015);
       playGlow.raycast = () => {};        // el click lo recibe el plano de abajo
       playGlow.renderOrder = 3;
+      playGlow.layers.set(CARD_LAYER);
       holder.add(playGlow);
     }
 
@@ -781,6 +796,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     pts.raycast = () => {};
     pts.frustumCulled = false;
     pts.visible = false;
+    pts.layers.set(CARD_LAYER);   // va con la ficha: si no, la tarjeta le pinta encima
     return pts;
   })();
   const v2 = new THREE.Vector2();   // scratch del cometa: cero basura por frame
@@ -865,6 +881,23 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     }
   }
 
+  /* Sin bloom (teléfonos, pantallas chicas) todo sale en una sola pasada.
+     Con bloom, primero la escena sin las fichas y su resplandor; después las
+     fichas encima, sin limpiar el color ya pintado. */
+  if (!composer) camera.layers.enable(CARD_LAYER);
+  function render() {
+    if (!composer) { renderer.render(scene, camera); return; }
+    composer.render();
+    camera.layers.set(CARD_LAYER);
+    renderer.autoClear = false;
+    // El cuadro a pantalla completa del bloom deja profundidad escrita:
+    // sin limpiarla, las fichas fallan el depth test y no se ven
+    renderer.clearDepth();
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
+    camera.layers.set(0);
+  }
+
   /* ═══════════ Física de la rotación ═══════════ */
   // El anillo nace ya girado al proyecto de arranque: sin animación de
   // acomodo, la primera imagen es directamente ese proyecto al frente.
@@ -902,6 +935,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   let playHovered = -1;
 
   const raycaster = new THREE.Raycaster();
+  raycaster.layers.enable(CARD_LAYER);
   const ndc = new THREE.Vector2();
 
   /* Devuelve la tarjeta bajo el puntero y si el impacto cayó sobre su PLAY.
@@ -1203,8 +1237,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       scene.userData.dna.rotation.y = -time * 0.5;
     }
 
-    if (composer) composer.render();
-    else renderer.render(scene, camera);
+    render();
 
     fpsAcc += 1 / Math.max(dt, 1e-4); fpsN++; fpsClock += dt;
     // Medio segundo: si la escena no da abasto, conviene enterarse rápido
@@ -1220,7 +1253,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     else cancelAnimationFrame(raf);
   });
 
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  render();
   frame();
   onActive?.(active);
 
