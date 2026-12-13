@@ -158,17 +158,28 @@
 .hh-rayo-copia--a { mix-blend-mode: screen; }
 .hh-rayo-copia--b { mix-blend-mode: screen; }
 .hh-rayo-arcos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hh-rayo-arcos path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* Descargas: núcleo blanco de un pelo y un resplandor cian difuso. */
 .hh-arco { opacity: 0; }
-.hh-arco path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hh-arco-halo { stroke: rgba(167, 139, 250, 0.6); stroke-width: 9; }
-.hh-arco-nucleo { stroke: #f5f3ff; stroke-width: 2.2; }
+.hh-arco-halo { stroke: #7dd3fc; stroke-width: 3; opacity: 0.75; }
+.hh-arco-nucleo { stroke: #f0f9ff; stroke-width: 0.9; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.hh-arco-rama { opacity: 0.6; }
+/* Circuito: siempre apenas visible; la ráfaga lo recorre con un pulso. */
+.hh-pista-base { stroke: rgba(167, 139, 250, 0.16); stroke-width: 1; }
+.hh-pista-pulso { stroke: #a5f3fc; stroke-width: 1.4; stroke-dasharray: 0.14 1.2; stroke-dashoffset: 0.14; opacity: 0; }
+.hh-pista-nodo { fill: #0b0a14; stroke: rgba(167, 139, 250, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hh-rayo > .hv-logo { animation: hh-rayo-tiembla 5.2s steps(1, end) 2.6s infinite; }
   .hh-rayo::before { animation: hh-rayo-halo 5.2s linear 2.6s infinite; }
   .hh-rayo-copia--a { animation: hh-rayo-a 5.2s steps(1, end) 2.6s infinite; }
   .hh-rayo-copia--b { animation: hh-rayo-b 5.2s steps(1, end) 2.6s infinite; }
-  .hh-arco { animation: hh-rayo-arco 5.2s steps(1, end) infinite; animation-delay: calc(2.6s + var(--a) * 0.045s); }
+  .hh-arco { animation: hh-rayo-arco 5.2s steps(1, end) infinite; animation-delay: calc(2.6s + var(--a) * 0.04s); }
+  .hh-arco-nucleo { animation: hh-rayo-traza 5.2s linear infinite; animation-delay: calc(2.6s + var(--a) * 0.04s); }
+  .hh-pista-pulso { animation: hh-rayo-pulso 5.2s linear infinite; animation-delay: calc(2.6s + var(--a) * 0.06s - 0.25s); }
+  .hh-pista-nodo { animation: hh-rayo-nodo 5.2s steps(1, end) infinite; animation-delay: calc(2.6s + var(--a) * 0.06s); }
+  /* Fuera de pantalla no se anima nada (lo marca src/home/cliente.ts). */
+  .hh-rayo:not(.is-viendo), .hh-rayo:not(.is-viendo) * { animation-play-state: paused !important; }
 }
 @keyframes hh-rayo-tiembla {
   0%, 84% { transform: none; filter: none; }
@@ -201,6 +212,23 @@
   90% { opacity: 0; }
   91% { opacity: 0.8; }
   92%, 100% { opacity: 0; }
+}
+/* La descarga se traza de punta a punta en ~60 ms y vuelve a chispear. */
+@keyframes hh-rayo-traza {
+  0%, 85% { stroke-dashoffset: 1; }
+  86.2% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes hh-rayo-pulso {
+  0%, 83% { stroke-dashoffset: 1.34; opacity: 0; }
+  83.5% { opacity: 1; }
+  88% { stroke-dashoffset: 0; opacity: 1; }
+  89%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes hh-rayo-nodo {
+  0%, 86% { stroke: rgba(167, 139, 250, 0.45); }
+  87% { stroke: #a5f3fc; }
+  91%, 100% { stroke: rgba(167, 139, 250, 0.45); }
 }
 @keyframes hh-rayo-halo {
   0%, 82% { opacity: 0.25; }

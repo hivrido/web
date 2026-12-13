@@ -63,16 +63,66 @@ function Anillo() {
   );
 }
 
-/* Los rayos, en coordenadas del logo (viewBox 964×202): quiebres cortos que
-   saltan de letra a letra por arriba y por abajo. */
+/* ── Rayos del logo ──
+   Descargas fractales (desplazamiento del punto medio), finas y con ramas,
+   en coordenadas del logo (viewBox 964×202). Se generan una vez en el build
+   con una semilla fija: el mismo dibujo en cada visita, sin JavaScript en el
+   navegador. */
+type Pt = [number, number];
+
+function azar(semilla: number) {
+  let t = semilla >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function descarga(a: Pt, b: Pt, semilla: number, desvio: number, comba = 0, conRamas = true): { tronco: string; ramas: string[] } {
+  const r = azar(semilla);
+  let pts: Pt[] = [a, b];
+  let d = desvio;
+  for (let nivel = 0; nivel < 6; nivel++) {
+    const sig: Pt[] = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const off = (nivel === 0 ? comba : 0) + (r() - 0.5) * d;
+      sig.push([(x1 + x2) / 2 - (dy / len) * off, (y1 + y2) / 2 + (dx / len) * off], pts[i + 1]);
+    }
+    pts = sig;
+    d *= 0.52;
+  }
+  const trazo = (ps: Pt[]) => "M" + ps.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L");
+  const ramas: string[] = [];
+  if (conRamas) for (const f of [0.34, 0.62]) {
+    const i = Math.floor(pts.length * f);
+    const [x, y] = pts[i];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5);
+    const largo = Math.hypot(b[0] - a[0], b[1] - a[1]) * (0.18 + r() * 0.14);
+    ramas.push(descarga([x, y], [x + Math.cos(ang) * largo, y + Math.sin(ang) * largo], semilla * 7 + i, desvio * 0.45, 0, false).tronco);
+  }
+  return { tronco: trazo(pts), ramas };
+}
+
 const RAYOS = [
-  "M108,52 L132,30 L141,44 L168,16 L182,31 L214,8",
-  "M236,104 L252,124 L246,136 L270,148 L262,160 L290,172",
-  "M402,40 L418,22 L428,36 L450,14 L466,28 L498,12",
-  "M520,150 L538,132 L546,146 L572,124 L582,140 L610,128",
-  "M688,30 L706,48 L718,30 L742,54 L758,34 L780,46",
-  "M792,162 L810,146 L824,164 L846,140 L858,156 L884,138",
+  descarga([118, 40], [846, 46], 11, 34, -46),   // el arco grande, por encima de la palabra
+  descarga([196, 26], [258, 40], 23, 16),
+  descarga([452, 30], [566, 34], 37, 18),
+  descarga([336, 128], [436, 124], 41, 16),
+  descarga([660, 124], [812, 130], 53, 20, 18),
 ];
+
+/* Pistas de circuito a los costados: quiebres a 45°, nodo en la punta. */
+const PISTAS = [
+  { d: "M-190,62H-92L-70,84H96", nodo: [-190, 62] as Pt },
+  { d: "M-150,150H-58L-40,132H104", nodo: [-150, 150] as Pt },
+  { d: "M1150,54H1060L1038,76H852", nodo: [1150, 54] as Pt },
+  { d: "M1120,140H1030L1010,120H836", nodo: [1120, 140] as Pt },
+];
+
 
 function Hero() {
   return (
@@ -97,11 +147,27 @@ function Hero() {
                 rayos que saltan entre las letras. Quietas fuera de la ráfaga. */}
             <span className="hh-rayo-copia hh-rayo-copia--a"><LogoAnimated height={120} animate={false} /></span>
             <span className="hh-rayo-copia hh-rayo-copia--b"><LogoAnimated height={120} animate={false} /></span>
-            <svg className="hh-rayo-arcos" viewBox="0 0 964.874 202.005" preserveAspectRatio="none">
-              {RAYOS.map((d, i) => (
+            <svg className="hh-rayo-arcos" viewBox="0 0 964.874 202.005">
+              <defs>
+                <filter id="hh-rayo-brillo" x="-20%" y="-60%" width="140%" height="220%">
+                  <feGaussianBlur stdDeviation="2.4" />
+                </filter>
+              </defs>
+              {PISTAS.map((p, i) => (
+                <g key={`p${i}`} className="hh-pista" style={{ "--a": i } as Vars}>
+                  <path d={p.d} className="hh-pista-base" />
+                  <path d={p.d} className="hh-pista-pulso" pathLength={1} />
+                  <circle cx={p.nodo[0]} cy={p.nodo[1]} r="2.6" className="hh-pista-nodo" />
+                </g>
+              ))}
+              {RAYOS.map((r, i) => (
                 <g key={i} className="hh-arco" style={{ "--a": i } as Vars}>
-                  <path d={d} className="hh-arco-halo" />
-                  <path d={d} className="hh-arco-nucleo" />
+                  {[r.tronco, ...r.ramas].map((d, j) => (
+                    <g key={j} className={j ? "hh-arco-rama" : undefined}>
+                      <path d={d} className="hh-arco-halo" filter="url(#hh-rayo-brillo)" />
+                      <path d={d} className="hh-arco-nucleo" pathLength={1} />
+                    </g>
+                  ))}
                 </g>
               ))}
             </svg>

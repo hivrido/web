@@ -55,6 +55,11 @@ if (!quieto) {
   });
 }
 
+/* ── El glitch del logo, solo mientras se ve ── */
+document.querySelectorAll<HTMLElement>(".hh-rayo").forEach((el) =>
+  new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),
+);
+
 /* ── H▷ y colmena en 3D ──
    Encima del SVG y del patrón CSS que ya se ven, mismo encuadre: el lienzo
    funde sin salto. Con ahorro de datos o equipos que no dan, queda el
