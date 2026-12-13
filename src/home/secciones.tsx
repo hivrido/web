@@ -236,10 +236,6 @@ function Colmena() {
   }));
   return (
     <div className="hh-cap-media hh-colmena" data-colmena>
-      <span className="hh-colmena-esq is-tl" />
-      <span className="hh-colmena-esq is-tr" />
-      <span className="hh-colmena-esq is-bl" />
-      <span className="hh-colmena-esq is-br" />
       <svg viewBox="0 0 300 300" className="hh-colmena-svg" role="group" aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona">
         <defs>
           <filter id="hh-col-brillo" x="-50%" y="-50%" width="200%" height="200%">

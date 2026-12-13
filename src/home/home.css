@@ -436,7 +436,16 @@
 }
 .hh-cap-linea { width: 34px; height: 2px; border-radius: 2px; background: var(--ac); box-shadow: 0 0 12px var(--ac); }
 .hh-cap-t { font-family: var(--hh-disp); font-weight: 900; font-size: clamp(2.1rem, 4.6vw, 4rem); line-height: 0.95; text-transform: uppercase; letter-spacing: 0.01em; overflow-wrap: anywhere; }
-.hh-cap-meta { font-size: clamp(16px, 1.4vw, 19px); font-weight: 500; color: var(--hh-tinta); }
+/* La bajada de cada servicio: grande, en el degradé del acento del capítulo
+   hacia violeta y fucsia, que corre sin parar. */
+.hh-cap-meta {
+  margin-top: 2px; text-wrap: balance;
+  font-family: var(--hh-disp); font-weight: 800; font-size: clamp(1.35rem, 2.3vw, 2.15rem); line-height: 1.12; letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #fff, var(--ac) 30%, #a78bfa 55%, #ff1b8d 78%, #fff);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) { .hh-cap-meta { animation: hh-frase 8s ease-in-out infinite alternate; } }
 .hh-cap-cuerpo { font-size: 15.5px; line-height: 1.75; color: var(--hh-gris); max-width: 52ch; }
 .hh-cap-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .hh-cap-tags li {
@@ -448,7 +457,7 @@
 /* Las llamadas de cada capítulo: degradé de la casa, violeta a fucsia, que
    se desplaza y cambia de color sin parar; la luz del borde sigue encima. */
 .hh-btn.hh-cap-cta {
-  justify-self: start; margin-top: 6px; color: #fff; overflow: hidden;
+  justify-self: start; margin-top: clamp(16px, 2vw, 26px); color: #fff; overflow: hidden;
   background: linear-gradient(100deg, #5b21b6, #7c3aed 30%, #c026d3 60%, #ff1b8d 80%, #7c3aed);
   background-size: 260% 100%;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 0 34px -6px rgba(192, 38, 211, 0.75), 0 18px 40px -20px #000;
@@ -521,6 +530,7 @@
 }
 .hh-portal-boton:hover .hh-portal-nucleo { transform: rotate(45deg) scale(1.06); }
 .hh-portal-copy { display: grid; gap: 20px; }
+.hh-portal-copy .hh-ctas { margin-top: clamp(10px, 1.6vw, 20px); }
 @media (prefers-reduced-motion: no-preference) {
   .hh-portal-texto { animation: hh-gira 26s linear infinite; }
   .hh-portal-boton:hover .hh-portal-texto { animation-duration: 8s; }
@@ -582,7 +592,7 @@
 
 /* ── LA COLMENA (capítulo 07) ──
    La órbita de /colmena-agentes en el recuadro del capítulo: mismo magenta,
-   mismas esquinas. Gira por CSS; los nodos contragiran para que el texto
+   mismo borde. Gira por CSS; los nodos contragiran para que el texto
    quede derecho. La ficha de un agente se abre encima del recuadro. */
 .hh-colmena {
   --cm: #ff0a82;
@@ -592,11 +602,6 @@
   box-shadow: 0 0 0 1px rgba(255, 10, 130, 0.22) inset, 0 40px 90px -50px var(--ac), 0 30px 60px -40px #000;
 }
 .hh-colmena::after { display: none; }
-.hh-colmena-esq { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(255, 10, 130, 0.55); }
-.hh-colmena-esq.is-tl { top: 12px; left: 12px; border-top-width: 1px; border-left-width: 1px; }
-.hh-colmena-esq.is-tr { top: 12px; right: 12px; border-top-width: 1px; border-right-width: 1px; }
-.hh-colmena-esq.is-bl { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
-.hh-colmena-esq.is-br { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
 .hh-colmena-svg { width: min(100%, 340px); height: auto; overflow: visible; }
 .hh-col-aro { fill: none; }
 .hh-col-aro.is-1 { stroke: rgba(255, 10, 130, 0.06); stroke-width: 0.5; }
@@ -683,7 +688,7 @@
 }
 .hh-colmena-tags button:hover { border-color: rgba(255, 10, 130, 0.8); color: var(--cm); background: rgba(255, 10, 130, 0.1); }
 .hh-colmena-cta {
-  position: relative; justify-self: start; margin-top: 4px; padding: 13px 26px; background: var(--cm); color: #fff !important;
+  position: relative; justify-self: start; margin-top: 14px; padding: 13px 26px; background: var(--cm); color: #fff !important;
   font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
   transition: box-shadow 0.3s, transform 0.3s;
 }
