@@ -70,7 +70,6 @@ body { font-family: var(--f-disp); -webkit-font-smoothing: antialiased; }
 .cf > svg { position: absolute; overflow: visible; }
 .cf-txt { inset: 0; width: 1024px; height: 768px; }
 .cf-n { font: 500 34px "Geist Mono", ui-monospace, monospace; fill: var(--ac); }
-.cf-flecha { fill: none; stroke: rgba(242, 240, 247, 0.6); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .cf-t { font-family: "Anton", "Impact", sans-serif; font-weight: 400; fill: #f2f0f7; }
 .cf-b { font: 400 30px "Geist Mono", ui-monospace, monospace; fill: rgba(207, 199, 222, 0.78); }
 /* Doble resplandor: un filo apretado que define la línea y un halo amplio
@@ -536,8 +535,46 @@ body.live .main-header { opacity: 1; }
   box-shadow: 0 0 12px var(--ac);
 }
 
-/* ── Pista de arrastre ── */
-#hint { display: flex; align-items: center; gap: 10px; }
+/* ── Pista de arrastre ──
+   Es lo único que dice que el anillo se mueve y que abajo hay más: tiene que
+   verse. Una pastilla con la luz que recorre el borde, un pulso como el del
+   botón de WhatsApp y un ratón que marca la rueda. Se queda hasta el primer
+   gesto (main.js). */
+#hint {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 22px; border-radius: 999px;
+  color: #fff; font-size: 11px; letter-spacing: 0.22em;
+  background: color-mix(in srgb, var(--ac) 18%, rgba(8, 7, 14, 0.72));
+  border: 1px solid color-mix(in srgb, var(--ac) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px -8px var(--ac);
+  animation: hint-late 2.4s ease-in-out infinite;
+}
+#hint::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--beam), transparent 0deg, transparent 200deg,
+    color-mix(in srgb, var(--ac) 70%, transparent) 300deg, #fff 342deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: btn-beam 2.6s linear infinite;
+}
+#hint::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit;
+  border: 1px solid var(--ac);
+  animation: hint-onda 2.4s ease-out infinite;
+}
+.hint-raton {
+  position: relative; width: 16px; height: 24px; flex: none;
+  border: 1.5px solid #fff; border-radius: 9px;
+}
+.hint-raton::after {
+  content: ""; position: absolute; left: 50%; top: 4px;
+  width: 2px; height: 5px; margin-left: -1px; border-radius: 2px;
+  background: var(--ac); box-shadow: 0 0 6px var(--ac);
+  animation: hint-rueda 1.6s var(--ease) infinite;
+}
 .sweep {
   display: block; width: 24px; height: 1px;
   background: linear-gradient(90deg, transparent, var(--ac), transparent);
@@ -547,7 +584,20 @@ body.live .main-header { opacity: 1; }
   0%, 100% { opacity: 0.25; transform: scaleX(0.5); }
   50%      { opacity: 1;    transform: scaleX(1); }
 }
-#hint.gone { opacity: 0; }
+@keyframes hint-late {
+  50% { box-shadow: 0 0 44px -4px var(--ac); transform: translateY(-3px); }
+}
+@keyframes hint-onda {
+  0%   { opacity: 0.8; transform: scale(1, 1); }
+  80%, 100% { opacity: 0; transform: scale(1.12, 1.5); }
+}
+@keyframes hint-rueda {
+  0%   { opacity: 0; transform: translateY(-2px); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(9px); }
+}
+#hint.gone { opacity: 0; animation: none; }
+#hint.gone::before, #hint.gone::after, #hint.gone .hint-raton::after, #hint.gone .sweep { animation: none; }
 
 /* ── Panel de detalle ── */
 /* Por encima del header (50) a propósito, al revés que el drawer (45): el
@@ -798,7 +848,7 @@ body.live #hud { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweep, .wa-ring, .panel.open .panel-close, .panel-close::before,
+  .sweep, #hint, #hint::before, #hint::after, .hint-raton::after, .wa-ring, .panel.open .panel-close, .panel-close::before,
   .btn-glow::before, .btn-bevel::before, .title, .cf-dib * { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

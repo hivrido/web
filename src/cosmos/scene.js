@@ -682,9 +682,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         depthWrite: false,
         opacity: 0,
       }));
-      /* Arriba a la derecha, donde las fichas llevan la flecha: es la misma
-         promesa —"esto lleva a algún lado"— y ahí no tapa ni el título ni
-         el dibujo (cards.js no dibuja la flecha cuando hay pastilla). */
+      /* Arriba a la derecha: ahí no tapa ni el título ni el dibujo. */
       const px = CARD_W / 2 - (ph * pAspect) / 2 - CARD_W * 0.045;
       const py = CARD_H / 2 - ph / 2 - CARD_H * 0.055;
       play.position.set(px, py, 0.014);

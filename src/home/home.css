@@ -333,31 +333,46 @@
 .hh-cifra-l { font-size: 13px; letter-spacing: 0.04em; color: var(--hh-gris); }
 .hh-mani-in > * { position: relative; z-index: 1; }
 /* El H▷ en el centro exacto de sus anillos: todo comparte la misma caja
-   cuadrada y se centra con inset simétrico. */
-.hh-mani-marca { position: relative; justify-self: center; width: min(100%, 460px); aspect-ratio: 1; }
-.hh-mani-marca::before {
-  content: ""; position: absolute; inset: 10%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.28), rgba(59, 7, 100, 0.12) 45%, transparent 70%);
+   cuadrada y se centra con inset simétrico. El logo ocupa casi toda la caja;
+   los anillos y las ondas salen hacia afuera. */
+.hh-mani-marca { position: relative; justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
+.hh-mani-hmark { position: absolute !important; inset: 6%; width: auto !important; z-index: 2; }
+/* Aurora: un halo violeta-fucsia que gira y respira detrás del logo */
+.hh-aurora-mani {
+  position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; filter: blur(38px); opacity: 0.75;
+  background: conic-gradient(from 0deg, rgba(124, 58, 237, 0.75), rgba(255, 27, 141, 0.55), rgba(76, 29, 149, 0.3), rgba(167, 139, 250, 0.65), rgba(124, 58, 237, 0.75));
 }
-.hh-mani-hmark { position: absolute !important; inset: 20%; width: auto !important; }
+/* Ondas que nacen del anillo y se expanden, como las del botón de WhatsApp */
+.hh-onda { position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; opacity: 0;
+  border: 1.5px solid rgba(196, 140, 255, 0.7); box-shadow: 0 0 24px -4px rgba(255, 27, 141, 0.6), 0 0 18px -6px rgba(167, 139, 250, 0.7) inset; }
 .hh-orbe { position: absolute; border-radius: 50%; pointer-events: none; }
-.hh-orbe.is-1 { inset: 14%; box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.45) inset, 0 0 40px -12px rgba(167, 139, 250, 0.5); }
-.hh-orbe.is-2 { inset: 7%; border: 1px dashed rgba(167, 139, 250, 0.22); }
-.hh-orbe.is-3 { inset: 0; border: 1px solid rgba(167, 139, 250, 0.14); }
-.hh-orbe.is-4 { inset: -8%; border: 1px dotted rgba(232, 201, 122, 0.25); }
-.hh-orbe.is-5 { inset: -16%; border: 1px solid rgba(167, 139, 250, 0.07); }
+.hh-orbe.is-1 { inset: 2%; box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.5) inset, 0 0 50px -10px rgba(167, 139, 250, 0.6); }
+.hh-orbe.is-2 { inset: -5%; border: 1px dashed rgba(167, 139, 250, 0.26); }
+.hh-orbe.is-3 { inset: -12%; border: 1px solid rgba(167, 139, 250, 0.16); }
+.hh-orbe.is-4 { inset: -19%; border: 1px dotted rgba(232, 201, 122, 0.28); }
+.hh-orbe.is-5 { inset: -26%; border: 1px solid rgba(167, 139, 250, 0.08); }
 /* Un punto de luz en órbita en dos de los anillos */
 .hh-orbe i { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #e9e2ff; box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.9); }
 .hh-orbe.is-5 i { background: var(--hh-oro); box-shadow: 0 0 10px 2px rgba(232, 201, 122, 0.8); }
 @media (prefers-reduced-motion: no-preference) {
+  .hh-orbe.is-1 { animation: hh-orbe-late 3.2s ease-in-out infinite; }
   .hh-orbe.is-2 { animation: hh-gira 60s linear infinite; }
   .hh-orbe.is-3 { animation: hh-gira 18s linear infinite; }
   .hh-orbe.is-4 { animation: hh-gira 90s linear infinite reverse; }
   .hh-orbe.is-5 { animation: hh-gira 34s linear infinite reverse; }
+  .hh-aurora-mani { animation: hh-gira 14s linear infinite, hh-aurora-respira 5s ease-in-out infinite alternate; }
+  .hh-onda { animation: hh-onda 3.6s ease-out infinite; }
+  .hh-onda.is-2 { animation-delay: 1.2s; }
+  .hh-onda.is-3 { animation-delay: 2.4s; }
+  .hh-mani-hmark { animation: hh-hmark-late 3.2s ease-in-out infinite; }
 }
+@keyframes hh-onda { 0% { transform: scale(0.92); opacity: 0.85; } 75%, 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes hh-aurora-respira { from { opacity: 0.5; scale: 0.92; } to { opacity: 0.95; scale: 1.08; } }
+@keyframes hh-orbe-late { 50% { box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.75) inset, 0 0 70px -6px rgba(255, 27, 141, 0.55); } }
+@keyframes hh-hmark-late { 50% { filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 40px rgba(255, 27, 141, 0.35)); } }
 @media (max-width: 860px) {
   .hh-mani-in { grid-template-columns: 1fr; }
-  .hh-mani-marca { order: -1; width: min(66vw, 320px); margin-block: 12% 8%; }
+  .hh-mani-marca { order: -1; width: min(72vw, 380px); margin-block: 22% 20%; }
 }
 
 /* ── CAPÍTULOS ── */
@@ -417,8 +432,18 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 40%, transparent) inset;
   background: color-mix(in srgb, var(--ac) 8%, transparent);
 }
-.hh-cap-cta { justify-self: start; margin-top: 6px; color: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 55%, transparent) inset; }
-.hh-cap-cta:hover { box-shadow: 0 0 0 1px var(--ac) inset, 0 0 30px -10px var(--ac); }
+/* Las llamadas de cada capítulo: degradé de la casa, violeta a fucsia, que
+   se desplaza y cambia de color sin parar; la luz del borde sigue encima. */
+.hh-btn.hh-cap-cta {
+  justify-self: start; margin-top: 6px; color: #fff; overflow: hidden;
+  background: linear-gradient(100deg, #5b21b6, #7c3aed 30%, #c026d3 60%, #ff1b8d 80%, #7c3aed);
+  background-size: 260% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 0 34px -6px rgba(192, 38, 211, 0.75), 0 18px 40px -20px #000;
+  text-shadow: 0 1px 8px rgba(30, 0, 50, 0.45);
+}
+.hh-btn.hh-cap-cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 52px -4px rgba(255, 27, 141, 0.85), 0 22px 44px -20px #000; }
+@media (prefers-reduced-motion: no-preference) { .hh-btn.hh-cap-cta { animation: hh-degrade 5s ease-in-out infinite alternate; } }
+@keyframes hh-degrade { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (max-width: 860px) {
   .hh-cap, .hh-cap.is-inv { grid-template-columns: 1fr; }
   .hh-cap.is-inv .hh-cap-media { order: 0; }
@@ -534,6 +559,13 @@
 .hh-rv .hh-mani-t[data-rv].is-in span { opacity: 1; transform: none; }
 .hh-rv .hh-mani-t[data-rv].is-in span:nth-child(2) { transition-delay: 0.18s; }
 .hh-rv .hh-mani-t[data-rv] { opacity: 1; transform: none; }
+/* Títulos y textos (cliente.ts les pone .hh-tx): los títulos se descubren de
+   izquierda a derecha saliendo de un desenfoque, con el tracking que se
+   cierra; los párrafos suben desenfocados. --tx-i escalona los de un bloque. */
+.hh-rv .hh-tx { transition: opacity 0.9s var(--hh-ease), transform 1s var(--hh-ease), filter 1s var(--hh-ease), clip-path 1.2s var(--hh-ease), letter-spacing 1.2s var(--hh-ease); transition-delay: calc(var(--tx-i, 0) * 0.12s); }
+.hh-rv .hh-tx.is-t { clip-path: inset(-12% -12% -12% -12%); }
+.hh-rv .hh-tx.is-t:not(.is-in) { clip-path: inset(-12% 100% -12% -12%); filter: blur(10px); opacity: 0; letter-spacing: 0.12em; }
+.hh-rv .hh-tx.is-p:not(.is-in) { opacity: 0; transform: translateY(18px); filter: blur(6px); }
 
 /* ── LA COLMENA (capítulo 07) ──
    La órbita de /colmena-agentes en el recuadro del capítulo: mismo magenta,

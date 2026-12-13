@@ -3,7 +3,7 @@
  *
  * Cada tarjeta es una "ficha" de la casa, como las puertas del hub que tuvo la
  * home: fondo violeta profundo teñido con el acento de la sección, el número
- * en mono, la flecha, el título grande en Anton, la bajada en mono y un dibujo
+ * en mono, el título grande en Anton, la bajada en mono y un dibujo
  * de trazo fino que se anima (DIBUJOS, abajo). Sin fotos: material vectorial
  * dibujado a la resolución de la textura, así se ve limpio y nítido.
  *
@@ -338,7 +338,7 @@ function fondo(ctx, acento) {
   ctx.stroke();
 }
 
-/** La tipografía: número, flecha, título y bajada. */
+/** La tipografía: número, título y bajada. */
 function letras(ctx, project) {
   const ficha = project.ficha ?? {};
   ctx.textBaseline = 'alphabetic';
@@ -347,20 +347,6 @@ function letras(ctx, project) {
   ctx.font = `500 34px ${MONO}`;
   ctx.fillStyle = project.accent;
   espaciado(ctx, project.index, PAD, PAD + 34, 6);
-
-  /* La flecha de las fichas. Con pastilla no va: el VER/PLAY ocupa esa
-     esquina (scene.js) y es la misma promesa. */
-  if (!project.href) {
-    ctx.save();
-    ctx.translate(W - PAD - 34, PAD + 4);
-    ctx.strokeStyle = 'rgba(242,240,247,0.6)';
-    ctx.lineWidth = 3.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(4, 30); ctx.lineTo(30, 4); ctx.moveTo(10, 4); ctx.lineTo(30, 4); ctx.lineTo(30, 24);
-    ctx.stroke();
-    ctx.restore();
-  }
 
   const titulo = (ficha.titulo ?? project.title).toUpperCase();
   let size = 168;
@@ -576,7 +562,6 @@ export function makeCardFace(project) {
       : '') +
     `<svg class="cf-txt" viewBox="0 0 ${W} ${H}">
       <text class="cf-n" x="${PAD}" y="${PAD + 34}" letter-spacing="6">${esc(project.index)}</text>
-      ${project.href ? '' : `<path class="cf-flecha" transform="translate(${W - PAD - 34} ${PAD + 4})" d="M4 30L30 4M10 4H30V24"/>`}
       <text class="cf-t" x="${PAD - 4}" y="${H - PAD - 64}" font-size="${cuerpoTitulo(titulo)}">${esc(titulo)}</text>
       ${ficha.bajada ? `<text class="cf-b" x="${PAD}" y="${H - PAD - 8}" letter-spacing="4.5">${esc(ficha.bajada.toUpperCase())}</text>` : ''}
     </svg>` +

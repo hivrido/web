@@ -196,7 +196,12 @@ function Manifiesto() {
           </ul>
         </div>
         <div className="hh-mani-marca" data-rv aria-hidden="true">
-          {/* Anillos concéntricos en capas, todos con el mismo centro que el H▷ */}
+          {/* Aurora y ondas que laten como el botón de WhatsApp, y anillos
+              concéntricos en capas: todo con el mismo centro que el H▷ */}
+          <span className="hh-aurora-mani" />
+          <span className="hh-onda" />
+          <span className="hh-onda is-2" />
+          <span className="hh-onda is-3" />
           <span className="hh-orbe is-1" />
           <span className="hh-orbe is-2" />
           <span className="hh-orbe is-3"><i /></span>

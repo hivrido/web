@@ -28,6 +28,20 @@ if (raiz && !quieto) {
     { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
   );
   raiz.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
+
+  /* Títulos y textos principales entran de a uno al desplazar (home.css,
+     `.hh-tx`): los títulos se descubren, los párrafos suben. */
+  const TITULOS = ".hh-sec-t, .hh-cap-t";
+  const TEXTOS = ".hh-rot, .hh-cap-kicker, .hh-sec-p, .hh-cap-meta, .hh-cap-cuerpo, .hh-mani-p";
+  const bloques = new Map<Element, number>();
+  raiz.querySelectorAll<HTMLElement>(`${TITULOS}, ${TEXTOS}`).forEach((el) => {
+    const padre = el.parentElement ?? raiz;
+    const i = bloques.get(padre) ?? 0;
+    bloques.set(padre, i + 1);
+    el.style.setProperty("--tx-i", String(i));
+    el.classList.add("hh-tx", el.matches(TITULOS) ? "is-t" : "is-p");
+    io.observe(el);
+  });
 }
 
 /* ── El logo que se dibuja al entrar en pantalla ──

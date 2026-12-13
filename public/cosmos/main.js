@@ -404,11 +404,12 @@ const nextPaint = () =>
   paint(START);
 
   if (ring?.supported) {
-    // La pista se retira al primer gesto, o sola si nadie toca nada
+    // La pista se queda hasta el primer gesto: sin ella nadie sabe que el
+    // anillo gira ni que abajo sigue la página.
     const dismiss = () => el.hint.classList.add('gone');
     el.canvas.addEventListener('pointerdown', dismiss, { once: true });
     addEventListener('wheel', dismiss, { once: true, passive: true });
-    setTimeout(dismiss, 10000);
+    addEventListener('keydown', dismiss, { once: true });
   } else {
     el.hint.classList.add('gone');
   }
