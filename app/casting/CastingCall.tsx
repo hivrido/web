@@ -251,11 +251,17 @@ function CastingCerrado() {
           <div className="mp-casting-card-glow" aria-hidden="true" />
 
           <div className="mp-casting-done mp-casting-estado" role="status">
-            {/* Un ojo con el pulso del "en vivo": están mirando ahora. */}
+            {/* En revisión, un ojo que mira; terminado, el tilde de listo. */}
             <div className="mp-casting-done-mark mp-casting-estado-mark" aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
-                <circle className="mp-casting-estado-pupila" cx="12" cy="12" r="3" />
+                {R.finalizado ? (
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                ) : (
+                  <>
+                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+                    <circle className="mp-casting-estado-pupila" cx="12" cy="12" r="3" />
+                  </>
+                )}
               </svg>
             </div>
             <span className="mp-casting-form-kicker">{R.estado}</span>
@@ -278,7 +284,7 @@ function CastingCerrado() {
               ))}
             </ol>
 
-            <p className="mp-casting-done-text">{AVISO_RESPUESTA}</p>
+            <p className="mp-casting-done-text">{R.finalizado ? R.gracias : AVISO_RESPUESTA}</p>
 
             <a
               className="mp-casting-submit"

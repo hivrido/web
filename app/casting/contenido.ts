@@ -97,32 +97,40 @@ export const AVISO_RESPUESTA =
 
 export type Etapa = { titulo: string; detalle: string; estado: "hecho" | "en-curso" | "pendiente" };
 
+/* Desde el 13/12 el casting está terminado: las personas seleccionadas ya
+   fueron notificadas. Las tres etapas quedan hechas y el panel deja de
+   "estar mirando" (ver `finalizado`). */
+const GRACIAS =
+  "Terminó el casting. Todas las personas seleccionadas para los papeles del proyecto ya fueron notificadas. Agradecemos de corazón tu participación: vas a ser tenidx en cuenta para futuros proyectos.";
+
 export const REVISION = {
-  estado: "Selftapes en revisión",
-  cerro: "Cerró sáb 28/11 · 22 hs",
-  titulo: "Estamos mirando cada selftape",
-  texto:
-    "La convocatoria cerró. El equipo de casting está viendo, uno por uno, todos los videos que llegaron.",
+  finalizado: true,
+  estado: "Casting finalizado",
+  cerro: "Seleccionados notificados",
+  titulo: "Gracias por participar",
+  texto: GRACIAS,
+  gracias: GRACIAS,
   /* La página de /casting, ya cerrada. */
-  kicker: "Casting cerrado",
-  antetitulo: "En revisión",
-  lead: `El casting por selftape de ${CONVOCATORIA.serie} cerró el ${CONVOCATORIA.cierre}. Ahora el equipo de casting está mirando uno por uno todos los videos que llegaron.`,
+  kicker: "Casting finalizado",
+  antetitulo: "Gracias",
+  lead: `El casting por selftape de ${CONVOCATORIA.serie} terminó. Todas las personas seleccionadas para los papeles ya fueron notificadas. Gracias a cada persona que mandó su video: van a ser tenidas en cuenta para futuros proyectos.`,
   etapas: [
     { titulo: "Recepción", detalle: "Cerró el sábado 28/11 a las 22 hs", estado: "hecho" },
-    { titulo: "Revisión", detalle: "El equipo mira cada video completo", estado: "en-curso" },
-    { titulo: "Contacto", detalle: "Escribimos a las personas seleccionadas", estado: "pendiente" },
+    { titulo: "Revisión", detalle: "Vimos cada video completo", estado: "hecho" },
+    { titulo: "Contacto", detalle: "Las personas seleccionadas ya fueron notificadas", estado: "hecho" },
   ] satisfies Etapa[],
-  enlace: "Cómo sigue el casting",
-  sello: "En revisión",
+  enlace: "Ver el casting",
+  sello: "Finalizado",
   avisame: "Avisame del estreno",
-  puntos: ["Cerró sáb 28/11 · 22 hs", "Selftapes en revisión", "Gratis, siempre"],
+  puntos: ["Casting finalizado", "Seleccionados notificados", "Gracias por participar"],
   /* El anuncio de arriba de la home: la novedad de la etapa, en grande. */
   anuncio: {
     etiqueta: "Actualización",
-    fecha: "06/12",
-    titulo: "Estamos a un paso",
-    remate: "Falta poco",
-    texto: "Después de la revisión viene el contacto con las personas seleccionadas.",
+    fecha: "13/12",
+    titulo: "Casting finalizado",
+    remate: "Gracias",
+    texto:
+      "Todas las personas seleccionadas para los papeles ya fueron notificadas. Agradecemos tu participación: vas a ser tenidx en cuenta para futuros proyectos.",
   },
 } as const;
 
@@ -181,19 +189,19 @@ export const DATOS_REVISION: typeof DATOS_CLAVE = [
     icono: "camara",
     titulo: "Ya no se reciben videos",
     texto:
-      "La convocatoria por selftape cerró el sábado 28 de noviembre a las 22 hs. Todos los que llegaron hasta esa hora están en revisión.",
+      "La convocatoria por selftape cerró el sábado 28 de noviembre a las 22 hs.",
   },
   {
     icono: "ojo",
-    titulo: "Miramos todos",
+    titulo: "Vimos todos",
     texto:
-      "El equipo de casting ve cada video completo, uno por uno. Lleva su tiempo: preferimos hacerlo bien.",
+      "El equipo de casting vio cada video completo, uno por uno. Gracias por el tiempo y la entrega que pusiste en el tuyo.",
   },
   {
     icono: "mensaje",
-    titulo: "Te contactamos nosotros",
+    titulo: "Seleccionados notificados",
     texto:
-      "Si quedás seleccionadx, te escribimos por mail o al WhatsApp que dejaste. No hace falta que vuelvas a mandar el video.",
+      "Todas las personas seleccionadas para los papeles ya fueron notificadas. Quienes no quedaron esta vez van a ser tenidas en cuenta para futuros proyectos.",
   },
   {
     icono: "gratis",
@@ -328,12 +336,9 @@ export const FAQ_REVISION: typeof FAQ = [
       "No. La convocatoria por selftape cerró el sábado 28 de noviembre a las 22 hs. Las próximas convocatorias de Hivrido se anuncian en esta página y en nuestro Instagram.",
   },
   {
-    pregunta: "¿Les llegó mi video?",
-    respuesta: `Si lo mandaste a ${MAIL} antes del cierre, está entre los que estamos mirando. Si mandaste un link de Drive o WeTransfer, fijate que siga activo y con acceso abierto: si no lo podemos abrir, no lo podemos ver.`,
-  },
-  {
-    pregunta: "¿Cuándo me avisan?",
-    respuesta: AVISO_RESPUESTA,
+    pregunta: "¿Quedé seleccionadx?",
+    respuesta:
+      "El casting terminó y todas las personas seleccionadas para los papeles ya fueron notificadas. Si no recibiste nuestro mensaje, esta vez no quedaste, pero eso no significa que no sirvas: cada personaje tiene una edad y un perfil, y vas a ser tenidx en cuenta para futuros proyectos.",
   },
   {
     pregunta: "¿Cuánto cuesta?",
@@ -356,8 +361,8 @@ export const SEO = {
 
 /** La metadata con el casting cerrado: la imagen para compartir es la misma. */
 export const SEO_REVISION = {
-  title: "Casting RYTMOS: selftapes en revisión, serie argentina | Hivrido",
-  share: "Casting RYTMOS: estamos mirando cada selftape | Hivrido",
+  title: "Casting RYTMOS finalizado, serie argentina | Hivrido",
+  share: "Casting RYTMOS finalizado: gracias por participar | Hivrido",
   description:
-    "El casting por selftape de RYTMOS, serie argentina de Hivrido PLAY, cerró el 28 de noviembre. El equipo de casting está revisando todos los videos.",
+    "Terminó el casting de RYTMOS, serie argentina de Hivrido PLAY. Las personas seleccionadas ya fueron notificadas. Gracias a quienes participaron: serán tenidas en cuenta para futuros proyectos.",
 } as const;

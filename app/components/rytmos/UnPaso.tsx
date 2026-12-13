@@ -11,7 +11,7 @@ const A = REVISION.anuncio;
  */
 export default function UnPaso() {
   return (
-    <div className="ry-paso" role="status">
+    <div className={`ry-paso${REVISION.finalizado ? " is-fin" : ""}`} role="status">
       <p className="ry-paso-tag">
         <span className="ry-paso-nuevo">Nuevo</span>
         {A.etiqueta} · {A.fecha}

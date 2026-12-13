@@ -11,7 +11,7 @@ import { REVISION as R } from "../../casting/contenido";
  */
 export default function Revision({ href }: { href: string }) {
   return (
-    <div className="ry-cd ry-rev">
+    <div className={`ry-cd ry-rev${R.finalizado ? " is-fin" : ""}`}>
       <div className="ry-cd-panel hp-haz" role="status" aria-label={`${R.estado}. ${R.cerro}.`}>
         <div className="ry-cd-bar" aria-hidden="true">
           <span className="ry-cd-live-wrap">
