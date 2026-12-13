@@ -625,7 +625,7 @@
 }
 .hh-colmena-tags button:hover { border-color: rgba(255, 10, 130, 0.8); color: var(--cm); background: rgba(255, 10, 130, 0.1); }
 .hh-colmena-cta {
-  justify-self: start; margin-top: 4px; padding: 13px 26px; background: var(--cm); color: #fff !important;
+  position: relative; justify-self: start; margin-top: 4px; padding: 13px 26px; background: var(--cm); color: #fff !important;
   font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
   transition: box-shadow 0.3s, transform 0.3s;
 }

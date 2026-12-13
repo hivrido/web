@@ -312,7 +312,7 @@ function Colmena() {
         </div>
         <small className="hh-colmena-con">Conectado con</small>
         <div className="hh-colmena-tags" data-f="connected" />
-        <a className="hh-colmena-cta" data-f="wa" target="_blank" rel="noopener noreferrer">Activar este agente →</a>
+        <a className="hh-colmena-cta hh-haz" data-f="wa" target="_blank" rel="noopener noreferrer">Activar este agente →</a>
       </div>
       <script type="application/json" data-agentes dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
     </div>
@@ -392,7 +392,7 @@ function Play() {
           <h2 id="hh-play-t" className="hh-sec-t">Selección Hivrido</h2>
           <p className="hh-sec-p">Series y películas propias de habla hispana, en nuestra plataforma.</p>
         </div>
-        <a href="/play/" className="hh-btn is-ghost is-oro" data-medir="explorar_play" data-medir-origen="seleccion">
+        <a href="/play/" className="hh-btn is-ghost is-oro hh-haz" data-medir="explorar_play" data-medir-origen="seleccion">
           Ver el catálogo {flecha}
         </a>
       </header>
@@ -424,7 +424,7 @@ function Portal() {
             <path id="hh-circ" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" />
           </defs>
           <text>
-            <textPath href="#hh-circ">VOLVER AL ANILLO · HIVRIDO · IS THE FUTURE · VOLVER AL ANILLO · HIVRIDO ·</textPath>
+            <textPath href="#hh-circ" textLength="512" lengthAdjust="spacing">VOLVER AL ANILLO · HIVRIDO · IS THE FUTURE ·</textPath>
           </text>
         </svg>
         <span className="hh-portal-nucleo">
@@ -449,9 +449,6 @@ function Portal() {
             data-medir-destino="WhatsApp"
           >
             Hablemos por WhatsApp {flecha}
-          </a>
-          <a href={mail("Consulta desde hivrido.com")} className="hh-btn is-ghost" data-medir="portal_click" data-medir-destino="Mail">
-            {MAIL}
           </a>
         </div>
       </div>
