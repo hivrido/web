@@ -148,12 +148,6 @@ function linea(ctx, x1, y1, x2, y2) {
   ctx.lineTo(x2, y2);
   ctx.stroke();
 }
-function hexagono(r, cx = 60, cy = 60) {
-  return Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-  });
-}
 /** Arco de la señal: pasa por (x1,y) y (x2,y) con radio r, abierto hacia abajo. */
 function arcoSenal(ctx, x1, x2, y, r) {
   const cx = (x1 + x2) / 2;
@@ -435,6 +429,9 @@ export async function makeCardTexture(project) {
   tex.userData.tick = dibujo
     ? (t) => { pintar(t); tex.needsUpdate = true; }
     : null;
+  // Para la ficha con foco: el fondo sin letras y la cara vectorial encima
+  tex.userData.base = texturaFondo(acento);
+  tex.userData.face = makeCardFace(project);
   return tex;
 }
 
@@ -460,4 +457,124 @@ export async function waitForFonts() {
   } catch {
     /* sin fuentes propias se dibuja igual, solo cambia el tipo */
   }
+}
+
+/* ──────────────────────── La cara vectorial ────────────────────────
+   La textura de arriba es un mapa de bits pegado a una tarjeta inclinada: al
+   girar se remuestrea y la letra y el trazo fino se ven pixelados, con
+   cualquier resolución. La ficha con foco muestra encima esta cara: HTML y
+   SVG de verdad, que scene.js monta con CSS3DRenderer alineada al plano.
+   La dibuja el navegador como las puertas del hub (PuertaFondo.tsx): texto
+   vectorial y dibujo animado por CSS. El fondo, el borde de color, el halo y
+   la luz que corre por el contorno siguen siendo de la escena WebGL.
+
+   Mismo sistema de coordenadas que la textura (W × H), así la cara calza
+   exacta con lo que reemplaza. */
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* Copia literal de PuertaFondo.tsx: las clases pf-* animan en cosmos.styles.css. */
+const DIBUJOS_SVG = {
+  play: `<circle class="pf-gira" cx="60" cy="60" r="44" stroke-dasharray="3 9"/>
+    <circle class="pf-onda" cx="60" cy="60" r="30"/>
+    <circle class="pf-onda pf-d2" cx="60" cy="60" r="30"/>
+    <path d="M52 44 L78 60 L52 76 Z"/>`,
+  ecualizador: [0, 1, 2, 3, 4, 5, 6].map((i) =>
+    `<line class="pf-barra" x1="${24 + i * 12}" y1="92" x2="${24 + i * 12}" y2="32" style="animation-delay:${(-i * 0.23).toFixed(2)}s"/>`
+  ).join('') + `<line x1="16" y1="96" x2="104" y2="96"/>`,
+  curva: `<path d="M18 98H102M18 98V20" stroke-opacity="0.5"/>
+    <path class="pf-dibuja" pathLength="100" d="M20 90 L40 76 L54 82 L72 56 L86 60 L100 28"/>
+    <circle class="pf-respira" cx="100" cy="28" r="4" fill="currentColor" stroke="none"/>`,
+  construccion: `<circle class="pf-respira" cx="60" cy="60" r="34"/>
+    <rect class="pf-gira-lento" x="36" y="36" width="48" height="48"/>
+    <path d="M60 14V106M14 60H106" stroke-dasharray="2 6" stroke-opacity="0.6"/>`,
+  orbitas: `<circle cx="60" cy="60" r="7"/>
+    <circle cx="60" cy="60" r="26" stroke-opacity="0.5"/>
+    <circle cx="60" cy="60" r="44" stroke-opacity="0.35"/>
+    <g class="pf-gira"><circle cx="86" cy="60" r="4" fill="currentColor" stroke="none"/></g>
+    <g class="pf-gira-lento"><circle cx="60" cy="16" r="4" fill="currentColor" stroke="none"/><circle cx="60" cy="104" r="3" fill="currentColor" stroke="none"/></g>`,
+  senal: `<circle cx="60" cy="74" r="5" fill="currentColor" stroke="none"/>
+    <path class="pf-senal" d="M46 60a20 20 0 0 1 28 0"/>
+    <path class="pf-senal pf-d2" d="M36 50a34 34 0 0 1 48 0"/>
+    <path class="pf-senal pf-d3" d="M26 40a48 48 0 0 1 68 0"/>
+    <path d="M60 79V100M50 100H70"/>`,
+  red: RED_ARISTAS.map(([x1, y1, x2, y2], i) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-opacity="0.45"/>` +
+    `<line class="pf-pulso" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="animation-delay:${(-i * 0.4).toFixed(1)}s"/>`
+  ).join('') + RED_NODOS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#0d0717"/>`).join(''),
+};
+
+let medidor = null;
+/** El cuerpo del título que entra en el ancho: el mismo cálculo que letras(). */
+function cuerpoTitulo(titulo) {
+  medidor ??= document.createElement('canvas').getContext('2d');
+  let size = 168;
+  medidor.font = `400 ${size}px ${DISPLAY}`;
+  while (medidor.measureText(titulo).width > W - PAD * 2 && size > 60) {
+    size -= 4;
+    medidor.font = `400 ${size}px ${DISPLAY}`;
+  }
+  return size;
+}
+
+/**
+ * La pastilla VER/PLAY en SVG, con el mismo dibujo que makePlayTexture y en
+ * sus mismas unidades (ancho del lienzo × PLAY_TEX_H): scene.js la estira al
+ * rectángulo que ocupa el plano de la pastilla.
+ */
+function pastillaSvg(label) {
+  medidor ??= document.createElement('canvas').getContext('2d');
+  medidor.font = '600 30px "Orbitron", sans-serif';
+  const track = label.length > 6 ? 8 : 13;
+  const chars = [...label];
+  const textW = chars.reduce((a, c) => a + medidor.measureText(c).width, 0) + track * (chars.length - 1);
+  const w = textW + 76;
+  const h = 66;
+  const cw = Math.max(PLAY_TEX_MIN_W, Math.ceil(w + 54));
+  const x = cw / 2 - w / 2;
+  const y = PLAY_TEX_H / 2 - h / 2;
+  // text-anchor middle cuenta el interletrado después de la última letra
+  const tx = cw / 2 + track / 2;
+  return `<svg class="cf-pill" viewBox="0 0 ${cw} ${PLAY_TEX_H}" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(10,7,16,0.5)" stroke="${GOLD}" stroke-width="1.4"/>
+    <text x="${tx}" y="${PLAY_TEX_H / 2 + 1}" text-anchor="middle" dominant-baseline="central" letter-spacing="${track}" fill="${GOLD}">${esc(label)}</text>
+  </svg>`;
+}
+
+/**
+ * @param {object} project entrada de PROJECTS
+ * @returns {HTMLElement} cara de W × H px, transparente salvo letra y dibujo
+ */
+export function makeCardFace(project) {
+  const ficha = project.ficha ?? {};
+  const titulo = (ficha.titulo ?? project.title).toUpperCase();
+  const dibujo = DIBUJOS_SVG[ficha.dibujo];
+
+  const el = document.createElement('div');
+  el.className = 'cf';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.setProperty('--ac', project.accent);
+  el.innerHTML =
+    (dibujo
+      ? `<svg class="cf-dib" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+          style="left:${DIBUJO_X}px;top:${DIBUJO_Y}px;width:${DIBUJO_LADO}px;height:${DIBUJO_LADO}px">${dibujo}</svg>`
+      : '') +
+    `<svg class="cf-txt" viewBox="0 0 ${W} ${H}">
+      <text class="cf-n" x="${PAD}" y="${PAD + 34}" letter-spacing="6">${esc(project.index)}</text>
+      ${project.href ? '' : `<path class="cf-flecha" transform="translate(${W - PAD - 34} ${PAD + 4})" d="M4 30L30 4M10 4H30V24"/>`}
+      <text class="cf-t" x="${PAD - 4}" y="${H - PAD - 64}" font-size="${cuerpoTitulo(titulo)}">${esc(titulo)}</text>
+      ${ficha.bajada ? `<text class="cf-b" x="${PAD}" y="${H - PAD - 8}" letter-spacing="4.5">${esc(ficha.bajada.toUpperCase())}</text>` : ''}
+    </svg>` +
+    (project.href ? pastillaSvg(project.playLabel ?? 'PLAY') : '');
+  return el;
+}
+
+/** El fondo solo, sin letra ni dibujo: lo que la tarjeta muestra debajo de la cara. */
+function texturaFondo(acento) {
+  const [c, ctx] = lienzo();
+  fondo(ctx, acento);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = COARSE ? 2 : 8;
+  return tex;
 }

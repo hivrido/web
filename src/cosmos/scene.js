@@ -15,6 +15,7 @@
  */
 
 import * as THREE from 'three';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
@@ -25,6 +26,9 @@ const TILT_Z = -0.28;    // inclinación del plano orbital: asciende de derecha 
 const CARD_W = 2.3;      // apaisada, como las "tablets" de la referencia
 const CARD_H = 1.55;
 const CORNER = 0.16;
+// Lienzo de la ficha (cards.js): la cara vectorial se mide en estos px
+const FACE_W = 1024;
+const FACE_H = 768;
 const FLOAT_LIFT = 0.14; // cuánto flota la tarjeta enfocada sobre el resto
 // El plano del halo tiene que llegar hasta donde el resplandor ya vale ~0,
 // si no se ve el corte recto del borde del plano.
@@ -53,6 +57,8 @@ const CARD_FRAG = /* glsl */ `
   ${SDF}
 
   uniform sampler2D uMap;
+  uniform sampler2D uBase;  // el fondo solo: lo que va debajo de la cara vectorial
+  uniform float uFace;      // 0 = ficha horneada, 1 = la cara HTML la reemplaza
   uniform vec3  uAccent;
   uniform vec2  uSize;
   uniform float uRadius;
@@ -69,7 +75,7 @@ const CARD_FRAG = /* glsl */ `
     float shape = smoothstep(AA, -AA, d);
     if (shape < 0.003) discard;
 
-    vec3 tex = texture2D(uMap, vUv).rgb;
+    vec3 tex = mix(texture2D(uMap, vUv).rgb, texture2D(uBase, vUv).rgb, uFace);
 
     // Fuera de foco la tarjeta se desatura y se apaga: jerarquía sin mover nada
     float g = dot(tex, vec3(0.299, 0.587, 0.114));
@@ -170,6 +176,17 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
+  /* Capa de las caras vectoriales, justo encima del canvas: la cámara de
+     CSS3DRenderer replica la de WebGL, así cada cara calza sobre su plano. */
+  let css = null;
+  if (textures.some((t) => t.userData.face)) {
+    css = new CSS3DRenderer();
+    css.domElement.className = 'cf-capa';
+    css.domElement.setAttribute('aria-hidden', 'true');
+    css.setSize(innerWidth, innerHeight);
+    canvas.after(css.domElement);
+  }
+
   const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 120);
 
   /* ────────── Fondo estrellado ────────── */
@@ -590,6 +607,8 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
 
     const uniforms = {
       uMap:     { value: textures[i] },
+      uBase:    { value: textures[i].userData.base ?? textures[i] },
+      uFace:    { value: 0 },
       uAccent:  { value: accent },
       uSize:    { value: new THREE.Vector2(CARD_W, CARD_H) },
       uRadius:  { value: CORNER },
@@ -611,6 +630,19 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     mesh.userData.index = i;
     mesh.layers.set(CARD_LAYER);
     holder.add(mesh);
+
+    /* La cara vectorial: el mismo lienzo de W×H px estirado al plano, apenas
+       por delante. Arranca oculta; el bucle la enciende con el foco. */
+    let face = null;
+    const faceEl = textures[i].userData.face;
+    if (faceEl) {
+      face = new CSS3DObject(faceEl);
+      faceEl.style.pointerEvents = 'none';
+      face.scale.set(CARD_W / FACE_W, CARD_H / FACE_H, 1);
+      face.position.z = 0.012;
+      face.visible = false;
+      holder.add(face);
+    }
 
     // Halo detrás
     const glowUniforms = {
@@ -666,6 +698,21 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       play.layers.set(CARD_LAYER);
       holder.add(play);
 
+      /* Con cara vectorial, la pastilla que se ve es la suya (SVG, nítida) y
+         se ubica en el mismo rectángulo que este plano. El plano queda para
+         el raycast: invisible, pero sigue recibiendo el click. */
+      const pillEl = faceEl?.querySelector('.cf-pill');
+      if (pillEl) {
+        const pw = ph * pAspect;
+        Object.assign(pillEl.style, {
+          left: `${((px - pw / 2) / CARD_W + 0.5) * FACE_W}px`,
+          top: `${(0.5 - (py + ph / 2) / CARD_H) * FACE_H}px`,
+          width: `${(pw / CARD_W) * FACE_W}px`,
+          height: `${(ph / CARD_H) * FACE_H}px`,
+        });
+        play.material.visible = false;
+      }
+
       /* Copia aditiva encima, con la misma textura: al subirle la opacidad,
          lo dibujado —aro y letra— se suma sobre sí mismo y se enciende, y lo
          transparente no aporta nada. Es la forma barata de iluminar el borde
@@ -681,6 +728,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       playGlow.raycast = () => {};        // el click lo recibe el plano de abajo
       playGlow.renderOrder = 3;
       playGlow.layers.set(CARD_LAYER);
+      if (pillEl) playGlow.material.visible = false;
       holder.add(playGlow);
     }
 
@@ -688,6 +736,8 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     cards.push({
       holder, mesh, uniforms, glowUniforms, theta,
       play, playGlow, playHover: 0, playPress: 0, lastTick: 0,
+      face, faceOn: false,
+      pill: textures[i].userData.face?.querySelector('.cf-pill') ?? null,
     });
   }
 
@@ -886,6 +936,11 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
      fichas encima, sin limpiar el color ya pintado. */
   if (!composer) camera.layers.enable(CARD_LAYER);
   function render() {
+    renderGL();
+    // Las caras vectoriales van después: leen las matrices que dejó el render
+    if (css) css.render(scene, camera);
+  }
+  function renderGL() {
     if (!composer) { renderer.render(scene, camera); return; }
     composer.render();
     camera.layers.set(CARD_LAYER);
@@ -1031,6 +1086,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       setDpr();
       renderer.setSize(innerWidth, innerHeight, false);
       if (composer) composer.setSize(innerWidth, innerHeight);
+      if (css) css.setSize(innerWidth, innerHeight);
       fit();
     }, 130);
   };
@@ -1137,6 +1193,22 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
 
       c.glowUniforms.uIntensity.value = 0.5 * Math.pow(depth, 3.2) * (1 - openMix * 0.5);
 
+      /* Cara vectorial: entra con el foco y reemplaza a la ficha horneada,
+         que en el mismo tramo se queda con el fondo solo. Fuera de foco la
+         cara se apaga del todo (display none) y su animación se detiene. */
+      if (c.face) {
+        const k = clamp((focus - 0.55) / 0.35, 0, 1);
+        const mixF = k * k * (3 - 2 * k);
+        c.uniforms.uFace.value = mixF;
+        const on = mixF > 0.002;
+        c.face.visible = on;
+        if (on) c.face.element.style.opacity = (mixF * c.uniforms.uOpacity.value).toFixed(3);
+        if (on !== c.faceOn) {
+          c.faceOn = on;
+          c.face.element.classList.toggle('is-on', on);
+        }
+      }
+
       if (focus > cometBest) { cometBest = focus; cometIdx = i; }
 
       // La tarjeta enfocada flota apenas por encima del resto
@@ -1161,6 +1233,14 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         const scale = 1 + (REDUCED ? 0 : 0.035 * breath) + 0.07 * c.playHover + press * 0.42;
         c.play.material.opacity = Math.min(1, op);
         c.play.scale.setScalar(scale);
+
+        // La pastilla vectorial hace lo mismo que el plano: respira, crece y se enciende
+        if (c.pill && c.faceOn) {
+          const glow = gate * (0.85 * c.playHover + 1.1 * press);
+          c.pill.style.opacity = Math.min(1, op).toFixed(3);
+          c.pill.style.transform = `scale(${scale.toFixed(4)})`;
+          c.pill.style.filter = `drop-shadow(0 0 ${(6 + 12 * glow).toFixed(1)}px rgba(233,180,76,${Math.min(1, 0.55 + 0.45 * glow).toFixed(2)}))`;
+        }
 
         /* El encendido acompaña al crecimiento: cuanto más grande, más brilla
            el aro. Es lo que lo delata como botón —algo que solo reacciona de
@@ -1207,6 +1287,8 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         const tick = textures[i].userData.tick;
         if (!tick) continue;
         const c = cards[i];
+        // Tapada del todo por la cara vectorial: la textura no se ve, no se redibuja
+        if (c.uniforms.uFace.value > 0.999) continue;
         const hz = i === cometIdx ? (COARSE ? 24 : 30) : !COARSE && c.uniforms.uFocus.value > 0.12 ? 12 : 0;
         if (!hz || now - c.lastTick < 1000 / hz - 1) continue;
         c.lastTick = now;
@@ -1269,6 +1351,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       cancelAnimationFrame(raf);
       removeEventListener('resize', onResize);
       renderer.dispose();
+      css?.domElement.remove();
     },
   };
 }

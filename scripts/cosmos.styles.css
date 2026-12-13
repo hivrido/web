@@ -57,6 +57,46 @@ body { font-family: var(--f-disp); -webkit-font-smoothing: antialiased; }
 .hud { pointer-events: none; }
 .hud .pointer-events-auto { pointer-events: auto; }
 
+/* ── Cara vectorial de la ficha con foco ──
+   La monta scene.js con CSS3DRenderer sobre la tarjeta WebGL (ver
+   makeCardFace en src/cosmos/cards.js). Texto y dibujo los pinta el
+   navegador: nítidos a cualquier giro y tamaño, como las puertas del hub. */
+.cf-capa { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.cf-capa * { pointer-events: none !important; }
+.cf { position: relative; width: 1024px; height: 768px; color: var(--ac); }
+.cf > svg { position: absolute; overflow: visible; }
+.cf-txt { inset: 0; width: 1024px; height: 768px; }
+.cf-n { font: 500 34px "Geist Mono", ui-monospace, monospace; fill: var(--ac); }
+.cf-flecha { fill: none; stroke: rgba(242, 240, 247, 0.6); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.cf-t { font-family: "Anton", "Impact", sans-serif; font-weight: 400; fill: #f2f0f7; }
+.cf-b { font: 400 30px "Geist Mono", ui-monospace, monospace; fill: rgba(207, 199, 222, 0.78); }
+.cf-dib { filter: drop-shadow(0 0 5px var(--ac)); }
+.cf-pill { font: 600 30px "Orbitron", sans-serif; transform-origin: 50% 50%; }
+.cf-dib * { transform-box: fill-box; transform-origin: center; }
+.cf-dib .pf-gira, .cf-dib .pf-gira-lento { transform-box: view-box; transform-origin: 60px 60px; }
+.cf-dib .pf-barra { transform-origin: 50% 100%; }
+.cf-dib .pf-dibuja { stroke-dasharray: 100; }
+.cf-dib .pf-pulso { stroke: #fff4dc; stroke-width: 2.2; stroke-dasharray: 8 92; }
+.cf-dib .pf-gira { animation: pf-gira 14s linear infinite; }
+.cf-dib .pf-gira-lento { animation: pf-gira 26s linear infinite; }
+.cf-dib .pf-onda { animation: pf-onda 3.2s ease-out infinite; }
+.cf-dib .pf-d2 { animation-delay: -1.1s; }
+.cf-dib .pf-d3 { animation-delay: -2.2s; }
+.cf-dib .pf-respira { animation: pf-respira 3s ease-in-out infinite; }
+.cf-dib .pf-barra { animation: pf-barra 1.6s ease-in-out infinite alternate; }
+.cf-dib .pf-dibuja { animation: pf-dibuja 4.5s ease-in-out infinite; }
+.cf-dib .pf-senal { animation: pf-senal 2.4s ease-in-out infinite; }
+.cf-dib .pf-pulso { animation: pf-pulso 2.8s linear infinite; }
+/* Solo se anima la que está a la vista: las demás quedan quietas y ocultas */
+.cf:not(.is-on) .cf-dib * { animation-play-state: paused; }
+@keyframes pf-gira { to { rotate: 360deg; } }
+@keyframes pf-onda { from { scale: 1; opacity: 0.8; } to { scale: 1.9; opacity: 0; } }
+@keyframes pf-respira { 0%, 100% { opacity: 0.5; scale: 0.94; } 50% { opacity: 1; scale: 1.04; } }
+@keyframes pf-barra { from { scale: 1 0.25; } to { scale: 1 1; } }
+@keyframes pf-dibuja { 0% { stroke-dashoffset: 100; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes pf-senal { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes pf-pulso { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
 /* ── Capas atmosféricas ── */
 .veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .veil--vig {
@@ -753,7 +793,7 @@ body.live #hud { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .sweep, .wa-ring, .panel.open .panel-close, .panel-close::before,
-  .btn-glow::before, .btn-bevel::before, .title { animation: none !important; }
+  .btn-glow::before, .btn-bevel::before, .title, .cf-dib * { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
