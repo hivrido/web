@@ -63,6 +63,17 @@ function Anillo() {
   );
 }
 
+/* Los rayos, en coordenadas del logo (viewBox 964×202): quiebres cortos que
+   saltan de letra a letra por arriba y por abajo. */
+const RAYOS = [
+  "M108,52 L132,30 L141,44 L168,16 L182,31 L214,8",
+  "M236,104 L252,124 L246,136 L270,148 L262,160 L290,172",
+  "M402,40 L418,22 L428,36 L450,14 L466,28 L498,12",
+  "M520,150 L538,132 L546,146 L572,124 L582,140 L610,128",
+  "M688,30 L706,48 L718,30 L742,54 L758,34 L780,46",
+  "M792,162 L810,146 L824,164 L846,140 L858,156 L884,138",
+];
+
 function Hero() {
   return (
     <section className="hh-hero" aria-labelledby="hh-titulo">
@@ -80,8 +91,20 @@ function Hero() {
         </p>
         <h1 id="hh-titulo" className="hh-titulo">
           <span className="hh-sr">Hivrido, inteligencia creativa</span>
-          <span className="hh-titulo-logo" aria-hidden="true">
+          <span className="hh-titulo-logo hh-rayo" aria-hidden="true">
             <LogoAnimated height={120} startOnView />
+            {/* Glitch eléctrico: dos copias que se desfasan en franjas y los
+                rayos que saltan entre las letras. Quietas fuera de la ráfaga. */}
+            <span className="hh-rayo-copia hh-rayo-copia--a"><LogoAnimated height={120} animate={false} /></span>
+            <span className="hh-rayo-copia hh-rayo-copia--b"><LogoAnimated height={120} animate={false} /></span>
+            <svg className="hh-rayo-arcos" viewBox="0 0 964.874 202.005" preserveAspectRatio="none">
+              {RAYOS.map((d, i) => (
+                <g key={i} className="hh-arco" style={{ "--a": i } as Vars}>
+                  <path d={d} className="hh-arco-halo" />
+                  <path d={d} className="hh-arco-nucleo" />
+                </g>
+              ))}
+            </svg>
           </span>
           <span className="hh-titulo-tag" aria-hidden="true">Is the Future</span>
         </h1>

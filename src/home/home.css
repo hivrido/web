@@ -140,6 +140,75 @@
 .hh-titulo { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .hh-titulo-logo { display: block; width: min(84vw, 620px); filter: drop-shadow(0 0 40px rgba(124, 58, 237, 0.45)); }
 .hh-titulo-logo svg { display: block; width: 100%; height: auto; }
+
+/* ── Glitch eléctrico del logo ──
+   Una ráfaga cada ~5 s: las copias cian y magenta se corren en franjas, el
+   logo tiembla, saltan los rayos y el resplandor late. Entre ráfagas, solo
+   un parpadeo leve del halo. Se anima opacidad y transform —lo que compone
+   la GPU—; el recorte de franjas pinta solo durante la ráfaga. */
+.hh-rayo { position: relative; isolation: isolate; }
+.hh-rayo::before {
+  content: ""; position: absolute; inset: -30% -12%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 46% at 50% 50%, rgba(167, 139, 250, 0.55), rgba(124, 58, 237, 0.18) 55%, transparent 72%);
+  opacity: 0;
+}
+.hh-rayo-copia { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.hh-rayo-copia--a path { fill: #22d3ee; }
+.hh-rayo-copia--b path { fill: #ff2bd6; }
+.hh-rayo-copia--a { mix-blend-mode: screen; }
+.hh-rayo-copia--b { mix-blend-mode: screen; }
+.hh-rayo-arcos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hh-arco { opacity: 0; }
+.hh-arco path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hh-arco-halo { stroke: rgba(167, 139, 250, 0.6); stroke-width: 9; }
+.hh-arco-nucleo { stroke: #f5f3ff; stroke-width: 2.2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hh-rayo > .hv-logo { animation: hh-rayo-tiembla 5.2s steps(1, end) 2.6s infinite; }
+  .hh-rayo::before { animation: hh-rayo-halo 5.2s linear 2.6s infinite; }
+  .hh-rayo-copia--a { animation: hh-rayo-a 5.2s steps(1, end) 2.6s infinite; }
+  .hh-rayo-copia--b { animation: hh-rayo-b 5.2s steps(1, end) 2.6s infinite; }
+  .hh-arco { animation: hh-rayo-arco 5.2s steps(1, end) infinite; animation-delay: calc(2.6s + var(--a) * 0.045s); }
+}
+@keyframes hh-rayo-tiembla {
+  0%, 84% { transform: none; filter: none; }
+  86% { transform: translate(3px, 0) skewX(-5deg); }
+  88% { transform: translate(-4px, 1px) skewX(4deg); filter: brightness(1.7); }
+  90% { transform: translate(2px, -1px); filter: none; }
+  92% { transform: translate(-1px, 0) skewX(-2deg); filter: brightness(1.4); }
+  94%, 100% { transform: none; filter: none; }
+}
+@keyframes hh-rayo-a {
+  0%, 84% { opacity: 0; transform: none; clip-path: inset(0); }
+  86% { opacity: 0.9; transform: translate(-9px, 0); clip-path: inset(8% 0 64% 0); }
+  88% { opacity: 0.75; transform: translate(6px, 0); clip-path: inset(52% 0 22% 0); }
+  90% { opacity: 0.9; transform: translate(-4px, 1px); clip-path: inset(30% 0 46% 0); }
+  92% { opacity: 0.6; transform: translate(10px, 0); clip-path: inset(72% 0 4% 0); }
+  94%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+@keyframes hh-rayo-b {
+  0%, 85% { opacity: 0; transform: none; clip-path: inset(0); }
+  87% { opacity: 0.85; transform: translate(8px, 0); clip-path: inset(60% 0 12% 0); }
+  89% { opacity: 0.7; transform: translate(-7px, -1px); clip-path: inset(14% 0 58% 0); }
+  91% { opacity: 0.85; transform: translate(5px, 0); clip-path: inset(40% 0 34% 0); }
+  93%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+@keyframes hh-rayo-arco {
+  0%, 85% { opacity: 0; }
+  86% { opacity: 1; }
+  87% { opacity: 0.2; }
+  88% { opacity: 1; }
+  90% { opacity: 0; }
+  91% { opacity: 0.8; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes hh-rayo-halo {
+  0%, 82% { opacity: 0.25; }
+  86% { opacity: 1; }
+  88% { opacity: 0.45; }
+  90% { opacity: 1; }
+  96%, 100% { opacity: 0.25; }
+}
 .hh-titulo-tag {
   font-family: var(--hh-disp); font-size: clamp(10px, 1.1vw, 13px); font-weight: 600;
   letter-spacing: 0.62em; text-transform: uppercase; color: var(--hh-lila); padding-left: 0.62em;
