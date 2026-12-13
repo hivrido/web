@@ -377,6 +377,19 @@
 
 /* ── CAPÍTULOS ── */
 .hh-uni { padding: clamp(40px, 6vw, 80px) var(--hh-pad) clamp(90px, 12vw, 160px); max-width: 1440px; margin: 0 auto; }
+/* La frase que abre los capítulos: grande, centrada y en el degradé de la
+   casa (violeta, fucsia, dorado) que corre sin parar. */
+.hh-uni-frase {
+  max-width: 18ch; margin: 0 auto clamp(72px, 9vw, 120px); text-align: center; text-wrap: balance;
+  font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.1rem, 6.4vw, 5.6rem); line-height: 1.02; letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #fff, #c4b5fd 18%, #7c3aed 36%, #ff1b8d 54%, #e8c97a 72%, #a78bfa 88%, #fff);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 0 28px rgba(124, 58, 237, 0.35));
+}
+@media (prefers-reduced-motion: no-preference) { .hh-uni-frase { animation: hh-frase 9s ease-in-out infinite alternate; } }
+@keyframes hh-frase { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .hh-caps { display: grid; gap: clamp(80px, 12vw, 170px); }
 .hh-cap {
   position: relative;

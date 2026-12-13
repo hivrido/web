@@ -30,18 +30,30 @@ if (raiz && !quieto) {
   raiz.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
 
   /* Títulos y textos principales entran de a uno al desplazar (home.css,
-     `.hh-tx`): los títulos se descubren, los párrafos suben. */
-  const TITULOS = ".hh-sec-t, .hh-cap-t";
+     `.hh-tx`): los títulos se descubren, los párrafos suben. Se observa el
+     bloque que los contiene y no el texto: un título recortado por clip-path
+     no cuenta como visible para el observador y nunca entraría. */
+  const TITULOS = ".hh-sec-t, .hh-cap-t, .hh-uni-frase";
   const TEXTOS = ".hh-rot, .hh-cap-kicker, .hh-sec-p, .hh-cap-meta, .hh-cap-cuerpo, .hh-mani-p";
-  const bloques = new Map<Element, number>();
+  const bloques = new Map<Element, HTMLElement[]>();
   raiz.querySelectorAll<HTMLElement>(`${TITULOS}, ${TEXTOS}`).forEach((el) => {
     const padre = el.parentElement ?? raiz;
-    const i = bloques.get(padre) ?? 0;
-    bloques.set(padre, i + 1);
-    el.style.setProperty("--tx-i", String(i));
+    const hijos = bloques.get(padre) ?? [];
+    el.style.setProperty("--tx-i", String(hijos.length));
     el.classList.add("hh-tx", el.matches(TITULOS) ? "is-t" : "is-p");
-    io.observe(el);
+    bloques.set(padre, [...hijos, el]);
   });
+  const ioTx = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        bloques.get(e.target)?.forEach((el) => el.classList.add("is-in"));
+        ioTx.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+  );
+  bloques.forEach((_, padre) => ioTx.observe(padre));
 }
 
 /* ── El logo que se dibuja al entrar en pantalla ──

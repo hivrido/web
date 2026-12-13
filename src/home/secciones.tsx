@@ -369,8 +369,8 @@ function Universo() {
           {String(CAPITULOS.length).padStart(2, "0")} disciplinas.<br />
           <span className="is-luz">Un solo anillo.</span>
         </h2>
-        <p className="hh-sec-p">Lo que gira en el anillo, contado de a una.</p>
       </header>
+      <p className="hh-uni-frase">Lo que gira en el anillo, contado de a una.</p>
       <div className="hh-caps">
         {CAPITULOS.map((c, i) => (
           <Cap key={c.id} c={c} i={i} />
