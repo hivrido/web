@@ -17,7 +17,7 @@
  * degradado de la casa—; las que faltan están listadas en PORTADAS.md.
  */
 
-import { RYTMOS, estadoRytmos, lineaTemporada } from "./rytmos";
+import { RYTMOS, castingAbierto, estadoRytmos, lineaTemporada } from "./rytmos";
 
 export type ContentType = "serie" | "pelicula";
 
@@ -103,8 +103,9 @@ const rytmos: Title = {
   poster: RYTMOS.poster,
   ...(RYTMOS.trailer && "ytId" in RYTMOS.trailer ? { ytId: RYTMOS.trailer.ytId } : {}),
   isPlaceholder: !RYTMOS.sinopsisCorta,
-  /* /casting es hoy la convocatoria de RYTMOS: la ficha lleva ahí. */
-  ...(RYTMOS.casting ? { cta: { label: "Sumate al casting", href: RYTMOS.casting.href } } : {}),
+  /* Solo mientras la convocatoria está abierta: el casting terminó el
+     13/12/2026 y un "Sumate" a algo cerrado es una promesa rota. */
+  ...(castingAbierto() ? { cta: { label: "Sumate al casting", href: RYTMOS.casting!.href } } : {}),
   detail: RYTMOS.sinopsisLarga
     ? {
         about: RYTMOS.sinopsisLarga,

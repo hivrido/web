@@ -122,6 +122,10 @@ export const REVISION = {
   enlace: "Ver el casting",
   sello: "Finalizado",
   avisame: "Avisame del estreno",
+  /* La puerta para la próxima: quien no quedó deja su nombre por WhatsApp. */
+  futuras: "Quiero estar en el próximo casting",
+  futurasMensaje:
+    "Hola Hivrido! Participé del casting de RYTMOS y quiero que me tengan en cuenta para las próximas convocatorias.",
   puntos: ["Casting finalizado", "Seleccionados notificados", "Gracias por participar"],
   /* El anuncio de arriba de la home: la novedad de la etapa, en grande. */
   anuncio: {
@@ -359,10 +363,13 @@ export const SEO = {
   ogImageAlt: "Casting abierto de RYTMOS, serie argentina",
 } as const;
 
-/** La metadata con el casting cerrado: la imagen para compartir es la misma. */
+/** La metadata con el casting cerrado, con su propia imagen para compartir. */
 export const SEO_REVISION = {
   title: "Casting RYTMOS finalizado, serie argentina | Hivrido",
   share: "Casting RYTMOS finalizado: gracias por participar | Hivrido",
   description:
     "Terminó el casting de RYTMOS, serie argentina de Hivrido PLAY. Las personas seleccionadas ya fueron notificadas. Gracias a quienes participaron: serán tenidas en cuenta para futuros proyectos.",
+  /* Sale de scripts/build-casting-finalizado.mjs: el flyer con el sello. */
+  ogImage: "/images/casting/casting-rytmos-finalizado.jpg",
+  ogImageAlt: "Casting de RYTMOS finalizado: gracias por participar",
 } as const;

@@ -10,15 +10,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [
     {
-      /* La raíz: la home de RYTMOS o, si se volvió atrás, el catálogo. */
+      /* La raíz: la home de Hivrido (o la que diga app/lib/portada.ts). */
       url: baseUrl,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
-    /* El catálogo de PLAY, cuando la raíz es RYTMOS: cambia con cada estreno.
-       Con la portada anterior su canónica es la raíz y no se declara. */
-    ...(PORTADA === "rytmos"
+    /* El catálogo de PLAY, cuando la raíz no es el catálogo: cambia con cada
+       estreno. Con la portada "play" su canónica es la raíz y no se declara. */
+    ...(PORTADA !== "play"
       ? [{ url: `${baseUrl}/play`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.95 }]
       : []),
     {
@@ -29,11 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      /* La convocatoria abierta: mientras siga, es de lo más buscado del sitio. */
+      /* El casting de RYTMOS terminó (13/12/2026): la página queda como
+         cierre y agradecimiento, ya no es de lo más buscado del sitio. */
       url: `${baseUrl}/casting`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
+      lastModified: new Date("2026-12-13"),
+      changeFrequency: "monthly",
+      priority: 0.4,
     },
     {
       /* ORIGEN, el campamento para artistas: convocatoria en armado. */

@@ -384,6 +384,16 @@
 .mp-casting-submit:hover::after { background-position: -30% 0; }
 .mp-casting-submit:active { transform: translateY(0); }
 
+/* El segundo llamado, cuando hay dos: el mismo botón en contorno, sin el haz. */
+.mp-casting-submit.is-ghost {
+  margin-top: 12px;
+  background: rgba(240,180,41,.06);
+  color: #f7d271;
+  box-shadow: inset 0 0 0 1px rgba(240,180,41,.5);
+}
+.mp-casting-submit.is-ghost::before { content: none; }
+.mp-casting-submit.is-ghost:hover { box-shadow: inset 0 0 0 1px rgba(247,210,113,.85), 0 0 28px -8px rgba(240,180,41,.55); }
+
 .mp-casting-fine {
   margin-top: 16px;
   font-size: 12px;

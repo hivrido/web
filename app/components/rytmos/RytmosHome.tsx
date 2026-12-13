@@ -372,7 +372,7 @@ function Hub({ n }: { n: number }) {
         {PUERTAS.map((p, i) =>
           p.href ? (
             <li key={p.n} className="ry-door relieve luz-borde" style={{ "--i": i, "--luz-delay": `${-i * 0.37}s` } as React.CSSProperties}>
-              <PuertaFondo n={p.n} />
+              <PuertaFondo n={p.fondo} />
               <span className="ry-door-n">{p.n}</span>
               <svg className="ry-door-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
               <Enlace href={p.href} className="ry-door-label ry-door-link" data-medir="hub_click" data-medir-destino={p.label}>
@@ -382,7 +382,7 @@ function Hub({ n }: { n: number }) {
             </li>
           ) : (
             <li key={p.n} className="ry-door is-contact relieve luz-borde" style={{ "--i": i, "--luz-delay": `${-i * 0.37}s` } as React.CSSProperties}>
-              <PuertaFondo n={p.n} />
+              <PuertaFondo n={p.fondo} />
               <span className="ry-door-n">{p.n}</span>
               <p className="ry-door-label">{p.label}</p>
               <div className="ry-door-contact">
@@ -452,7 +452,6 @@ export function Pie() {
             <WaGeneral lugar="el pie">WhatsApp</WaGeneral>
             <a href={mail("Consulta desde hivrido.com")}>{MAIL}</a>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
-            <Link href="/casting/">Casting {S.nombre}</Link>
           </div>
         </nav>
       </div>

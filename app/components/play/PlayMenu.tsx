@@ -33,7 +33,6 @@ const ITEMS: MenuItem[] = [
   { label: "Series", href: "/play/#series" },
   { label: "Películas", href: "/play/#peliculas" },
   { label: "Próximamente", href: "/play/#proximamente" },
-  { label: "Casting", href: "/casting/" },
   { label: "Hivrido", href: "/web/" },
 ];
 

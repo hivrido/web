@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     siteName: "Hivrido",
     locale: "es_AR",
     type: "website",
-    images: [{ url: SEO.ogImage, width: 1200, height: 630, alt: SEO.ogImageAlt }],
+    images: [{ url: textos.ogImage, width: 1200, height: 630, alt: textos.ogImageAlt }],
   },
   twitter: {
     card: "summary_large_image",
     title: textos.share,
     description: textos.description,
-    images: [SEO.ogImage],
+    images: [textos.ogImage],
   },
 };
 
