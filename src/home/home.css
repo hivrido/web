@@ -88,9 +88,11 @@
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
   background-size: 250% 100%; background-position: 140% 0;
 }
-/* El destacado: una luz que recorre el borde, la de los botones del anillo. */
-.hh-btn.is-haz { padding: 0 34px; min-height: 58px; font-size: 13px; overflow: visible; }
-.hh-btn.is-haz::before {
+/* La luz que recorre el borde, la de los botones del anillo: `.hh-haz` en
+   cualquier botón redondeado (píldora o círculo). `.is-haz` además agranda. */
+.hh-btn.is-haz { padding: 0 34px; min-height: 58px; font-size: 13px; }
+.hh-haz { overflow: visible !important; }
+.hh-haz::before {
   content: ""; position: absolute; inset: -2px; z-index: 1; border-radius: inherit; padding: 2px; pointer-events: none;
   background: conic-gradient(from var(--hh-haz), transparent 0deg, transparent 200deg, rgba(232, 201, 122, 0.55) 300deg, #fff 342deg, transparent 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -98,7 +100,7 @@
 }
 @property --hh-haz { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes hh-haz { to { --hh-haz: 360deg; } }
-@media (prefers-reduced-motion: no-preference) { .hh-btn.is-haz::before { animation: hh-haz 2.6s linear infinite; } }
+@media (prefers-reduced-motion: no-preference) { .hh-haz::before { animation: hh-haz 2.6s linear infinite; } }
 .hh-btn.is-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.8) inset, 0 0 48px -4px rgba(124, 58, 237, 1), 0 22px 44px -20px #000; }
 .hh-btn.is-ghost {
   color: var(--hh-tinta);

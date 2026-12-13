@@ -149,7 +149,7 @@ function Hero() {
           <strong>No es una agencia: es un sistema de crecimiento.</strong>
         </p>
         <div className="hh-ctas">
-          <a href="/play/" className="hh-btn is-primary is-haz" data-medir="explorar_play" data-medir-origen="hero">
+          <a href="/play/" className="hh-btn is-primary is-haz hh-haz" data-medir="explorar_play" data-medir-origen="hero">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
             Hivrido PLAY
           </a>
@@ -418,7 +418,7 @@ function Portal() {
   return (
     <section className="hh-portal" aria-labelledby="hh-portal-t">
       <span className="hh-portal-halo" aria-hidden="true" />
-      <a href="#arriba" className="hh-portal-boton" data-rv data-arriba data-medir="anillo_click" data-medir-origen="portal">
+      <a href="#arriba" className="hh-portal-boton hh-haz" data-rv data-arriba data-medir="anillo_click" data-medir-origen="portal">
         <svg className="hh-portal-texto" viewBox="0 0 200 200" aria-hidden="true">
           <defs>
             <path id="hh-circ" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" />
@@ -443,7 +443,7 @@ function Portal() {
             href={whatsapp("Hola Hivrido! Les escribo desde la portada (Tu marca, en órbita).")}
             target="_blank"
             rel="noopener noreferrer"
-            className="hh-btn is-primary"
+            className="hh-btn is-primary hh-haz"
             data-wa-origen="portal"
             data-medir="portal_click"
             data-medir-destino="WhatsApp"
