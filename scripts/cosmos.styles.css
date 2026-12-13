@@ -63,20 +63,26 @@ body { font-family: var(--f-disp); -webkit-font-smoothing: antialiased; }
    navegador: nítidos a cualquier giro y tamaño, como las puertas del hub. */
 .cf-capa { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .cf-capa * { pointer-events: none !important; }
-.cf { position: relative; width: 1024px; height: 768px; color: var(--ac); }
+.cf { position: relative; width: 1024px; height: 768px; color: var(--ac);
+  /* El dibujo y su eco desbordan: se recortan con la forma de la tarjeta
+     (CORNER de scene.js en px de este lienzo, que está estirado al plano) */
+  overflow: hidden; border-radius: 71px / 79px; }
 .cf > svg { position: absolute; overflow: visible; }
 .cf-txt { inset: 0; width: 1024px; height: 768px; }
 .cf-n { font: 500 34px "Geist Mono", ui-monospace, monospace; fill: var(--ac); }
 .cf-flecha { fill: none; stroke: rgba(242, 240, 247, 0.6); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .cf-t { font-family: "Anton", "Impact", sans-serif; font-weight: 400; fill: #f2f0f7; }
 .cf-b { font: 400 30px "Geist Mono", ui-monospace, monospace; fill: rgba(207, 199, 222, 0.78); }
-.cf-dib { filter: drop-shadow(0 0 5px var(--ac)); }
+/* Doble resplandor: un filo apretado que define la línea y un halo amplio
+   que la hace brillar sobre el fondo */
+.cf-dib { filter: drop-shadow(0 0 2px var(--ac)) drop-shadow(0 0 14px var(--ac)); }
+.cf-eco { opacity: 0.16; filter: none; }
 .cf-pill { font: 600 30px "Orbitron", sans-serif; transform-origin: 50% 50%; }
 .cf-dib * { transform-box: fill-box; transform-origin: center; }
 .cf-dib .pf-gira, .cf-dib .pf-gira-lento { transform-box: view-box; transform-origin: 60px 60px; }
 .cf-dib .pf-barra { transform-origin: 50% 100%; }
 .cf-dib .pf-dibuja { stroke-dasharray: 100; }
-.cf-dib .pf-pulso { stroke: #fff4dc; stroke-width: 2.2; stroke-dasharray: 8 92; }
+.cf-dib .pf-pulso { stroke: #fff4dc; stroke-width: 0.85; stroke-dasharray: 8 92; }
 .cf-dib .pf-gira { animation: pf-gira 14s linear infinite; }
 .cf-dib .pf-gira-lento { animation: pf-gira 26s linear infinite; }
 .cf-dib .pf-onda { animation: pf-onda 3.2s ease-out infinite; }

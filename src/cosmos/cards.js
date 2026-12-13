@@ -253,7 +253,7 @@ const DIBUJOS = {
     ctx.globalAlpha = 1;
     ctx.save();
     ctx.strokeStyle = '#fff4dc';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = TRAZO * 1.5;
     RED_ARISTAS.forEach(([x1, y1, x2, y2], i) => {
       const f = fase(t, 2.2, -i * 0.17);
       const g = Math.min(1, f + 0.1);
@@ -273,9 +273,16 @@ const DIBUJOS = {
 
 const RADIO = 70;                       // el CORNER de scene.js, en píxeles de textura
 const PAD = 70;
-const DIBUJO_LADO = 330;                // lado del dibujo, en unidades de la textura
-const DIBUJO_X = W - PAD - DIBUJO_LADO;
-const DIBUJO_Y = H * 0.4 - DIBUJO_LADO / 2;
+/* El dibujo es el fondo de la ficha, no un ícono: ocupa casi todo el alto y
+   se apoya en la mitad derecha, detrás del título. Trazo fino (TRAZO, en
+   unidades del viewBox de 120) para que a este tamaño se lea como línea de
+   luz y no como un pictograma engordado. */
+const DIBUJO_LADO = 600;
+const DIBUJO_X = W * 0.69 - DIBUJO_LADO / 2;
+const DIBUJO_Y = H * 0.44 - DIBUJO_LADO / 2;
+const TRAZO = 0.55;
+// El eco: el mismo dibujo más grande y tenue detrás, para dar profundidad
+const ECO = 1.5;
 
 function lienzo() {
   const c = document.createElement('canvas');
@@ -402,7 +409,7 @@ export async function makeCardTexture(project) {
       ctx.scale(escala, escala);
       ctx.strokeStyle = acento;
       ctx.fillStyle = acento;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = TRAZO;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.globalAlpha = 1;
@@ -504,6 +511,15 @@ const DIBUJOS_SVG = {
   ).join('') + RED_NODOS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#0d0717"/>`).join(''),
 };
 
+/** El dibujo centrado en su lugar de la ficha, a `k` veces su lado. */
+function dibujoSvg(clase, dibujo, k) {
+  const lado = DIBUJO_LADO * k;
+  const x = DIBUJO_X + DIBUJO_LADO / 2 - lado / 2;
+  const y = DIBUJO_Y + DIBUJO_LADO / 2 - lado / 2;
+  return `<svg class="${clase}" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="${(TRAZO / k).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round"
+    style="left:${x}px;top:${y}px;width:${lado}px;height:${lado}px">${dibujo}</svg>`;
+}
+
 let medidor = null;
 /** El cuerpo del título que entra en el ancho: el mismo cálculo que letras(). */
 function cuerpoTitulo(titulo) {
@@ -556,8 +572,7 @@ export function makeCardFace(project) {
   el.style.setProperty('--ac', project.accent);
   el.innerHTML =
     (dibujo
-      ? `<svg class="cf-dib" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
-          style="left:${DIBUJO_X}px;top:${DIBUJO_Y}px;width:${DIBUJO_LADO}px;height:${DIBUJO_LADO}px">${dibujo}</svg>`
+      ? dibujoSvg('cf-dib cf-eco', dibujo, ECO) + dibujoSvg('cf-dib', dibujo, 1)
       : '') +
     `<svg class="cf-txt" viewBox="0 0 ${W} ${H}">
       <text class="cf-n" x="${PAD}" y="${PAD + 34}" letter-spacing="6">${esc(project.index)}</text>
