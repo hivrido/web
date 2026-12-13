@@ -9,10 +9,9 @@
  * arranque, que es donde más caro sale. Con un empaquetado real el árbol se
  * sacude y queda solo lo alcanzable desde el código.
  *
- * `brand.js` e `images.js` quedan afuera a propósito. Los carga también
- * boot.js/main.js por su cuenta, y si se inlinearan acá el navegador tendría
- * dos instancias del módulo: dos cachés de imágenes distintas, y cada foto
- * pedida dos veces. Como quedan externos, esbuild deja sus imports tal cual;
+ * `brand.js` queda afuera a propósito. Lo carga también boot.js/main.js por
+ * su cuenta, y si se inlineara acá el navegador tendría dos instancias del
+ * módulo. Como queda externo, esbuild deja su import tal cual;
  * las rutas relativas resuelven contra la salida —public/cosmos/—, no contra
  * la ubicación del fuente.
  *
@@ -37,8 +36,8 @@ for (const f of await readdir(cosmos)) {
 
 const result = await esbuild.build({
   entryPoints: [path.join(root, "src", "cosmos", "ring.entry.js")],
-  /* Sale a public/cosmos/, que es donde viven brand.js e images.js: los
-     externos de abajo se escriben tal cual, así que './brand.js' tiene que
+  /* Sale a public/cosmos/, que es donde vive brand.js: el externo de abajo
+     se escribe tal cual, así que './brand.js' tiene que
      resolver desde acá. */
   outdir: cosmos,
   entryNames: "ring",
@@ -54,7 +53,7 @@ const result = await esbuild.build({
   target: "es2022",
   legalComments: "none",
   // Compartidos con el resto de la página: se importan, no se copian
-  external: ["./brand.js", "./images.js"],
+  external: ["./brand.js"],
   metafile: true,
 });
 

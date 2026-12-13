@@ -29,7 +29,7 @@ const PROJECTS: Project[] = [
     name: "Chamame",
     cat: "Trailer",
     desc: "La música como ritual. Un viaje audiovisual al corazón de una tradición viva.",
-    thumb: "/images/bg/chamame.jpeg",
+    thumb: "/images/bg/chamame-1280.webp",
   },
   {
     id: "2KooNsJQsxw",

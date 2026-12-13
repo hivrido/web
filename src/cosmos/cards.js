@@ -437,7 +437,7 @@ export async function makeCardTexture(project) {
     ? (t) => { pintar(t); tex.needsUpdate = true; }
     : null;
   // Para la ficha con foco: el fondo sin letras y la cara vectorial encima
-  tex.userData.base = texturaFondo(acento);
+  tex.userData.base = texturaFondo(capaFondo);
   tex.userData.face = makeCardFace(project);
   return tex;
 }
@@ -584,11 +584,11 @@ export function makeCardFace(project) {
   return el;
 }
 
-/** El fondo solo, sin letra ni dibujo: lo que la tarjeta muestra debajo de la cara. */
-function texturaFondo(acento) {
-  const [c, ctx] = lienzo();
-  fondo(ctx, acento);
-  const tex = new THREE.CanvasTexture(c);
+/** El fondo solo, sin letra ni dibujo: lo que la tarjeta muestra debajo de la
+ *  cara. Es la misma capa que estampa la ficha horneada, que no cambia nunca:
+ *  se reusa en lugar de pintar el fondo otra vez. */
+function texturaFondo(capaFondo) {
+  const tex = new THREE.CanvasTexture(capaFondo);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = COARSE ? 2 : 8;
   return tex;

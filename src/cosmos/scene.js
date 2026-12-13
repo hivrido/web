@@ -1280,7 +1280,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
 
     /* — Fichas: el dibujo de trazo de cada tarjeta se anima —
        Redibujar una textura cuesta subirla entera a la GPU, así que el ritmo
-       depende del foco: la enfocada a 30 cuadros, las vecinas a 12 y las del
+       depende del foco: la enfocada a 30 cuadros, las vecinas a 8 y las del
        fondo —que casi no se ven— quietas. En el teléfono solo la enfocada. */
     if (!REDUCED) {
       for (let i = 0; i < N; i++) {
@@ -1289,7 +1289,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
         const c = cards[i];
         // Tapada del todo por la cara vectorial: la textura no se ve, no se redibuja
         if (c.uniforms.uFace.value > 0.999) continue;
-        const hz = i === cometIdx ? (COARSE ? 24 : 30) : !COARSE && c.uniforms.uFocus.value > 0.12 ? 12 : 0;
+        // Las vecinas se ven chicas y apagadas: 8 cuadros alcanzan para que el
+        // dibujo se mueva, y cada uno es una textura de 1024×768 subida entera
+        const hz = i === cometIdx ? (COARSE ? 24 : 30) : !COARSE && c.uniforms.uFocus.value > 0.12 ? 8 : 0;
         if (!hz || now - c.lastTick < 1000 / hz - 1) continue;
         c.lastTick = now;
         tick(time);
