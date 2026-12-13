@@ -104,6 +104,7 @@ function paint(i) {
 
 /** El anillo avisa cuál quedó al frente; la tipografía sale y vuelve a entrar. */
 function onActive(i) {
+  syncTouch(i);
   if (i === active && el.title.textContent === PROJECTS[i].title) return;
   active = i;
 
@@ -115,6 +116,46 @@ function onActive(i) {
     document.body.classList.remove('swapping');
   }, 300);
 }
+
+/* ═══════════ La página de abajo ═══════════ */
+
+/* Debajo del anillo sigue la página (src/home/secciones.tsx). La rueda la
+   reparte el motor (`pageBelow`); acá el toque y la pausa.
+
+   Táctil: el lienzo no deja desplazar la página —el arrastre es del anillo—
+   salvo con la última ficha al frente, donde deslizar hacia arriba baja.
+   En las demás, deslizar en vertical pasa de ficha, como la rueda. */
+history.scrollRestoration = 'manual';
+
+function syncTouch(i = active) {
+  el.canvas.style.touchAction = i === TOTAL - 1 || scrollY > 1 ? 'pan-y' : 'none';
+}
+
+let touch0 = null;
+el.canvas.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  touch0 = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+el.canvas.addEventListener('touchend', (e) => {
+  if (!touch0 || !ring || panelOpen) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touch0.x, dy = t.clientY - touch0.y;
+  touch0 = null;
+  if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.4 || scrollY > 1) return;
+  if (dy < 0 && active < TOTAL - 1) ring.step(1);
+  else if (dy > 0 && active > 0) ring.step(-1);
+}, { passive: true });
+
+/* Con la página arriba del todo el anillo queda tapado: no se dibuja. */
+let scrollRaf = 0;
+addEventListener('scroll', () => {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    ring?.setPaused?.(scrollY > innerHeight * 1.05);
+    syncTouch();
+  });
+}, { passive: true });
 
 /* ═══════════ Panel de detalle ═══════════ */
 
@@ -354,6 +395,7 @@ const nextPaint = () =>
         bottom: footEl?.offsetHeight ?? 0,
       }),
       start: START,
+      pageBelow: true,
     });
   } catch (err) {
     console.warn('[cosmos] el anillo 3D no pudo iniciarse:', err);

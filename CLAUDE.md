@@ -633,6 +633,15 @@ build las marca `○ (Static)`—, así que en la práctica se sirven estáticas
   son fichas vectoriales con un dibujo animado (`src/cosmos/cards.js`, datos
   en `ficha` de `projects.js`). El catálogo de PLAY vive en `/play/` y las
   fichas en `/play/<id>`.
+- **Debajo del anillo** sigue la página: hero, manifiesto, las 7
+  disciplinas, PLAY, contacto y pie (`src/home/`, sin header ni menú propios:
+  usa los del anillo). `scripts/build-web-home.mjs` la renderiza a HTML
+  estático entre los marcadores `contenido:estatico` de index.html y compila
+  `public/cosmos/home.css` y `public/cosmos/home/` (generados, no editar).
+  La rueda gira el anillo de la 01 a la 07 sin dar la vuelta y recién ahí
+  baja la página (`pageBelow` en `src/cosmos/scene.js`); en táctil, el
+  lienzo deja desplazar solo con la 07 al frente (`main.js`). Con la página
+  abajo, el anillo deja de dibujarse.
 - **`/web/` — la institucional**, el anillo 3D. **No es una página de Next**:
   es `public/web/index.html`, HTML escrito a mano con el CSS incrustado por
   `prebuild` y el motor en `public/cosmos/`. Next no resuelve el index de una

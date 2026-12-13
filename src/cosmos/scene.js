@@ -142,7 +142,7 @@ function shortest(from, to) {
 
 /* ═══════════════════════ Escena ═══════════════════════ */
 
-export async function createScene(canvas, { textures, accents, plays, onActive, onSelect, onPlay, insets, start = 0 } = {}) {
+export async function createScene(canvas, { textures, accents, plays, onActive, onSelect, onPlay, insets, start = 0, pageBelow = false } = {}) {
   const N = textures.length;
   const STEP = TAU / N;
 
@@ -157,7 +157,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   } catch (err) {
     console.warn('[cosmos] WebGL no disponible', err);
     canvas.style.display = 'none';
-    return { supported: false, goTo() {}, step() {}, setOpen() {}, dispose() {} };
+    return { supported: false, goTo() {}, step() {}, setOpen() {}, setPaused() {}, dispose() {} };
   }
 
   /* El techo de resolución no es fijo: es el punto de partida de un
@@ -962,6 +962,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   let target = angle;             // ángulo al que converge (null = giro libre)
   let active = startIdx;
   let opened = false;
+  let wheelSpin = false;          // el giro en curso lo empezó la rueda
+  let endSince = 0;               // desde cuándo la última ficha está quieta al frente
+  let lastPageWheel = -1e9;       // último evento de rueda que fue para la página
 
   const indexFromAngle = (a) => ((Math.round(-a / STEP) % N) + N) % N;
 
@@ -969,6 +972,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   const pressPlay = (i) => { if (cards[i]) cards[i].playPress = 1; };
 
   function goTo(i) {
+    wheelSpin = false;
     const wanted = -(((i % N) + N) % N) * STEP;
     target = angle + shortest(angle, wanted);
   }
@@ -976,6 +980,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   function stepBy(dir) {
     // Encadena desde el destino pendiente, no desde el ángulo en vuelo: si no,
     // dos clicks seguidos redondean al mismo slot y avanzan uno solo.
+    wheelSpin = false;
     const base = target !== null ? Math.round(target / STEP) : Math.round(angle / STEP);
     target = (base - dir) * STEP;
   }
@@ -985,6 +990,7 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   let dragging = false;
   let moved = 0;
   let lastX = 0;
+  let lastY = 0;
   let downAt = 0;
   let hovered = -1;
   let playHovered = -1;
@@ -1024,8 +1030,10 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     dragging = true;
     moved = 0;
     lastX = e.clientX;
+    lastY = e.clientY;
     downAt = performance.now();
     target = null;
+    wheelSpin = false;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('dragging');
   });
@@ -1042,7 +1050,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     }
     const dx = e.clientX - lastX;
     lastX = e.clientX;
-    moved += Math.abs(dx);
+    // Un deslizamiento vertical no gira, pero tampoco es un click
+    moved += Math.abs(dx) + Math.abs(e.clientY - lastY);
+    lastY = e.clientY;
     vel = dx * 0.0055;    // la ficha agarrada sigue al dedo
   });
 
@@ -1069,12 +1079,31 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
+  /* Con contenido debajo (`pageBelow`), la rueda es del anillo mientras la
+     página está arriba, y de la página cuando: ya se bajó, la última ficha
+     lleva un rato quieta al frente y se sigue bajando, o la rueda viene
+     de un gesto que ya estaba moviendo la página (la inercia del trackpad
+     no debe girar el anillo al volver arriba). En ese modo la rueda no da la
+     vuelta: frena en la primera y en la última ficha (ver frame()). */
+  const toPage = (e, now) => {
+    if (scrollY > 1 || now - lastPageWheel < 320) return true;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return false;
+    return e.deltaY > 0 && endSince > 0 && now - endSince > 260;
+  };
+
   addEventListener('wheel', (e) => {
     if (opened) return;
+    if (pageBelow) {
+      if (e.target.closest?.('.nav-drawer, .panel')) return;
+      const now = performance.now();
+      if (toPage(e, now)) { lastPageWheel = now; return; }
+      e.preventDefault();
+      wheelSpin = true;
+    }
     target = null;
     vel -= (e.deltaY + e.deltaX) * 0.00028;   // scroll hacia abajo = avanzar
     vel = clamp(vel, -0.09, 0.09);
-  }, { passive: true });
+  }, { passive: !pageBelow });
 
   /* ═══════════ Resize ═══════════ */
   let resizeId;
@@ -1166,10 +1195,27 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       if (Math.abs(vel) < 0.006) target = Math.round(angle / STEP) * STEP;
     }
     angle += vel;
+
+    /* La rueda recorre de la primera a la última y ahí frena: pasada la
+       última sigue la página, no la vuelta. Solo con la rueda; el arrastre y
+       las flechas siguen dando la vuelta completa. */
+    if (pageBelow && wheelSpin) {
+      const k = -angle / STEP;
+      const m = ((k % N) + N) % N;
+      if (m > N - 1) {
+        const slot = vel < 0 ? Math.floor(k) : Math.ceil(k);   // última o primera
+        angle = -slot * STEP;
+        vel = 0;
+        target = angle;
+      }
+    }
     ring.rotation.y = angle;
 
     const idx = indexFromAngle(angle);
     if (idx !== active) { active = idx; onActive?.(active); }
+    if (active === N - 1 && !dragging && Math.abs(shortest(angle, -Math.round(-angle / STEP) * STEP)) < STEP * 0.04 && Math.abs(vel) < 0.002) {
+      if (!endSince) endSince = now;
+    } else endSince = 0;
 
     /* — Profundidad de cada tarjeta — */
     let cometBest = 0, cometIdx = 0;
@@ -1331,11 +1377,16 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     }
   }
 
-  document.addEventListener('visibilitychange', () => {
-    running = !document.hidden;
+  /* Corre si la pestaña se ve y el anillo no quedó tapado por la página. */
+  let paused = false;
+  const syncRunning = () => {
+    const should = !document.hidden && !paused;
+    if (should === running) return;
+    running = should;
     if (running) { last = performance.now(); frame(); }
     else cancelAnimationFrame(raf);
-  });
+  };
+  document.addEventListener('visibilitychange', syncRunning);
 
   render();
   frame();
@@ -1347,6 +1398,8 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     step: stepBy,
     setOpen(v) { opened = v; },
     getActive: () => active,
+    count: N,
+    setPaused(v) { paused = v; syncRunning(); },
     getFps: () => fps,
     dispose() {
       running = false;
