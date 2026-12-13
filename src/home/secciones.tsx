@@ -349,8 +349,9 @@ export default function Secciones() {
       <div className="hh-umbral" aria-hidden="true" />
       <div className="hh">
         <main id="contenido">
-          <Hero />
+          {/* La marquesina es la bisagra: lo primero que sube al dejar el anillo */}
           <Marquesina />
+          <Hero />
           <Manifiesto />
           <Universo />
           <Play />
