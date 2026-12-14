@@ -377,20 +377,12 @@ body.live .main-header { opacity: 1; }
 
 /* ── Lista terminal "¿Qué estás buscando?" ── */
 .qlist { gap: 9px; }
-/* Alturas cortas con ancho de desktop: la lista pasa a dos columnas
-   para no comerse el espacio vertical de la escena */
-@media (min-width: 641px) and (max-height: 760px) {
-  .qlist {
-    grid-template-columns: repeat(2, minmax(0, auto));
-    column-gap: 30px;
-    row-gap: 8px;
-  }
-}
 /* En escritorio la lista se retira: la escena manda y el HUD se queda solo
    con el proyecto activo y el CTA. La navegación por categoría sigue estando
    en las flechas, los ticks y el drag del anillo. Se oculta por CSS y no se
-   borra del DOM a propósito: `paint()` sigue marcando el item activo y en
-   ≤1023 la lista se usa igual. */
+   borra del DOM a propósito: `paint()` sigue marcando el item activo. En
+   teléfono y tablet la columna entera se retira más abajo, con el layout
+   apilado. */
 @media (min-width: 1024px) {
   #qLabel,
   #qlist { display: none; }
@@ -985,8 +977,7 @@ body.live #hud { opacity: 1; }
   justify-content: center;
   text-decoration: none;
 }
-/* La cápsula ancha se retira en favor del flotante. En 641–1023 el bloque
-   izquierdo sigue en pie porque ahí vive la lista de disciplinas. */
+/* La cápsula ancha se retira en favor del flotante. */
 #hudLeft .btn-glow { display: none; }
 
 /* En el teléfono cede unos píxeles: comparte pie con el bloque de proyecto.
@@ -1040,24 +1031,20 @@ body.live #hud { opacity: 1; }
   padding-bottom: calc(clamp(20px, 3.5vh, 38px) + env(safe-area-inset-bottom, 0px));
 }
 
-/* Tablet: la lista de disciplinas ocupa la izquierda, así que el bloque de
-   proyecto sigue a la derecha y tiene que abrirle paso al flotante. El piso
-   de alto lo saca de los teléfonos apaisados, que ya usan el layout apilado. */
-@media (min-width: 641px) and (max-width: 1023px) and (min-height: 561px) {
-  #hudRight { padding-right: 84px; }
-}
-
 /* Alturas chicas: el título no puede comerse la escena */
 @media (max-height: 620px) {
   #openBtn { display: none; }
   #hint { display: none; }
 }
 
-/* En pantallas angostas la pista choca con las marcas de posición.
+/* Teléfono y tablet (hasta 1023px): la lista de disciplinas en la izquierda
+   y el bloque de proyecto en la derecha se pisaban entre sí, con la pista y
+   con la tarjeta del anillo. Tablet usa el mismo layout apilado del teléfono.
+   En pantallas angostas la pista choca con las marcas de posición.
    El alto entra en la condición además del ancho: un teléfono apaisado mide
    852×393 y pasa el filtro de ancho como si fuera tablet, pero en 393px de
    alto la lista en columnas y el layout de dos bloques no entran. */
-@media (max-width: 640px), (max-height: 560px) {
+@media (max-width: 1023px), (max-height: 560px) {
   #hint { display: none; }
   .arrow { width: 44px; height: 44px; }
 
@@ -1112,6 +1099,6 @@ body.live #hud { opacity: 1; }
   .hint-pc, .hint-raton { display: none; }
   .hint-tactil, .hint-dedo { display: block; }
 }
-@media (max-width: 640px) and (min-height: 561px) {
+@media (max-width: 1023px) and (min-height: 561px) {
   #hint { display: flex; top: calc(var(--header-h) + 16px); bottom: auto; padding: 10px 18px; font-size: 10px; }
 }
