@@ -654,13 +654,36 @@
 @keyframes hh-col-ficha { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
 .hh-colmena-ficha-cab { display: flex; justify-content: space-between; align-items: center; }
 .hh-colmena-ficha-cab span { font-family: var(--hh-disp); font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255, 10, 130, 0.8); }
+/* Cerrar: el mismo de los paneles del anillo, redondo, con la luz que gira
+   por el borde y la cruz que rota al pasar. */
 .hh-colmena-cerrar {
-  width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
-  background: none; border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.5); font-size: 15px;
-  transition: border-color 0.2s, color 0.2s;
+  position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  border: 1px solid rgba(255, 10, 130, 0.65); background: color-mix(in srgb, var(--cm) 20%, rgba(10, 8, 18, 0.72));
+  color: #fff; font-size: 17px; line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 0 26px -8px var(--cm);
+  transition: border-color 0.3s var(--hh-ease), background 0.3s var(--hh-ease), box-shadow 0.3s var(--hh-ease), transform 0.3s var(--hh-ease);
 }
-.hh-colmena-cerrar:hover { border-color: rgba(255, 10, 130, 0.6); color: var(--cm); }
-.hh-colmena-ficha h4 { margin: 0; font-family: var(--hh-disp); font-size: clamp(15px, 1.6vw, 19px); font-weight: 700; line-height: 1.3; color: #fff; }
+.hh-colmena-cerrar::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 200deg, rgba(255, 10, 130, 0.7) 300deg, #fff 342deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+@media (prefers-reduced-motion: no-preference) { .hh-colmena-cerrar::before { animation: hh-gira 2.6s linear infinite; } }
+.hh-colmena-cerrar:hover, .hh-colmena-cerrar:focus-visible {
+  border-color: var(--cm); background: color-mix(in srgb, var(--cm) 38%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 36px -6px var(--cm); transform: rotate(90deg); outline: none;
+}
+/* El titular del agente: grande y en el degradé que corre, como la bajada
+   del capítulo. */
+.hh-colmena-ficha h4 {
+  margin: 0; text-wrap: balance;
+  font-family: var(--hh-disp); font-weight: 800; font-size: clamp(1.35rem, 2.3vw, 2.15rem); line-height: 1.12; letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #fff, var(--ac, var(--cm)) 30%, #a78bfa 55%, #ff1b8d 78%, #fff);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) { .hh-colmena-ficha h4 { animation: hh-frase 8s ease-in-out infinite alternate; } }
 .hh-colmena-desc { font-size: 14px; line-height: 1.7; color: var(--hh-gris); }
 .hh-colmena-dato { display: flex; align-items: flex-start; gap: 20px; }
 .hh-colmena-dato b { display: block; font-family: var(--hh-disp); font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 900; line-height: 1; color: var(--hh-lila); }
