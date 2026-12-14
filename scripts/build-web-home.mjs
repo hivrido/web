@@ -18,6 +18,7 @@
  * Fuente única: textos y colores salen de public/cosmos/projects.js y del
  * catálogo de PLAY. Si cambian, cambia esto en el próximo build.
  */
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
@@ -68,7 +69,6 @@ html = html.slice(0, a) + `${OPEN}\n${secciones}\n` + html.slice(b);
 const { PROJECTS } = await import(pathToFileURL(path.join(cosmos, "projects.js")).href);
 const total = String(PROJECTS.length).padStart(2, "0");
 html = html.replace(/(<b class="text-white">01<\/b> \/ )\d\d/, `$1${total}`);
-await writeFile(indexPath, html, "utf8");
 
 /* ── 2 · El CSS ──
    El del logo vive en globals.css junto al resto de la app: se toma de ahí,
@@ -102,5 +102,16 @@ await esbuild.build({
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "error",
 });
+
+/* ── 4 · Las direcciones con versión ──
+   /cosmos se cachea una hora con revalidación en segundo plano (vercel.json):
+   sin versión en la URL, quien ya vino sigue viendo el CSS y el script viejos
+   después de un deploy. Con el hash del contenido, cada cambio es una URL nueva. */
+const huella = (txt) => createHash("sha256").update(txt).digest("hex").slice(0, 10);
+const clienteJs = await readFile(path.join(outdir, "cliente.js"), "utf8");
+html = html
+  .replace(/\/cosmos\/home\.css(\?v=[0-9a-f]+)?/g, `/cosmos/home.css?v=${huella(cssMin)}`)
+  .replace(/\/cosmos\/home\/cliente\.js(\?v=[0-9a-f]+)?/g, `/cosmos/home/cliente.js?v=${huella(clienteJs)}`);
+await writeFile(indexPath, html, "utf8");
 
 console.log(`home -> ${Math.round(secciones.length / 1024)} KiB de HTML, ${Math.round(cssMin.length / 1024)} KiB de CSS`);

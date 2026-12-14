@@ -619,7 +619,7 @@
 .hh-col-nucleo-in { fill: rgba(255, 10, 130, 0.38); stroke: rgba(255, 10, 130, 0.95); stroke-width: 1; }
 .hh-col-nucleo-t { font: 900 11px var(--hh-disp); letter-spacing: 0.12em; fill: #ffe8f4; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .hh-colmena-pista {
-  font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  margin-top: clamp(18px, 2.4vw, 32px); font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
   color: rgba(240, 240, 240, 0.72); text-align: center; transition: opacity 0.3s;
 }
 .hh-colmena.is-abierta .hh-colmena-pista { opacity: 0; }

@@ -615,7 +615,9 @@ de cada regla vive acá:
 - **`/cosmos` — una hora con revalidación.** Los módulos del anillo no llevan
   hash en el nombre, así que `immutable` los dejaría clavados tras un deploy. Con
   una hora, el visitante que vuelve en el día no los baja de nuevo y un cambio se
-  propaga solo.
+  propaga solo. `home.css` y `home/cliente.js` (lo de debajo del anillo) van
+  además con `?v=<hash>` que pone `build-web-home.mjs`: cambian seguido y sin
+  eso quien ya vino los seguía viendo viejos hasta un día.
 
 ## Architecture
 
