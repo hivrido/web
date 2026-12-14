@@ -293,6 +293,7 @@
 
 /* ── SECCIONES ── */
 .hh-sec-cab { display: grid; gap: 16px; max-width: 900px; margin-bottom: clamp(40px, 7vw, 88px); }
+.hh-sec-cab.is-centro { justify-items: center; text-align: center; margin-inline: auto; margin-bottom: clamp(72px, 10vw, 140px); }
 .hh-sec-cab.is-fila { max-width: none; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
 .hh-sec-cab.is-fila > div { display: grid; gap: 16px; }
 .hh-sec-t {
@@ -377,18 +378,6 @@
 
 /* ── CAPÍTULOS ── */
 .hh-uni { padding: clamp(40px, 6vw, 80px) var(--hh-pad) clamp(90px, 12vw, 160px); max-width: 1440px; margin: 0 auto; }
-/* La frase que abre los capítulos: grande, centrada y en el degradé de la
-   casa (violeta, fucsia, dorado) que corre sin parar. */
-.hh-uni-frase {
-  max-width: 18ch; margin: 0 auto clamp(72px, 9vw, 120px); text-align: center; text-wrap: balance;
-  font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(2.1rem, 6.4vw, 5.6rem); line-height: 1.02; letter-spacing: 0.01em;
-  background: linear-gradient(100deg, #fff, #c4b5fd 18%, #7c3aed 36%, #ff1b8d 54%, #e8c97a 72%, #a78bfa 88%, #fff);
-  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: transparent;
-  filter: drop-shadow(0 0 28px rgba(124, 58, 237, 0.35));
-}
-@media (prefers-reduced-motion: no-preference) { .hh-uni-frase { animation: hh-frase 9s ease-in-out infinite alternate; } }
 @keyframes hh-frase { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .hh-caps { display: grid; gap: clamp(80px, 12vw, 170px); }
 .hh-cap {
@@ -618,7 +607,7 @@
 .hh-col-nodo-eco { fill: none; stroke: rgba(255, 10, 130, 0.08); stroke-width: 0.5; stroke-dasharray: 2 4; transition: stroke 0.3s; }
 .hh-col-nodo-hex { fill: rgba(255, 10, 130, 0.06); stroke: rgba(255, 10, 130, 0.3); stroke-width: 1; transition: fill 0.25s, stroke 0.25s; }
 .hh-col-nodo-punto { fill: rgba(255, 10, 130, 0.55); transition: fill 0.25s; }
-.hh-col-nodo-t { font: 9.5px "Courier New", monospace; fill: rgba(255, 255, 255, 0.72); text-anchor: middle; dominant-baseline: middle; pointer-events: none; transition: fill 0.25s; }
+.hh-col-nodo-t { font: 600 8px var(--hh-disp); letter-spacing: 0.12em; text-transform: uppercase; fill: rgba(255, 255, 255, 0.8); text-anchor: middle; dominant-baseline: middle; pointer-events: none; transition: fill 0.25s; }
 .hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-aura { fill: rgba(255, 10, 130, 0.11); }
 .hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-eco { stroke: rgba(255, 10, 130, 0.32); stroke-dasharray: none; }
 .hh-col-nodo:is(:hover, :focus-visible, [aria-pressed="true"]) .hh-col-nodo-hex { fill: rgba(255, 10, 130, 0.18); stroke: rgba(255, 10, 130, 0.95); filter: url(#hh-col-brillo); }
@@ -628,7 +617,7 @@
 .hh-col-nucleo-eco { fill: none; stroke: rgba(255, 10, 130, 0.14); stroke-width: 0.5; }
 .hh-col-nucleo { fill: rgba(255, 10, 130, 0.22); stroke: rgba(255, 10, 130, 0.8); stroke-width: 1.5; }
 .hh-col-nucleo-in { fill: rgba(255, 10, 130, 0.38); stroke: rgba(255, 10, 130, 0.95); stroke-width: 1; }
-.hh-col-nucleo-t { font: 700 11px monospace; letter-spacing: 0.12em; fill: #ffe8f4; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.hh-col-nucleo-t { font: 900 11px var(--hh-disp); letter-spacing: 0.12em; fill: #ffe8f4; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .hh-colmena-pista {
   font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
   color: rgba(240, 240, 240, 0.72); text-align: center; transition: opacity 0.3s;
@@ -664,7 +653,7 @@
 .hh-colmena-ficha-cab { display: flex; justify-content: space-between; align-items: center; }
 .hh-colmena-ficha-cab span { font-family: var(--hh-disp); font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255, 10, 130, 0.8); }
 .hh-colmena-cerrar {
-  width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer;
+  width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
   background: none; border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.5); font-size: 15px;
   transition: border-color 0.2s, color 0.2s;
 }
@@ -682,14 +671,15 @@
 .hh-colmena-barra i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #ff0a82, #7b00ff); transition: width 0.9s ease-out; }
 .hh-colmena-tags { display: flex; flex-wrap: wrap; gap: 7px; }
 .hh-colmena-tags button {
-  font-family: var(--hh-disp); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; cursor: pointer;
+  font-family: var(--hh-disp); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 14px; cursor: pointer; border-radius: 999px;
   border: 1px solid rgba(255, 10, 130, 0.3); color: rgba(255, 10, 130, 0.8); background: rgba(255, 10, 130, 0.04);
   transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 .hh-colmena-tags button:hover { border-color: rgba(255, 10, 130, 0.8); color: var(--cm); background: rgba(255, 10, 130, 0.1); }
 .hh-colmena-cta {
-  position: relative; justify-self: start; margin-top: 14px; padding: 13px 26px; background: var(--cm); color: #fff !important;
-  font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+  position: relative; justify-self: start; margin-top: 14px; padding: 15px 28px; border-radius: 999px; color: #fff !important;
+  background: linear-gradient(100deg, #ff0a82, #c026d3 45%, #7c3aed); box-shadow: 0 0 28px -8px var(--cm);
+  font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   transition: box-shadow 0.3s, transform 0.3s;
 }
 .hh-colmena-cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px -6px var(--cm); }

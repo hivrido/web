@@ -33,7 +33,7 @@ if (raiz && !quieto) {
      `.hh-tx`): los títulos se descubren, los párrafos suben. Se observa el
      bloque que los contiene y no el texto: un título recortado por clip-path
      no cuenta como visible para el observador y nunca entraría. */
-  const TITULOS = ".hh-sec-t, .hh-cap-t, .hh-uni-frase";
+  const TITULOS = ".hh-sec-t, .hh-cap-t";
   const TEXTOS = ".hh-rot, .hh-cap-kicker, .hh-sec-p, .hh-cap-meta, .hh-cap-cuerpo, .hh-mani-p";
   const bloques = new Map<Element, HTMLElement[]>();
   raiz.querySelectorAll<HTMLElement>(`${TITULOS}, ${TEXTOS}`).forEach((el) => {

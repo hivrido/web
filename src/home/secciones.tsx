@@ -359,14 +359,13 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
 function Universo() {
   return (
     <section className="hh-uni" id="universo" aria-labelledby="hh-uni-t">
-      <header className="hh-sec-cab" data-rv>
+      <header className="hh-sec-cab is-centro" data-rv>
         <p className="hh-rot">El universo</p>
         <h2 id="hh-uni-t" className="hh-sec-t">
           {String(CAPITULOS.length).padStart(2, "0")} disciplinas.<br />
           <span className="is-luz">Un solo anillo.</span>
         </h2>
       </header>
-      <p className="hh-uni-frase">Lo que gira en el anillo, contado de a una.</p>
       <div className="hh-caps">
         {CAPITULOS.map((c, i) => (
           <Cap key={c.id} c={c} i={i} />
