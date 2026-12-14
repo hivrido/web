@@ -684,7 +684,7 @@
   -webkit-text-fill-color: transparent; color: transparent;
 }
 @media (prefers-reduced-motion: no-preference) { .hh-colmena-ficha h4 { animation: hh-frase 8s ease-in-out infinite alternate; } }
-.hh-colmena-desc { font-size: 14px; line-height: 1.7; color: var(--hh-gris); }
+.hh-colmena-desc { font-size: 14px; line-height: 1.7; color: var(--hh-gris); white-space: pre-line; }
 .hh-colmena-dato { display: flex; align-items: flex-start; gap: 20px; }
 .hh-colmena-dato b { display: block; font-family: var(--hh-disp); font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 900; line-height: 1; color: var(--hh-lila); }
 .hh-colmena-ficha small { display: block; font-family: var(--hh-disp); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hh-tenue); margin-top: 6px; }

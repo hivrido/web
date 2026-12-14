@@ -108,7 +108,8 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     const a = datos[sel];
     campo("rot").textContent = `Agente · ${a.label}`;
     campo("headline").textContent = a.headline;
-    campo("desc").textContent = a.desc;
+    // Cada oración en su renglón (white-space: pre-line en home.css)
+    campo("desc").textContent = a.desc.replace(/\.\s+/g, ".\n");
     campo("stat").textContent = a.stat;
     campo("statLabel").textContent = a.statLabel;
     campo("energy").textContent = `${a.energy}%`;
