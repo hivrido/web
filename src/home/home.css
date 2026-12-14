@@ -45,8 +45,10 @@
 }
 .hh ::selection { background: rgba(124, 58, 237, 0.55); color: #fff; }
 .hh a { color: inherit; text-decoration: none; }
-.hh ul, .hh ol { list-style: none; margin: 0; padding: 0; }
-.hh h1, .hh h2, .hh h3, .hh p { margin: 0; }
+/* Los reseteos van con :where() para no pesar: si no, `.hh p` le gana a
+   cualquier margen que una clase le dé a su párrafo. */
+:where(.hh) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+:where(.hh) :where(h1, h2, h3, p) { margin: 0; }
 .hh-sr {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -619,7 +621,7 @@
 .hh-col-nucleo-in { fill: rgba(255, 10, 130, 0.38); stroke: rgba(255, 10, 130, 0.95); stroke-width: 1; }
 .hh-col-nucleo-t { font: 900 11px var(--hh-disp); letter-spacing: 0.12em; fill: #ffe8f4; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .hh-colmena-pista {
-  margin-top: clamp(18px, 2.4vw, 32px); font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  margin-top: clamp(28px, 3.4vw, 44px); font-family: var(--hh-disp); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
   color: rgba(240, 240, 240, 0.72); text-align: center; transition: opacity 0.3s;
 }
 .hh-colmena.is-abierta .hh-colmena-pista { opacity: 0; }
