@@ -71,8 +71,7 @@ const CONTENT: LandingContent = {
       <strong>AI Engineer, ML Engineer, Data Scientist y AI Researcher</strong>. Un solo perfil que cubre las dos mitades
       del oficio: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
-      convierte en un sistema que escala. No trabajamos con equipos tercerizados: el
-      que te atiende es el que hace.
+      convierte en un sistema que escala. No trabajamos con equipos tercerizados.
     </>
   ),
   servicios: [
@@ -204,8 +203,7 @@ export default function EquipoPage() {
             <p className="dw-hero-text">
               Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO,{" "}
               <strong>AI Engineer, ML Engineer, Data Scientist y AI Researcher</strong>: dirección creativa e inteligencia
-              artificial trabajando sobre la misma pieza. El que te atiende es el que
-              hace.
+              artificial trabajando sobre la misma pieza.
             </p>
 
             <div className="dw-hero-actions">

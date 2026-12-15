@@ -462,7 +462,7 @@ function Portal() {
         <h2 id="hh-portal-t" className="hh-sec-t">
           Tu marca, <span className="is-luz">en órbita.</span>
         </h2>
-        <p className="hh-sec-p">Contanos qué estás buscando. El que te atiende es el que hace.</p>
+        <p className="hh-sec-p">Contanos qué estás buscando.</p>
         <div className="hh-ctas">
           <a
             href={whatsapp("Hola Hivrido! Les escribo desde la portada (Tu marca, en órbita).")}

@@ -9,7 +9,7 @@ const ARTISTS = [
     img: "/images/team/2.jpg",
     name: "Lucas Ariel Manzano",
     role: "CEO · AI Engineer · ML Engineer · Data Scientist · AI Researcher",
-    bio: "Dirección creativa e ingeniería de IA en la misma cabeza: el que te atiende es el que hace.",
+    bio: "Dirección creativa e ingeniería de IA en la misma cabeza.",
     /* La cuenta real, que además es la de la marca: el perfil se llama Lucas
        Ariel Manzano. Acá había un `@lucasmanzano` que no es él —es una cuenta
        privada de otra persona—, así que la ficha del equipo estaba mandando
