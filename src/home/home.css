@@ -374,8 +374,14 @@
 @keyframes hh-orbe-late { 50% { box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.75) inset, 0 0 70px -6px rgba(255, 27, 141, 0.55); } }
 @keyframes hh-hmark-late { 50% { filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 40px rgba(255, 27, 141, 0.35)); } }
 @media (max-width: 860px) {
+  /* En el celular el hero no ocupa una pantalla entera: centrado en 100svh
+     dejaba un pozo negro entre el indicador de scroll y el logo del
+     manifiesto. Acá el bloque mide lo que su contenido y el aire lo dan los
+     paddings; los aros del logo ya se extienden hacia arriba y llenan. */
+  .hh-hero { min-height: auto; padding-bottom: 12px; }
+  .hh-mani { padding-top: 24px; }
   .hh-mani-in { grid-template-columns: 1fr; }
-  .hh-mani-marca { order: -1; width: min(72vw, 380px); margin-block: 22% 20%; }
+  .hh-mani-marca { order: -1; width: min(72vw, 380px); margin-block: 14% 16%; }
 }
 
 /* ── CAPÍTULOS ── */
