@@ -31,6 +31,7 @@ import { AGENTES } from "../../app/lib/agentes";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
 import PlayDemo from "./play-demo";
+import AdsDemo from "./ads-demo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -230,6 +231,8 @@ const APP_ID = "nebula";
 const BRAND_ID = "oraculo";
 /* HIVRIDO PLAY: la pantalla de la plataforma contando lo que es */
 const PLAY_ID = "monolito";
+/* PUBLICIDAD: la consola de campañas */
+const ADS_ID = "puny";
 const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
 
 function hexagono(cx: number, cy: number, r: number) {
@@ -339,6 +342,8 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
         <BrandDemo href={c.href} />
       ) : c.id === PLAY_ID ? (
         <PlayDemo href={c.href} />
+      ) : c.id === ADS_ID ? (
+        <AdsDemo href={c.href} />
       ) : (
       <a
         href={c.href}
