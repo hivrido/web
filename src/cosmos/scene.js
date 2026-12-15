@@ -990,6 +990,13 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   let lastX = 0;
   let lastY = 0;
   let downAt = 0;
+  /* Con el dedo, el gesto se decide por su eje: el vertical es de main.js
+     (pasa de ficha o baja la página) y no gira; solo el horizontal arrastra.
+     Si no, el corrimiento lateral que siempre trae un deslizamiento vertical
+     sumaba inercia al giro y las fichas pasaban de largo. */
+  let axis = null;               // 'x' | 'y' | null mientras no se decide
+  let sumX = 0;
+  let sumY = 0;
   let hovered = -1;
   let playHovered = -1;
 
@@ -1031,7 +1038,12 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     lastY = e.clientY;
     downAt = performance.now();
     target = null;
-    wheelSpin = false;
+    const touch = e.pointerType === 'touch';
+    axis = touch ? null : 'x';
+    sumX = sumY = 0;
+    // Con página debajo, el arrastre del dedo frena en la primera y en la
+    // última, igual que la rueda: si diera la vuelta no se llegaría nunca abajo.
+    wheelSpin = pageBelow && touch;
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('dragging');
   });
@@ -1047,11 +1059,17 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       return;
     }
     const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
     lastX = e.clientX;
-    // Un deslizamiento vertical no gira, pero tampoco es un click
-    moved += Math.abs(dx) + Math.abs(e.clientY - lastY);
     lastY = e.clientY;
-    vel = dx * 0.0055;    // la ficha agarrada sigue al dedo
+    // Un deslizamiento vertical no gira, pero tampoco es un click
+    moved += Math.abs(dx) + Math.abs(dy);
+    sumX += dx;
+    sumY += dy;
+    if (axis === null && Math.abs(sumX) + Math.abs(sumY) > 10) {
+      axis = Math.abs(sumX) > Math.abs(sumY) * 1.2 ? 'x' : 'y';
+    }
+    vel = axis === 'x' ? dx * 0.0055 : 0;    // la ficha agarrada sigue al dedo
   });
 
   function endDrag(e) {
@@ -1201,7 +1219,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
       const k = -angle / STEP;
       const m = ((k % N) + N) % N;
       if (m > N - 1) {
-        const slot = vel < 0 ? Math.floor(k) : Math.ceil(k);   // última o primera
+        // La punta más cercana: por velocidad no sirve, porque con el dedo
+        // quieto (vel 0) un rebote mínimo pasada la última la mandaba a la primera.
+        const slot = m - (N - 1) < N - m ? Math.floor(k) : Math.ceil(k);   // última o primera
         angle = -slot * STEP;
         vel = 0;
         target = angle;
