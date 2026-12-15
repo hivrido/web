@@ -3,13 +3,14 @@
  * recorrido, programa, para quién, contenido, expansión y cierre.
  *
  * Componente de servidor: el texto llega con el HTML. Lo único que hidrata son
- * los títulos de sección (SectionTitle, el mismo barrido de toda la casa) y
- * las apariciones al hacer scroll, que sin JavaScript dejan el contenido como
+ * los títulos de sección (SectionTitle, el mismo barrido de toda la casa), las
+ * pestañas de generaciones (Generaciones.tsx) y las apariciones al hacer scroll, que sin JavaScript dejan el contenido como
  * está. La cinta reusa las clases .web-ticker de las landings de servicios.
  */
 
 import SectionTitle from "../components/ui/SectionTitle";
 import ScrollReveal from "../components/ui/ScrollReveal";
+import Generaciones from "./Generaciones";
 import {
   CAJA,
   DATOS,
@@ -156,45 +157,7 @@ export default function SeccionesOrigen() {
         <div className="section-container">
           <SectionTitle eyebrow="Generaciones" lines={["Sos parte de", "una generación"]} />
 
-          <div className="og-gen">
-            <ScrollReveal className="og-gen-copy">
-              <p className="web-lead">
-                ORIGEN no hace ediciones: forma <strong>generaciones</strong>. Cada artista
-                seleccionado recibe la chaqueta con el número de su generación. Se fabrica
-                una sola vez y nunca vuelve a producirse.
-              </p>
-              <p className="og-texto">
-                Con los años, haber sido parte de la Generación 001 va a significar haber
-                estado desde el principio.
-              </p>
-              <div className="og-gen-badges" aria-hidden>
-                <span>GEN 001</span>
-                <span>GEN 002</span>
-                <span>GEN 003</span>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal from="scale" className="og-parche-wrap">
-              <div className="og-parche" role="img" aria-label="Parche de la chaqueta Generación 001">
-                <div className="og-parche-top">
-                  <span>ORIGEN</span>
-                  <span>Edición única</span>
-                </div>
-                <svg className="og-parche-mark" viewBox="0 0 200 200" aria-hidden="true">
-                  <path d="M78 176A78 78 0 1 1 122 176" fill="none" stroke="#C4B5FD" strokeWidth="14" />
-                  <rect x="93" y="86" width="14" height="92" fill="#FF1B8D" />
-                </svg>
-                <div className="og-parche-num">
-                  <small>Generación</small>
-                  001
-                </div>
-                <div className="og-parche-foot">
-                  <span>Todo artista tiene un origen</span>
-                  <span>Nunca vuelve a fabricarse</span>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
+          <Generaciones />
 
           <ScrollReveal className="og-caja">
             <div>

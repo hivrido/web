@@ -299,15 +299,20 @@
 }
 .og-gen .web-lead { margin-bottom: 20px; }
 .og-gen-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-.og-gen-badges span {
+.og-gen-badges button {
   padding: 12px 18px;
   border: 1px solid var(--og-linea);
+  background: none;
   font-family: var(--font-display);
   font-size: 0.62rem;
   letter-spacing: 0.2em;
   color: var(--og-tenue);
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
 }
-.og-gen-badges span:first-child {
+.og-gen-badges button:hover { color: #fff; border-color: rgba(167, 139, 250, 0.6); }
+.og-gen-badges button:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.og-gen-badges button.is-activa {
   border-color: var(--violet);
   color: #fff;
   background: var(--violet-dim);
@@ -339,6 +344,40 @@
   inset: 0;
   background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 6px);
   pointer-events: none;
+}
+/* El contenido del parche entra de nuevo al cambiar de generación */
+.og-parche-cuerpo {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: ogParcheEntra 0.55s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+@keyframes ogParcheEntra {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+/* Una generación que todavía no existe: el parche apagado, con el número en
+   contorno, como un molde a la espera */
+.og-parche { transition: border-color 0.4s, box-shadow 0.4s; }
+.og-parche.is-futura {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 10px rgba(10, 10, 10, 0.6),
+    inset 0 0 0 11px rgba(255, 255, 255, 0.1);
+}
+.og-parche.is-futura .og-parche-mark { opacity: 0.25; filter: grayscale(1); }
+.og-parche.is-futura .og-parche-num {
+  background: none;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px rgba(196, 181, 253, 0.45);
+  animation: none;
+}
+.og-parche.is-futura .og-parche-num small { -webkit-text-stroke: 0; -webkit-text-fill-color: var(--og-tenue); }
+@media (prefers-reduced-motion: reduce) {
+  .og-parche-cuerpo { animation: none; }
 }
 .og-parche-top,
 .og-parche-foot {
