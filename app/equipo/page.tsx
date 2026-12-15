@@ -26,22 +26,24 @@ import { whatsapp } from "../lib/contacto";
 const WA = whatsapp("Hola Hivrido! Quiero hablar con el equipo.");
 
 export const metadata: Metadata = {
-  title: "Equipo | Lucas Ariel Manzano, Ingeniero en Prompt | Hivrido",
+  title: "Equipo | Lucas Ariel Manzano, AI Engineer | Hivrido",
   description:
-    "Hivrido lo dirige Lucas Ariel Manzano, CEO e ingeniero en prompt. Dirección creativa e ingeniería de inteligencia artificial en la misma cabeza, detrás de cada proyecto.",
+    "Hivrido lo dirige Lucas Ariel Manzano, CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher. Dirección creativa e ingeniería de inteligencia artificial en la misma cabeza, detrás de cada proyecto.",
   keywords: [
     "equipo hivrido",
     "Lucas Ariel Manzano",
     "Lucas Manzano",
-    "ingeniero en prompt",
-    "prompt engineer argentina",
+    "AI Engineer",
+    "ML Engineer",
+    "Data Scientist",
+    "AI Researcher",
     "dirección creativa",
   ],
   alternates: { canonical: "/equipo/" },
   openGraph: {
     title: "Equipo | Hivrido",
     description:
-      "Lucas Ariel Manzano, CEO e ingeniero en prompt de Hivrido. Dirección creativa e ingeniería de IA en la misma cabeza.",
+      "Lucas Ariel Manzano, CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher de Hivrido. Dirección creativa e ingeniería de IA en la misma cabeza.",
     url: "https://hivrido.com/equipo/",
     siteName: "Hivrido",
     locale: "es_AR",
@@ -65,8 +67,8 @@ const CONTENT: LandingContent = {
   title: { eyebrow: "Cómo trabajamos", lines: ["Las dos mitades", "del oficio"] },
   lead: (
     <>
-      Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
-      <strong>ingeniero en prompt</strong>. Un solo perfil que cubre las dos mitades
+      Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO,{" "}
+      <strong>AI Engineer, ML Engineer, Data Scientist y AI Researcher</strong>. Un solo perfil que cubre las dos mitades
       del oficio: la <strong>dirección creativa</strong> que pone lo emocional en cada
       pieza, y la <strong>ingeniería de inteligencia artificial</strong> que la
       convierte en un sistema que escala. No trabajamos con equipos tercerizados: el
@@ -134,8 +136,8 @@ const CONTENT: LandingContent = {
     {
       num: ".01",
       titulo: "Lucas Ariel Manzano",
-      tags: ["CEO", "Ingeniero en Prompt", "Dirección"],
-      desc: "Ingeniero en prompt, creative developer y estratega. Dirige la parte creativa y construye la capa tecnológica: plataformas de inteligencia artificial y colmenas de agentes que amplifican la creatividad y la convierten en sistemas que escalan.",
+      tags: ["CEO", "AI Engineer", "ML Engineer", "Data Scientist", "AI Researcher"],
+      desc: "AI Engineer, ML Engineer, Data Scientist y AI Researcher; además, creative developer y estratega. Dirige la parte creativa y construye la capa tecnológica: plataformas de inteligencia artificial y colmenas de agentes que amplifican la creatividad y la convierten en sistemas que escalan.",
       img: "/images/team/2.jpg",
     },
   ],
@@ -172,7 +174,7 @@ export default function EquipoPage() {
               "@type": "Person",
               "@id": `${SITE}/equipo/#lucas-ariel-manzano`,
               name: "Lucas Ariel Manzano",
-              jobTitle: "CEO e ingeniero en prompt",
+              jobTitle: "CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher",
               worksFor: { "@id": `${SITE}/#organization` },
               url: `${SITE}/equipo/`,
             },
@@ -200,8 +202,8 @@ export default function EquipoPage() {
             </h1>
 
             <p className="dw-hero-text">
-              Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO e{" "}
-              <strong>ingeniero en prompt</strong>: dirección creativa e inteligencia
+              Hivrido lo dirige <strong>Lucas Ariel Manzano</strong>, su CEO,{" "}
+              <strong>AI Engineer, ML Engineer, Data Scientist y AI Researcher</strong>: dirección creativa e inteligencia
               artificial trabajando sobre la misma pieza. El que te atiende es el que
               hace.
             </p>

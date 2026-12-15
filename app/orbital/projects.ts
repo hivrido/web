@@ -63,7 +63,7 @@ export const PROJECTS: Project[] = [
     category: "Equipo",
     year: "2025",
     client: "HIVRIDO",
-    body: "Hivrido lo dirige Lucas Ariel Manzano, su CEO e ingeniero en prompt. Un solo perfil que cubre las dos mitades del oficio: la dirección creativa que pone lo emocional en cada pieza, y la ingeniería de inteligencia artificial que la convierte en un sistema que escala.",
+    body: "Hivrido lo dirige Lucas Ariel Manzano, su CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher. Un solo perfil que cubre las dos mitades del oficio: la dirección creativa que pone lo emocional en cada pieza, y la ingeniería de inteligencia artificial que la convierte en un sistema que escala.",
     tags: ["Prompt", "Dirección", "IA", "Estrategia"],
     accent: "#FF6A00",
     image: "/images/team/2.jpg",

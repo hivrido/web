@@ -92,7 +92,7 @@ export default function About() {
                 <span>las creamos</span>
               </h2>
               <p>
-                El proyecto lo impulsa Lucas Ariel Manzano, CEO e ingeniero en prompt, desde las dos mitades del oficio que casi nunca viven en la misma cabeza.
+                El proyecto lo impulsa Lucas Ariel Manzano, CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher, desde las dos mitades del oficio que casi nunca viven en la misma cabeza.
               </p>
               <p>
                 De un lado la dirección creativa: el concepto antes que la herramienta, la construcción de personajes y la búsqueda de que lo emocional esté presente en cada pieza.

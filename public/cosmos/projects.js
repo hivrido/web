@@ -145,7 +145,7 @@ export const PROJECTS = [
     meta: 'El que te atiende es el que hace',
     year: '2025',
     /* Sin `client`: es la propia agencia */
-    body: 'Hivrido lo dirige Lucas Ariel Manzano, su CEO e ingeniero en prompt. Un solo perfil que cubre las dos mitades del oficio: la dirección creativa que pone lo emocional en cada pieza, y la ingeniería de inteligencia artificial que la convierte en un sistema que escala. No trabajamos con equipos tercerizados: el que te atiende es el que hace.',
+    body: 'Hivrido lo dirige Lucas Ariel Manzano, su CEO, AI Engineer, ML Engineer, Data Scientist y AI Researcher. Un solo perfil que cubre las dos mitades del oficio: la dirección creativa que pone lo emocional en cada pieza, y la ingeniería de inteligencia artificial que la convierte en un sistema que escala. No trabajamos con equipos tercerizados: el que te atiende es el que hace.',
     tags: ['Prompt', 'Dirección', 'IA', 'Estrategia'],
     /* Destino del botón del panel: la página del equipo */
     link: { label: 'Ir a Equipo', href: '/equipo/' },
