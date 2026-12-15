@@ -226,6 +226,9 @@
 
 .ent-planes {
   display: grid;
+  /* Sin esto la columna implícita toma el ancho mínimo del contenido y en un
+     celular de 320 px las tarjetas se pasaban del borde. */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2vw, 28px);
   max-width: 1280px;
   margin: 0 auto;
