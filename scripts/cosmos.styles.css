@@ -865,7 +865,7 @@ body.live .main-header { opacity: 1; }
 .nav-menu a {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 5vw, 1.7rem);
+  font-size: clamp(1.1rem, 5vw, 1.4rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -897,8 +897,10 @@ body.live .main-header { opacity: 1; }
 
 /* De tablet para arriba el menú afina, igual que en la home: cuerpo chico,
    peso normal y tracking abierto. El display grande queda para el teléfono;
-   en tablet además desbordaba el alto del drawer. */
-@media (min-width: 768px) {
+   en tablet además desbordaba el alto del drawer. Arranca en 600px para
+   cubrir las tablets chicas (Galaxy Tab, Lenovo): con la letra de teléfono
+   "HIVRIDO PLAY" y "GROW DIGITAL" partían en dos líneas. */
+@media (min-width: 600px) {
   .nav-drawer { width: min(360px, 100vw); }
   .nav-menu a { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.09em; padding: 7px 0; }
   .nav-cta { margin-top: 28px; padding-top: 24px; }
