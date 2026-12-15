@@ -1386,6 +1386,12 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
   };
   document.addEventListener('visibilitychange', syncRunning);
 
+  /* Los shaders se compilan antes del primer cuadro y en paralelo
+     (KHR_parallel_shader_compile, donde el navegador lo tiene): si no, el
+     primer render los compila todos de una y congela la página al aparecer
+     el anillo. Si la promesa falla, el render los compila igual que antes. */
+  try { await renderer.compileAsync(scene, camera); } catch { /* sigue igual */ }
+
   render();
   frame();
   onActive?.(active);

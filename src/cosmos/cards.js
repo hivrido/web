@@ -140,7 +140,8 @@ const vaiven = (f) => 0.5 - 0.5 * Math.cos(f * TAU);
 function circulo(ctx, x, y, r, fill = false) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
-  fill ? ctx.fill() : ctx.stroke();
+  if (fill) ctx.fill();
+  else ctx.stroke();
 }
 function linea(ctx, x1, y1, x2, y2) {
   ctx.beginPath();
