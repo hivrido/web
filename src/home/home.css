@@ -462,12 +462,20 @@
   background-size: 260% 100%;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 0 34px -6px rgba(192, 38, 211, 0.75), 0 18px 40px -20px #000;
   text-shadow: 0 1px 8px rgba(30, 0, 50, 0.45);
+  max-width: 100%;
+}
+/* Los rótulos largos ("Ir a Desarrollo digital") no entran en una línea a
+   320 px: ahí el botón parte el texto en lugar de pasarse del borde. */
+@media (max-width: 420px) {
+  .hh-btn.hh-cap-cta { white-space: normal; text-align: center; line-height: 1.35; padding-block: 10px; letter-spacing: 0.12em; }
 }
 .hh-btn.hh-cap-cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 52px -4px rgba(255, 27, 141, 0.85), 0 22px 44px -20px #000; }
 @media (prefers-reduced-motion: no-preference) { .hh-btn.hh-cap-cta { animation: hh-degrade 5s ease-in-out infinite alternate; } }
 @keyframes hh-degrade { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (max-width: 860px) {
-  .hh-cap, .hh-cap.is-inv { grid-template-columns: 1fr; }
+  /* minmax(0, …): con 1fr la columna tomaba el ancho mínimo del texto y a
+     320 px los capítulos se pasaban 30 px del borde. */
+  .hh-cap, .hh-cap.is-inv { grid-template-columns: minmax(0, 1fr); }
   .hh-cap.is-inv .hh-cap-media { order: 0; }
 }
 
