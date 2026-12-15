@@ -18,9 +18,12 @@
  * Los fuentes viven en src/cosmos/ y no en public/: ahí adentro se publicaban
  * ~68 KiB que nadie pide, porque lo que el navegador baja es este paquete.
  *
+ * También pone la huella del paquete en su URL (ver abajo).
+ *
  * Corre antes de `next build`, vía el script `prebuild`.
  */
-import { rm, readdir } from "node:fs/promises";
+import { rm, readdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import * as esbuild from "esbuild";
@@ -66,4 +69,25 @@ const bytes = outputs.find(([f]) => f.endsWith("ring.js"))[1].bytes;
    viajando al deploy. */
 await rm(path.join(cosmos, "vendor"), { recursive: true, force: true });
 
-console.log(`ring.js -> ${(bytes / 1024).toFixed(0)} KiB (three tree-shakeado adentro)`);
+/* ── Versión en la URL ──
+   /cosmos se cachea una hora (vercel.json) y ring.js no lleva hash en el
+   nombre: después de un deploy, quien ya había entrado seguía con el motor
+   viejo hasta una hora. Con la huella del contenido en la URL, cada cambio es
+   una dirección nueva y llega en la primera visita. La cadena es
+   index.html -> main.js -> ring.js, así que se versionan los dos eslabones:
+   el import de ring.js adentro de main.js, y main.js (que con eso cambia) en
+   el HTML. brand.js y projects.js no: los importan varios módulos, y una URL
+   distinta en cada uno haría dos instancias del mismo módulo. */
+const huella = (txt) => createHash("sha256").update(txt).digest("hex").slice(0, 10);
+const ringV = huella(await readFile(path.join(cosmos, "ring.js"), "utf8"));
+const mainPath = path.join(cosmos, "main.js");
+const main = (await readFile(mainPath, "utf8")).replace(/\.\/ring\.js(\?v=[0-9a-f]+)?/g, `./ring.js?v=${ringV}`);
+await writeFile(mainPath, main, "utf8");
+const mainV = huella(main);
+const indexPath = path.join(root, "public", "web", "index.html");
+const html = (await readFile(indexPath, "utf8"))
+  .replace(/\/cosmos\/ring\.js(\?v=[0-9a-f]+)?/g, `/cosmos/ring.js?v=${ringV}`)
+  .replace(/\/cosmos\/main\.js(\?v=[0-9a-f]+)?/g, `/cosmos/main.js?v=${mainV}`);
+await writeFile(indexPath, html, "utf8");
+
+console.log(`ring.js -> ${(bytes / 1024).toFixed(0)} KiB (three tree-shakeado adentro), versión ${ringV}`);

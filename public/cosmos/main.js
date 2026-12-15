@@ -144,7 +144,18 @@ el.canvas.addEventListener('touchend', (e) => {
   if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx) * 1.4 || scrollY > 1) return;
   if (dy < 0 && active < TOTAL - 1) ring.step(1);
   else if (dy > 0 && active > 0) ring.step(-1);
+  /* Con la última al frente, deslizar hacia arriba baja a la página. Lo hace
+     el navegador (touch-action: pan-y); si al soltar la página sigue arriba
+     —algún navegador no tomó el cambio a tiempo—, la bajamos nosotros hasta
+     donde empieza el contenido, para que el anillo nunca sea un callejón. */
+  else if (dy < 0) bajarAPagina();
 }, { passive: true });
+
+function bajarAPagina() {
+  const inicio = document.getElementById('contenido');
+  if (!inicio) return;
+  scrollTo({ top: inicio.getBoundingClientRect().top + scrollY, behavior: REDUCED ? 'auto' : 'smooth' });
+}
 
 /* Con la página arriba del todo el anillo queda tapado: no se dibuja. */
 let scrollRaf = 0;
@@ -342,7 +353,7 @@ const nextPaint = () =>
 
   // Recién acá se evalúa three, con el preloader ya en pantalla
   const { makeCardTexture, makePlayTexture, waitForFonts, createScene } =
-    await import('./ring.js');
+    await import('./ring.js?v=34745d4ab8');
 
   await waitForFonts();
   setProgress(8);
