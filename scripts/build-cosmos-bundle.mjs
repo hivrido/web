@@ -24,6 +24,7 @@ import { rm, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import * as esbuild from "esbuild";
+import { NAVEGADORES } from "./lib/navegadores.mjs";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const cosmos = path.join(root, "public", "cosmos");
@@ -50,7 +51,7 @@ const result = await esbuild.build({
   bundle: true,
   minify: true,
   format: "esm",
-  target: "es2022",
+  target: NAVEGADORES,
   legalComments: "none",
   // Compartidos con el resto de la página: se importan, no se copian
   external: ["./brand.js"],

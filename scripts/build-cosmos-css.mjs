@@ -27,6 +27,7 @@ import path from "node:path";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
 import * as esbuild from "esbuild";
+import { NAVEGADORES } from "./lib/navegadores.mjs";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const scripts = path.join(root, "scripts");
@@ -60,7 +61,7 @@ const tw = (
 
 /* ── 2 · Hoja propia ── */
 const rawStyles = await readFile(path.join(scripts, "cosmos.styles.css"), "utf8");
-const styles = (await esbuild.transform(rawStyles, { loader: "css", minify: true })).code.trim();
+const styles = (await esbuild.transform(rawStyles, { loader: "css", minify: true, target: NAVEGADORES })).code.trim();
 
 /* ── 3 · Adentro del HTML ──
    El orden importa y es el mismo que tenían los <link>: Tailwind primero y la

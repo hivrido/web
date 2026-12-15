@@ -1044,7 +1044,9 @@ export async function createScene(canvas, { textures, accents, plays, onActive, 
     // Con página debajo, el arrastre del dedo frena en la primera y en la
     // última, igual que la rueda: si diera la vuelta no se llegaría nunca abajo.
     wheelSpin = pageBelow && touch;
-    canvas.setPointerCapture(e.pointerId);
+    // Safari tira error si el puntero ya no existe (un toque que terminó en
+    // el mismo cuadro): sin captura el arrastre sigue igual, no debe cortarlo.
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
     canvas.classList.add('dragging');
   });
 

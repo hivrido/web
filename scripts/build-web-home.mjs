@@ -26,6 +26,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import * as esbuild from "esbuild";
+import { NAVEGADORES } from "./lib/navegadores.mjs";
 
 const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const home = path.join(root, "src", "home");
@@ -90,7 +91,7 @@ const css = [
   await readFile(path.join(root, "app", "components", "immersive", "immersive.css"), "utf8"),
   globals.slice(logoIni, logoFin + 1) + "}",
 ].join("\n");
-const { code: cssMin } = await esbuild.transform(css, { loader: "css", minify: true });
+const { code: cssMin } = await esbuild.transform(css, { loader: "css", minify: true, target: NAVEGADORES });
 await writeFile(path.join(cosmos, "home.css"), cssMin, "utf8");
 
 /* ── 3 · El script ── */
@@ -102,7 +103,7 @@ await esbuild.build({
   splitting: true,
   format: "esm",
   platform: "browser",
-  target: "es2020",
+  target: NAVEGADORES,
   minify: true,
   outdir,
   chunkNames: "parte-[hash]",
