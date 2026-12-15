@@ -332,7 +332,7 @@
 .hh-mani-p { max-width: 54ch; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.7; color: var(--hh-gris); }
 .hh-cifras { display: flex; flex-wrap: wrap; gap: clamp(20px, 4vw, 56px); margin-top: 8px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .hh-cifras li { display: grid; gap: 6px; }
-.hh-cifra-n { font-family: var(--hh-disp); font-weight: 900; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; background: linear-gradient(180deg, #fff, var(--hh-oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hh-cifra-n { font-family: var(--hh-disp); font-weight: 900; font-variant-numeric: tabular-nums; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; background: linear-gradient(180deg, #fff, var(--hh-oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hh-cifra-l { font-size: 13px; letter-spacing: 0.04em; color: var(--hh-gris); }
 .hh-mani-in > * { position: relative; z-index: 1; }
 /* El H▷ en el centro exacto de sus anillos: todo comparte la misma caja

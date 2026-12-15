@@ -56,6 +56,43 @@ if (raiz && !quieto) {
   bloques.forEach((_, padre) => ioTx.observe(padre));
 }
 
+/* ── Las cifras del manifiesto suben de 0 a su valor ──
+   El HTML trae el número final, así que sin JavaScript o con movimiento
+   reducido se lee igual. Arrancan en 00 y cuentan cuando la fila entra, a la
+   par del fundido de `data-rv`, una detrás de otra. */
+if (raiz && !quieto) {
+  const cifras = [...raiz.querySelectorAll<HTMLElement>("[data-cuenta]")];
+  const fila = cifras[0]?.closest("ul");
+  if (fila) {
+    const pintar = (el: HTMLElement, n: number) => { el.textContent = String(n).padStart(2, "0"); };
+    cifras.forEach((el) => pintar(el, 0));
+    const DURA = 1600;
+    const PASO = 180;
+    // Frena al final: los últimos números se ven pasar de a uno
+    const salida = (t: number) => 1 - Math.pow(1 - t, 4);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const fin = cifras.map((el) => Number(el.dataset.cuenta) || 0);
+        const cuadro = (ahora: number) => {
+          let quedan = false;
+          cifras.forEach((el, i) => {
+            const t = Math.min(1, Math.max(0, (ahora - t0 - i * PASO) / DURA));
+            pintar(el, Math.round(fin[i] * salida(t)));
+            if (t < 1) quedan = true;
+          });
+          if (quedan) requestAnimationFrame(cuadro);
+        };
+        requestAnimationFrame(cuadro);
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.3 },
+    );
+    io.observe(fila);
+  }
+}
+
 /* ── El logo que se dibuja al entrar en pantalla ──
    Cada vez que vuelve a verse, no una sola vez por visita. */
 if (!quieto) {

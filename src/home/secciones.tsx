@@ -189,7 +189,8 @@ function Manifiesto() {
           <ul className="hh-cifras" data-rv>
             {cifras.map((c) => (
               <li key={c.label}>
-                <span className="hh-cifra-n">{String(c.n).padStart(2, "0")}</span>
+                {/* El número final va escrito: cliente.ts lo cuenta desde 0 al entrar */}
+                <span className="hh-cifra-n" data-cuenta={c.n}>{String(c.n).padStart(2, "0")}</span>
                 <span className="hh-cifra-l">{c.label}</span>
               </li>
             ))}
