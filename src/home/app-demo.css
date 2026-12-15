@@ -7,7 +7,13 @@
    El ciclo dura 21 s, 7 por escena. Cada pieza calcula su retardo con el
    número de escena (`--e`, heredado) y su segundo de entrada (`--t`); todas
    las animaciones duran el ciclo entero, así que sus porcentajes son
-   segundos: 1 s = 4,762 %. */
+   segundos: 1 s = 4,762 %.
+
+   Todo lo que entra se vuelve a ocultar al 66,7 % (14 s después de entrar).
+   Como ninguna pieza entra después del segundo 7 de su escena, eso cae
+   siempre después de que la escena se fue y antes de que vuelva: si no, en
+   la segunda vuelta lo de la primera seguía a la vista —"Entregado" encima
+   de "Preparando", el total viejo encima del nuevo— hasta su propio segundo. */
 
 .hh-app {
   --app-ac: var(--ac, #b026ff);
@@ -48,7 +54,8 @@
 }
 @keyframes hh-app-in {
   0% { opacity: 0; transform: translateY(0.8em); }
-  2.4%, 100% { opacity: 1; transform: none; }
+  2.4%, 66% { opacity: 1; transform: none; }
+  66.7%, 100% { opacity: 0; transform: translateY(0.8em); }
 }
 /* Vive ~1,4 s y deja lugar al siguiente valor */
 @keyframes hh-app-paso {
@@ -69,15 +76,18 @@
 }
 @keyframes hh-app-traza {
   0% { stroke-dashoffset: 1; }
-  5%, 100% { stroke-dashoffset: 0; }
+  5%, 66% { stroke-dashoffset: 0; }
+  66.7%, 100% { stroke-dashoffset: 1; }
 }
 @keyframes hh-app-crece {
   0% { transform: scaleX(0); }
-  2.4%, 100% { transform: scaleX(1); }
+  2.4%, 66% { transform: scaleX(1); }
+  66.7%, 100% { transform: scaleX(0); }
 }
 @keyframes hh-app-barra {
   0% { transform: scaleX(0.04); }
-  19%, 100% { transform: scaleX(1); }
+  19%, 66% { transform: scaleX(1); }
+  66.7%, 100% { transform: scaleX(0.04); }
 }
 /* El repartidor: 150,40 → 150,100 → 60,100 → 60,170 → 40,170 (2,7 s) */
 @keyframes hh-app-auto {
@@ -85,7 +95,8 @@
   3.2% { transform: translate(150px, 100px); }
   8% { transform: translate(60px, 100px); }
   11.8% { transform: translate(60px, 170px); }
-  12.9%, 100% { transform: translate(40px, 170px); }
+  12.9%, 66% { transform: translate(40px, 170px); }
+  66.7%, 100% { transform: translate(150px, 40px); }
 }
 @keyframes hh-app-halo { 0% { opacity: 0.6; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.6); } }
 @keyframes hh-app-punto { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-0.5em); opacity: 1; } }
