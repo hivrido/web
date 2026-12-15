@@ -29,6 +29,7 @@ import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
 import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
 import AppDemo from "./app-demo";
+import BrandDemo from "./brand-demo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -224,6 +225,8 @@ function Manifiesto() {
 const COLMENA_ID = "docke";
 /* GROW DIGITAL: en lugar de foto, el celular que muestra los sistemas */
 const APP_ID = "nebula";
+/* BRANDING: la mesa de diseño donde se construye una marca */
+const BRAND_ID = "oraculo";
 const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
 
 function hexagono(cx: number, cy: number, r: number) {
@@ -329,6 +332,8 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
         <Colmena />
       ) : c.id === APP_ID ? (
         <AppDemo href={c.href} />
+      ) : c.id === BRAND_ID ? (
+        <BrandDemo href={c.href} />
       ) : (
       <a
         href={c.href}

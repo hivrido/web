@@ -1,0 +1,225 @@
+/* ── BRANDING: la mesa de diseño donde se construye una marca (brand-demo.tsx) ──
+
+   Usa el ciclo, las pestañas, los conectores y la escala de app-demo.css
+   (1em = 1 % del alto de la caja). Acá vive solo lo propio: la mesa y lo que
+   pasa sobre ella. Igual que allá, todo lo que entra se vuelve a ocultar al
+   66,7 % de su animación, así la vuelta siguiente arranca limpia. */
+
+/* Retardo común: escena + segundo de entrada */
+.hh-br-pop, .hh-br-viaje, .hh-br-aro, .hh-br-marca, .hh-br-trazo, .hh-br-eje {
+  animation-duration: var(--app-ciclo);
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+  animation-timing-function: var(--hh-ease, ease-out);
+  animation-delay: calc((var(--e) * 7 + var(--t, 0)) * 1s);
+}
+.hh-br-pop { animation-name: hh-br-pop; }
+.hh-br-viaje { animation-name: hh-br-viaje; }
+.hh-br-aro { animation-name: hh-br-aro; }
+.hh-br-marca { animation-name: hh-br-marca; }
+.hh-br-trazo { animation-name: hh-app-traza; animation-timing-function: ease-in-out; }
+.hh-br-eje.is-x { animation-name: hh-app-crece; }
+.hh-br-eje.is-y { animation-name: hh-br-crece-y; }
+
+@keyframes hh-br-pop {
+  0% { opacity: 0; transform: scale(0.82); }
+  2.4%, 66% { opacity: 1; transform: none; }
+  66.7%, 100% { opacity: 0; transform: scale(0.82); }
+}
+@keyframes hh-br-crece-y {
+  0% { transform: scaleY(0); }
+  2.4%, 66% { transform: scaleY(1); }
+  66.7%, 100% { transform: scaleY(0); }
+}
+/* "Tu marca" sale del centro del mapa y se instala en el cuadrante libre */
+@keyframes hh-br-viaje {
+  0% { opacity: 0; transform: translate(-16.8em, 12.3em) scale(0.6); }
+  1.4% { opacity: 1; }
+  5.6%, 66% { opacity: 1; transform: none; }
+  66.7%, 100% { opacity: 0; transform: translate(-16.8em, 12.3em) scale(0.6); }
+}
+@keyframes hh-br-aro {
+  0% { opacity: 0; transform: scale(0.2); }
+  3%, 66% { opacity: 1; transform: none; }
+  66.7%, 100% { opacity: 0; transform: scale(0.2); }
+}
+/* El signo nace de la retícula: aparece girando y se asienta */
+@keyframes hh-br-marca {
+  0% { opacity: 0; transform: scale(0.5) rotate(-60deg); }
+  3.6%, 66% { opacity: 1; transform: none; }
+  66.7%, 100% { opacity: 0; transform: scale(0.5) rotate(-60deg); }
+}
+@keyframes hh-br-gira { to { transform: rotate(360deg); } }
+
+/* ── La mesa ── */
+.hh-br-mesa {
+  position: absolute; z-index: 2; left: 50%; top: 8em; width: 74em; height: 84em; translate: -50% 0;
+  border-radius: 3em; overflow: visible;
+  background:
+    linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 4em 4em,
+    linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 4em 4em,
+    linear-gradient(170deg, #0f1a26, #0a0d16 55%, #080a12);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-ac) 45%, transparent),
+    0 3em 8em -2em rgba(0, 0, 0, 0.9),
+    0 0 9em -3em var(--app-ac);
+  font-family: var(--hh-texto); color: var(--app-tinta);
+}
+.hh-br-barra {
+  display: flex; align-items: center; gap: 0.9em; height: 6em; padding: 0 2.6em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.hh-br-barra i { width: 1.3em; height: 1.3em; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+.hh-br-barra i:first-child { background: #ff6b5b; }
+.hh-br-barra i:nth-child(2) { background: #e8c97a; }
+.hh-br-barra i:nth-child(3) { background: #34d399; }
+.hh-br-barra span { margin-left: 1.4em; font-size: 1.6em; color: var(--app-gris); letter-spacing: 0.04em; }
+.hh-br-pant { position: absolute; left: 0; right: 0; top: 6em; bottom: 0; overflow: hidden; border-radius: 0 0 3em 3em; }
+
+.hh-br-cab { position: absolute; left: 4em; right: 4em; top: 3em; display: grid; gap: 0.6em; }
+.hh-br-cab small { color: var(--app-ac); }
+.hh-br-cab b { font-family: var(--hh-disp); font-size: 2.6em; font-weight: 800; line-height: 1.15; }
+/* Los textos con cuerpo propio lo llevan en un span interior: si no, su
+   posición en em se mediría con ese cuerpo y quedarían fuera de lugar. */
+.hh-br-cita { position: absolute; left: 6em; right: 6em; top: 68.5em; text-align: center; }
+.hh-br-cita span { font-size: 1.9em; font-style: italic; color: #d8d3e6; }
+
+/* El signo: aro en el acento, estrella blanca */
+.hh-br-signo { display: block; width: 100%; height: 100%; overflow: visible; }
+.hh-br-signo-aro { fill: none; stroke: var(--app-ac); stroke-width: 6; }
+.hh-br-signo-estrella { fill: #fff; }
+.hh-br-signo.is-gira { animation: hh-br-gira 16s linear infinite; filter: drop-shadow(0 0 0.8em color-mix(in srgb, var(--app-ac) 80%, transparent)); }
+
+/* ── Escena 1: estrategia ── */
+.hh-br-mapa {
+  position: absolute; left: 7em; right: 7em; top: 13em; height: 44em; border-radius: 2em;
+  border: 1px solid color-mix(in srgb, var(--app-ac) 22%, transparent);
+  background: radial-gradient(60% 60% at 78% 22%, color-mix(in srgb, var(--app-ac) 12%, transparent), transparent 70%);
+}
+.hh-br-eje { position: absolute; background: color-mix(in srgb, var(--app-ac) 55%, transparent); }
+.hh-br-eje.is-x { left: 0; right: 0; top: 50%; height: 0.2em; }
+.hh-br-eje.is-y { top: 0; bottom: 0; left: 50%; width: 0.2em; }
+.hh-br-rot { position: absolute; font-family: var(--hh-disp); font-size: 1.3em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--app-gris); padding: 0.3em 0.6em; background: #0b0f19; border-radius: 99em; }
+.hh-br-rot.is-arriba { left: 50%; top: 0.8em; translate: -50% 0; }
+.hh-br-rot.is-abajo { left: 50%; bottom: 0.8em; translate: -50% 0; }
+.hh-br-rot.is-izq { left: 0.8em; top: 50%; translate: 0 -50%; }
+.hh-br-rot.is-der { right: 0.8em; top: 50%; translate: 0 -50%; }
+.hh-br-rival { position: absolute; width: 2.2em; height: 2.2em; margin: -1.1em 0 0 -1.1em; border-radius: 50%; background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.35); }
+.hh-br-leyenda { position: absolute; left: 2em; bottom: 5.4em; display: flex; align-items: center; gap: 0.8em; }
+.hh-br-leyenda span { font-size: 1.4em; color: var(--app-gris); }
+.hh-br-leyenda::before { content: ""; width: 1.4em; height: 1.4em; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.hh-br-tu { position: absolute; left: 78%; top: 22%; width: 0; height: 0; }
+.hh-br-tu i {
+  position: absolute; left: -1.7em; top: -1.7em; width: 3.4em; height: 3.4em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--app-ac) 55%);
+  box-shadow: 0 0 0 0.5em color-mix(in srgb, var(--app-ac) 25%, transparent), 0 0 3em var(--app-ac);
+}
+.hh-br-tu b { position: absolute; left: 0; top: 2.4em; translate: -50% 0; white-space: nowrap; font-family: var(--hh-disp); font-size: 1.6em; font-weight: 800; }
+.hh-br-aro {
+  position: absolute; left: 78%; top: 22%; width: 16em; height: 16em; margin: -8em 0 0 -8em; border-radius: 50%;
+  border: 0.2em dashed color-mix(in srgb, var(--app-ac) 75%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--app-ac) 10%, transparent), transparent 70%);
+}
+/* A la izquierda del aro, lejos del rótulo "Disruptiva" */
+.hh-br-territorio { position: absolute; right: calc(22% + 9em); top: 22%; translate: 0 -50%; white-space: nowrap; }
+.hh-br-territorio span { font-size: 1.5em; font-weight: 600; color: var(--app-ac); }
+.hh-br-pills { position: absolute; left: 0; right: 0; top: 60.5em; display: flex; justify-content: center; gap: 1.2em; }
+.hh-br-pills span {
+  padding: 0.55em 1.2em; border-radius: 99em; font-size: 1.7em; font-weight: 600;
+  background: color-mix(in srgb, var(--app-ac) 12%, transparent); border: 1px solid color-mix(in srgb, var(--app-ac) 55%, transparent);
+}
+
+/* ── Escena 2: identidad ── */
+.hh-br-taller { position: absolute; left: 4em; top: 12em; width: 32em; height: 32em; }
+.hh-br-reticula { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hh-br-trazo {
+  fill: none; stroke: color-mix(in srgb, var(--app-ac) 70%, transparent); stroke-width: 0.45;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+.hh-br-marca { position: absolute; inset: 4.4em; }
+.hh-br-nombre { position: absolute; left: 40em; top: 12.5em; display: flex; gap: 0.8em; }
+.hh-br-nombre span { font-family: var(--hh-disp); font-size: 6.4em; font-weight: 900; line-height: 1; background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--app-ac) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hh-br-lema { position: absolute; left: 40.4em; top: 20.6em; }
+.hh-br-lema span { font-size: 1.7em; color: var(--app-gris); white-space: nowrap; }
+.hh-br-paleta { position: absolute; left: 40em; top: 26.5em; display: flex; gap: 1.2em; }
+.hh-br-paleta span { display: grid; gap: 0.7em; justify-items: center; }
+.hh-br-paleta i { width: 6.2em; height: 6.2em; border-radius: 1.2em; border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 1em 2em -1em rgba(0, 0, 0, 0.8); }
+.hh-br-paleta small { font-size: 1.1em; letter-spacing: 0.06em; }
+.hh-br-ficha {
+  position: absolute; top: 49em; height: 17em; padding: 2em 2.2em; border-radius: 2.2em;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hh-br-tipo { left: 4em; width: 31em; display: flex; align-items: center; gap: 2.2em; }
+.hh-br-tipo > b { font-family: var(--hh-disp); font-size: 7em; font-weight: 900; line-height: 1; color: var(--app-ac); }
+.hh-br-tipo > div { display: grid; gap: 0.3em; }
+.hh-br-tipo span { font-size: 1.9em; font-weight: 600; margin-bottom: 0.4em; }
+.hh-br-voz { left: 38em; width: 32em; display: grid; align-content: start; gap: 1.6em; }
+.hh-br-voz > div { display: flex; flex-wrap: wrap; gap: 0.9em; }
+.hh-br-voz span { padding: 0.5em 1.1em; border-radius: 99em; font-size: 1.75em; font-weight: 600; background: color-mix(in srgb, var(--app-ac) 14%, transparent); border: 1px solid color-mix(in srgb, var(--app-ac) 50%, transparent); }
+
+/* ── Escena 3: implementación ── */
+.hh-br-piezas {
+  position: absolute; left: 4em; right: 4em; top: 12em; height: 45em;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 2em;
+}
+.hh-br-pieza {
+  display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: 0.6em; padding: 1.4em 1em 1.2em;
+  border-radius: 1.8em; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hh-br-pieza > small { font-size: 1.3em; color: var(--app-tinta); }
+.hh-br-pieza .hh-br-signo { width: 4.4em; height: 4.4em; }
+.hh-br-caja-pack {
+  position: relative; display: grid; place-items: center; width: 10.5em; height: 9.5em; margin-top: 1.4em; border-radius: 0.6em;
+  background: linear-gradient(150deg, #13284f, #0b1b3a); box-shadow: inset -2.2em 0 0 rgba(0, 0, 0, 0.25), 0 1.4em 2em -1em #000;
+}
+.hh-br-caja-pack i { position: absolute; left: 0.6em; right: 2.8em; top: -1.4em; height: 1.4em; border-radius: 0.4em 0.4em 0 0; background: #1b3566; }
+.hh-br-post {
+  display: grid; place-items: center; align-content: center; gap: 0.8em; width: 11em; height: 11em; border-radius: 1.4em;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--app-ac) 70%, #0b1b3a), #0b1b3a);
+}
+.hh-br-post b { font-size: 1.4em; }
+.hh-br-web {
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 0.8em 1em;
+  width: 15em; height: 10.5em; padding: 2.8em 1.2em 1em; border-radius: 1em; background: #0b1b3a; border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hh-br-web i { position: absolute; left: 0; right: 0; top: 0; height: 1.8em; border-radius: 1em 1em 0 0; background: rgba(255, 255, 255, 0.08); }
+.hh-br-web .hh-br-signo { width: 3em; height: 3em; grid-row: span 2; }
+.hh-br-web em { height: 0.8em; border-radius: 99em; background: rgba(255, 255, 255, 0.2); }
+.hh-br-web em:last-child { width: 60%; background: color-mix(in srgb, var(--app-ac) 60%, transparent); }
+.hh-br-tarjeta {
+  display: grid; grid-template-columns: auto 1fr; align-content: center; gap: 0.7em 1em;
+  width: 14em; height: 8.5em; padding: 1.4em; border-radius: 0.8em; rotate: -6deg;
+  background: #f4efe6; box-shadow: 0 1.2em 2em -1em #000;
+}
+.hh-br-tarjeta .hh-br-signo { width: 3.4em; height: 3.4em; grid-row: span 2; }
+.hh-br-tarjeta .hh-br-signo-estrella { fill: #0b1b3a; }
+.hh-br-tarjeta em { height: 0.7em; border-radius: 99em; background: #0b1b3a; opacity: 0.7; }
+.hh-br-tarjeta em:last-child { width: 70%; opacity: 0.35; }
+.hh-br-cartel {
+  display: flex; align-items: center; gap: 1em; padding: 1.4em 2em; border-radius: 1.4em;
+  background: #0b1b3a; box-shadow: 0 0 0 0.2em color-mix(in srgb, var(--app-ac) 70%, transparent), 0 0 2.4em var(--app-ac);
+}
+.hh-br-cartel .hh-br-signo { width: 3.4em; height: 3.4em; }
+.hh-br-cartel b { font-family: var(--hh-disp); font-size: 2.4em; font-weight: 900; letter-spacing: 0.1em; }
+.hh-br-manual {
+  display: grid; justify-items: center; align-content: center; gap: 1em; width: 9.5em; height: 12em; padding: 1em;
+  border-radius: 0.4em 1em 1em 0.4em; text-align: center;
+  background: linear-gradient(160deg, var(--app-ac), color-mix(in srgb, var(--app-ac) 50%, #0b1b3a));
+  box-shadow: inset 0.6em 0 0 rgba(0, 0, 0, 0.25), 0 1.2em 2em -1em #000;
+}
+.hh-br-manual .hh-br-signo-aro { stroke: #0b1b3a; }
+.hh-br-manual .hh-br-signo-estrella { fill: #0b1b3a; }
+.hh-br-manual b { font-size: 1.2em; line-height: 1.15; color: #0b1b3a; }
+.hh-br-consistencia { position: absolute; left: 6em; right: 6em; top: 60em; }
+.hh-br-cien { font-family: var(--hh-disp); font-weight: 800; color: var(--app-ac); }
+
+/* Celular y tablet (caja vertical): a los costados de la mesa no hay lugar para conectores; la mesa
+   se explica sola con sus tres escenas. */
+@media (max-width: 860px) {
+  .hh-br .hh-app-cons { display: none; }
+}
+
+/* Movimiento reducido: la primera escena completa y quieta */
+@media (prefers-reduced-motion: reduce) {
+  .hh-br-trazo { stroke-dashoffset: 0; }
+}

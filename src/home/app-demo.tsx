@@ -3,51 +3,12 @@
  * cosas que desarrollamos —cobros, logística con geolocalización y un CRM con
  * agente IA— y conectores que dibujan por dónde circula la plata o el dato.
  *
- * Todo el movimiento es CSS (app-demo.css), en un ciclo de 21 s: 7 por
- * escena. Cada pieza lleva en `--t` el segundo en que entra dentro de su
- * escena y la escena lleva su número en `--e`; el retardo sale de los dos.
- * cliente.ts solo pausa el ciclo mientras la caja no se ve.
+ * Todo el movimiento es CSS (app-demo.css); el ciclo y las piezas comunes
+ * están explicados en demo-base.tsx.
  *
  * Los montos y nombres son de muestra: ilustran un sistema, no a un cliente.
  */
-import type { CSSProperties, ReactNode } from "react";
-
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
-const v = (o: Record<string, string | number>) => o as Vars;
-
-/** Entra en el segundo `t` de su escena y queda hasta que la escena se va. */
-function Entra({ t, as: Tag = "div", className = "", children }: { t: number; as?: "div" | "span"; className?: string; children?: ReactNode }) {
-  return <Tag className={`hh-app-in ${className}`} style={v({ "--t": t })}>{children}</Tag>;
-}
-
-/** Valores que se reemplazan uno a otro: el último queda. */
-function Pasos({ valores, t, cada = 1.5, className = "" }: { valores: string[]; t: number; cada?: number; className?: string }) {
-  return (
-    <span className={`hh-app-pasos ${className}`}>
-      {valores.map((val, i) => (
-        <span
-          key={val}
-          className={i === valores.length - 1 ? "hh-app-in" : `hh-app-paso${cada > 2 ? " is-largo" : ""}`}
-          style={v({ "--t": t + i * cada })}
-        >
-          {val}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Nodo externo unido al teléfono. `envia`: el brazo crece hacia el teléfono. */
-function Conector({ lado, y, t, label, valor, envia = false }: { lado: "izq" | "der"; y: number; t: number; label: string; valor: string; envia?: boolean }) {
-  return (
-    <div className={`hh-app-con is-${lado}${envia ? " is-envia" : ""}`} style={v({ "--y": y, "--t": t })}>
-      <span className="hh-app-chip">{label}</span>
-      <span className="hh-app-brazo" />
-      {/* Fuera del brazo: su animación de escala lo volvería el contenedor */}
-      <span className="hh-app-monto">{valor}</span>
-    </div>
-  );
-}
+import { Conector, DemoCaja, Entra, Pasos, v } from "./demo-base";
 
 const ESCENAS = ["Pagos", "Geolocalización", "Automatización"];
 
@@ -165,14 +126,7 @@ function Crm() {
 
 export default function AppDemo({ href }: { href: string }) {
   return (
-    <div className="hh-app-caja" data-app>
-      {/* Las pestañas van fuera del marco: arriba, sueltas, y no tapan la escena */}
-      <ul className="hh-app-tabs" aria-hidden="true">
-        {ESCENAS.map((e, i) => <li key={e} style={v({ "--e": i })}>{e}</li>)}
-      </ul>
-    <a href={href} className="hh-cap-media hh-app" tabIndex={-1} aria-hidden="true">
-      <div className="hh-app-lienzo">
-      <span className="hh-app-aros"><i /><i /><i /></span>
+    <DemoCaja href={href} escenas={ESCENAS}>
       <div className="hh-app-tel">
         <div className="hh-app-pant">
           <div className="hh-app-esc" style={v({ "--e": 0 })}><Cobros /></div>
@@ -198,8 +152,6 @@ export default function AppDemo({ href }: { href: string }) {
           <Conector lado="izq" y={46.2} t={4.8} label="Agenda" valor="Reunión" envia />
         </div>
       </div>
-      </div>
-    </a>
-    </div>
+    </DemoCaja>
   );
 }
