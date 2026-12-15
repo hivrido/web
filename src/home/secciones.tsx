@@ -25,6 +25,7 @@ import HMark from "../../app/components/immersive/HMark";
 import Hive from "../../app/components/immersive/Hive";
 import { CATALOG, SELECTION } from "../../app/lib/catalog";
 import { ARTISTAS } from "../../app/lib/artistas";
+import { RYTMOS } from "../../app/lib/rytmos";
 import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
 import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
@@ -420,11 +421,16 @@ function Play() {
           <li key={t.id} style={{ "--i": i } as Vars}>
             <a href={t.href} className="hh-poster" data-medir="titulo_click" data-medir-titulo={t.title} data-medir-origen="home">
               <span className="hh-poster-img">
-                {t.poster && <img src={t.poster} alt="" loading="lazy" decoding="async" />}
+                {t.poster ? (
+                  <img src={t.poster} alt="" loading="lazy" decoding="async" />
+                ) : t.id === RYTMOS.id && RYTMOS.logo ? (
+                  /* Sin afiche todavía: su logo oficial sobre el fondo de la casa */
+                  <img src={RYTMOS.logo.src} alt="" className="is-logo" loading="lazy" decoding="async" />
+                ) : null}
               </span>
               <span className="hh-poster-n" aria-hidden="true">{i + 1}</span>
               <span className="hh-poster-t">{t.title}</span>
-              <span className="hh-poster-g">{t.genre}</span>
+              <span className="hh-poster-g">{t.genre || (t.badge === "PRONTO" ? "Próximamente" : "")}</span>
             </a>
           </li>
         ))}

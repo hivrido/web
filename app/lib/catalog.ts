@@ -642,7 +642,7 @@ export const FEATURED = pick([
     reproducciones, así que el orden es una elección y se presenta como tal. */
 export const SELECTION = pick([
   "erase-una-vez-en-virreyes",
-  "okupas",
+  "rytmos",
   "el-rectangulo-de-angeles",
   "3-am",
   "esnob",

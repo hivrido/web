@@ -36,5 +36,4 @@ export const PUERTAS: Puerta[] = [
 /** Rutas que no son puertas del hub pero sí van en el mapa completo del pie. */
 export const MAS_RUTAS = [
   { label: "ORIGEN", href: "/origen/" },
-  { label: "Okupas", href: "/okupas/" },
 ];
