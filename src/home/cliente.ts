@@ -118,6 +118,11 @@ if (!quieto) {
   });
 }
 
+/* ── El celular de GROW DIGITAL: el ciclo corre solo mientras se ve ── */
+document.querySelectorAll<HTMLElement>("[data-app]").forEach((el) =>
+  new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),
+);
+
 /* ── El glitch del logo, solo mientras se ve ── */
 document.querySelectorAll<HTMLElement>(".hh-rayo").forEach((el) =>
   new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),

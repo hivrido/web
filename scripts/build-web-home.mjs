@@ -10,7 +10,8 @@
  *
  * Tres salidas:
  *   1. El HTML, entre los marcadores `contenido:estatico` de index.html.
- *   2. public/cosmos/home.css: src/home/home.css, immersive.css (H▷ y
+ *   2. public/cosmos/home.css: src/home/home.css, app-demo.css (el celular
+ *      de GROW DIGITAL), immersive.css (H▷ y
  *      colmena) y las reglas del logo que se dibuja, tomadas de globals.css.
  *   3. public/cosmos/home/: src/home/cliente.ts, lo que se mueve. Las escenas
  *      3D quedan en archivos aparte que se piden solo si se llega a verlas.
@@ -80,6 +81,7 @@ const logoFin = globals.indexOf("}", globals.indexOf(".hv-logo-fill, .hv-logo-st
 if (logoIni === -1 || logoFin === -1) throw new Error("No encontré las reglas .hv-logo en app/globals.css");
 const css = [
   await readFile(path.join(home, "home.css"), "utf8"),
+  await readFile(path.join(home, "app-demo.css"), "utf8"),
   await readFile(path.join(root, "app", "components", "immersive", "immersive.css"), "utf8"),
   globals.slice(logoIni, logoFin + 1) + "}",
 ].join("\n");

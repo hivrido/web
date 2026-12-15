@@ -28,6 +28,7 @@ import { ARTISTAS } from "../../app/lib/artistas";
 import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
 import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
+import AppDemo from "./app-demo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -221,6 +222,8 @@ function Manifiesto() {
    ficha encima. El HTML sale escrito; el giro es CSS y la ficha la llena
    src/home/cliente.ts con los datos que van en el <script> de abajo. */
 const COLMENA_ID = "docke";
+/* GROW DIGITAL: en lugar de foto, el celular que muestra los sistemas */
+const APP_ID = "nebula";
 const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
 
 function hexagono(cx: number, cy: number, r: number) {
@@ -324,6 +327,8 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
     >
       {c.id === COLMENA_ID ? (
         <Colmena />
+      ) : c.id === APP_ID ? (
+        <AppDemo href={c.href} />
       ) : (
       <a
         href={c.href}
