@@ -30,6 +30,7 @@ import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/c
 import { AGENTES } from "../../app/lib/agentes";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
+import PlayDemo from "./play-demo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -227,6 +228,8 @@ const COLMENA_ID = "docke";
 const APP_ID = "nebula";
 /* BRANDING: la mesa de diseño donde se construye una marca */
 const BRAND_ID = "oraculo";
+/* HIVRIDO PLAY: la pantalla de la plataforma contando lo que es */
+const PLAY_ID = "monolito";
 const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
 
 function hexagono(cx: number, cy: number, r: number) {
@@ -334,6 +337,8 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
         <AppDemo href={c.href} />
       ) : c.id === BRAND_ID ? (
         <BrandDemo href={c.href} />
+      ) : c.id === PLAY_ID ? (
+        <PlayDemo href={c.href} />
       ) : (
       <a
         href={c.href}

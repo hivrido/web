@@ -1,7 +1,7 @@
 /**
  * Las piezas comunes de las animaciones explicativas de la home: el celular
- * de GROW DIGITAL (app-demo.tsx) y la mesa de diseño de BRANDING
- * (brand-demo.tsx). El movimiento vive en app-demo.css.
+ * de GROW DIGITAL (app-demo.tsx), la mesa de diseño de BRANDING
+ * (brand-demo.tsx) y la pantalla de HIVRIDO PLAY (play-demo.tsx). El movimiento vive en app-demo.css.
  *
  * El ciclo dura 21 s, 7 por escena. Cada escena lleva su número en `--e` y
  * cada pieza el segundo en que entra dentro de ella en `--t`; el retardo de

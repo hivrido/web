@@ -1,0 +1,225 @@
+/* ── HIVRIDO PLAY: la pantalla de la plataforma contando lo que es (play-demo.tsx) ──
+
+   Usa el ciclo, las pestañas, los conectores y la escala de app-demo.css
+   (1em = 1 % del alto de la caja). Acá vive lo propio: la pantalla, las
+   tarjetas verticales y lo que pasa en cada escena. Como en las otras, todo
+   lo que entra se vuelve a ocultar al 66,7 % de su animación. */
+
+/* Retardo común: escena + segundo de entrada */
+.hh-pl-pop, .hh-pl-foco, .hh-pl-destello {
+  animation-duration: var(--app-ciclo);
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+  animation-timing-function: var(--hh-ease, ease-out);
+  animation-delay: calc((var(--e) * 7 + var(--t, 0)) * 1s);
+}
+/* La misma entrada que las piezas de BRANDING (brand-demo.css) */
+.hh-pl-pop { animation-name: hh-br-pop; }
+.hh-pl-foco { animation-name: hh-pl-foco; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+.hh-pl-destello { --t: 0.2; animation-name: hh-pl-destello; animation-timing-function: ease-in-out; }
+
+/* El foco salta de tarjeta en tarjeta (13,5em de paso) */
+@keyframes hh-pl-foco {
+  0% { opacity: 0; transform: none; }
+  2%, 6% { opacity: 1; transform: none; }
+  8.4%, 12.4% { transform: translateX(13.5em); }
+  14.8%, 66% { opacity: 1; transform: translateX(27em); }
+  66.7%, 100% { opacity: 0; transform: translateX(27em); }
+}
+/* Un barrido de luz cruza la cinta, como un destello de lente */
+@keyframes hh-pl-destello {
+  0% { opacity: 0; transform: none; }
+  1.2% { opacity: 1; }
+  7%, 100% { opacity: 0; transform: translateX(110em); }
+}
+/* La cinta corre mientras su escena está en pantalla */
+@keyframes hh-pl-cinta {
+  0% { transform: none; }
+  33.3%, 100% { transform: translateX(-32em); }
+}
+
+/* Dorado entero: la pestaña encendida y los conectores, sin el rosa de los
+   otros dos capítulos */
+.hh-pl .hh-app-tabs li::after { background: linear-gradient(100deg, color-mix(in srgb, var(--ac) 78%, #000), color-mix(in srgb, var(--ac) 42%, #2a1500)); }
+.hh-pl .hh-app-chip { background: linear-gradient(140deg, #f3dc9a, var(--app-ac) 50%, #8a6a24); color: #140f04; }
+.hh-pl .hh-app-con.is-der .hh-app-chip { background: #1a1509; color: var(--app-tinta); }
+.hh-pl .hh-app-brazo { background: linear-gradient(90deg, var(--app-ac), #f3dc9a); }
+
+/* Las imágenes de esta caja no son la foto de capítulo: sin el zoom ni el
+   filtro que home.css le da a `.hh-cap-media img` */
+.hh-cap .hh-pl img { transform: none !important; filter: none; transition: none; }
+
+/* ── La pantalla ── */
+.hh-pl-tele {
+  position: absolute; z-index: 2; left: 50%; top: 8em; width: 76em; height: 84em; translate: -50% 0;
+  border-radius: 3em;
+  background:
+    radial-gradient(80% 50% at 50% 0%, color-mix(in srgb, var(--app-ac) 10%, transparent), transparent 70%),
+    linear-gradient(175deg, #15110a, #0b0a08 50%, #080706);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-ac) 50%, transparent),
+    0 3em 8em -2em rgba(0, 0, 0, 0.9),
+    0 0 9em -3em var(--app-ac);
+  font-family: var(--hh-texto); color: var(--app-tinta);
+}
+.hh-pl-barra {
+  display: flex; align-items: center; justify-content: space-between; height: 6em; padding: 0 3em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.hh-pl-nav { display: flex; gap: 2.2em; }
+.hh-pl-nav span { font-size: 1.4em; color: var(--app-gris); }
+.hh-pl-nav span:first-child { color: var(--app-tinta); }
+.hh-pl-pant { position: absolute; left: 0; right: 0; top: 6em; bottom: 0; overflow: hidden; border-radius: 0 0 3em 3em; }
+
+.hh-pl-logo { display: inline-flex; align-items: center; gap: 0.6em; }
+.hh-pl-logo b { font-family: var(--hh-disp); font-size: 1.8em; font-weight: 900; letter-spacing: 0.16em; }
+.hh-pl-logo em {
+  font-family: var(--hh-disp); font-size: 1.15em; font-style: normal; font-weight: 800; letter-spacing: 0.12em;
+  padding: 0.3em 0.6em; border-radius: 0.4em; color: #140f04;
+  background: linear-gradient(135deg, #f3dc9a, var(--app-ac) 55%, #9a7a2c);
+}
+.hh-pl-logo.is-grande b { font-size: 5.4em; }
+.hh-pl-logo.is-grande em { font-size: 3.2em; border-radius: 0.25em; box-shadow: 0 0 2em -0.3em var(--app-ac); }
+
+/* ── La tarjeta vertical ── */
+.hh-pl-tarj {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 1.2em; overflow: hidden;
+  background: linear-gradient(160deg, #2a2210, #0d0b08);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1.6em 3em -1.4em #000;
+}
+.hh-pl-tarj img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Sin afiche todavía: el degradado de la casa, como en el catálogo */
+.hh-pl-tarj-vacia {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(80% 60% at 30% 20%, color-mix(in srgb, var(--app-ac) 45%, transparent), transparent 70%),
+    linear-gradient(160deg, #3a2c10, #0d0b08 70%);
+}
+/* …con el ▶ de la casa al centro, para que no parezca una tarjeta rota */
+.hh-pl-tarj-vacia::after {
+  content: ""; position: absolute; left: 50%; top: 40%; translate: -35% -50%;
+  border-style: solid; border-width: 2.6em 0 2.6em 4.2em; border-color: transparent transparent transparent color-mix(in srgb, var(--app-ac) 75%, transparent);
+  filter: drop-shadow(0 0 1.4em var(--app-ac));
+}
+.hh-pl-tarj-pie {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: start; gap: 0.5em;
+  padding: 4em 1em 1.1em;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.88) 55%);
+}
+.hh-pl-tarj-pie b { font-family: var(--hh-disp); font-size: 1.25em; font-weight: 800; line-height: 1.32; }
+.hh-pl .hh-pl-sello {
+  padding: 0.35em 0.7em; border-radius: 0.4em; font-size: 1.05em; color: #140f04; background: var(--app-ac);
+}
+.hh-pl .hh-pl-sello.is-pronto { color: var(--app-tinta); background: rgba(255, 255, 255, 0.14); border: 1px solid color-mix(in srgb, var(--app-ac) 70%, transparent); }
+.hh-pl-genero { font-size: 1.2em; color: #cfc6b0; }
+
+/* ── Escena 1: historias ── */
+.hh-pl-cinta {
+  position: absolute; left: 0; right: 0; top: 3em; height: 30em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.hh-pl-cinta-riel {
+  display: flex; gap: 1.6em; width: max-content; padding: 1.5em 0 0 4em;
+  animation: hh-pl-cinta var(--app-ciclo) linear infinite backwards; animation-delay: calc(var(--e) * 7s);
+}
+.hh-pl .hh-pl-cinta-riel img {
+  position: relative; inset: auto; flex: none; width: 15em; height: 26.7em; object-fit: cover;
+  border-radius: 1em; opacity: 0.55; filter: saturate(0.85);
+}
+.hh-pl-visor { position: absolute; left: 3em; right: 3em; top: 2em; height: 32em; pointer-events: none; }
+.hh-pl-visor i { position: absolute; width: 3.6em; height: 3.6em; border: 0 solid var(--app-ac); filter: drop-shadow(0 0 0.6em var(--app-ac)); }
+.hh-pl-visor i:nth-child(1) { left: 0; top: 0; border-width: 0.3em 0 0 0.3em; }
+.hh-pl-visor i:nth-child(2) { right: 0; top: 0; border-width: 0.3em 0.3em 0 0; }
+.hh-pl-visor i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 0.3em 0.3em; }
+.hh-pl-visor i:nth-child(4) { right: 0; bottom: 0; border-width: 0 0.3em 0.3em 0; }
+.hh-pl-rec {
+  position: absolute; left: 6em; top: 4.6em; z-index: 1; display: flex; align-items: center; gap: 0.6em;
+  padding: 0.45em 0.9em; border-radius: 0.5em; font-size: 1.35em; font-weight: 600; letter-spacing: 0.08em;
+  background: rgba(0, 0, 0, 0.6);
+}
+.hh-pl-rec i { width: 0.8em; height: 0.8em; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0.8em #ff3b3b; animation: hh-pl-rec 1.2s steps(2, jump-none) infinite; }
+@keyframes hh-pl-rec { 50% { opacity: 0.2; } }
+.hh-pl-destello {
+  position: absolute; left: -24em; top: 2em; width: 22em; height: 32em; opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 228, 160, 0.4) 50%, transparent 80%);
+  mix-blend-mode: screen;
+}
+.hh-pl-idea { position: absolute; left: 4em; right: 4em; top: 37.5em; text-align: center; }
+.hh-pl-idea span { font-size: 2em; font-style: italic; color: #d8d0bc; }
+.hh-pl-lema { position: absolute; left: 2em; right: 2em; top: 41.5em; display: grid; justify-items: center; }
+.hh-pl-lema span { font-family: var(--hh-disp); font-size: 3.9em; font-weight: 900; line-height: 1.3; text-transform: uppercase; }
+.hh-pl-lema .is-oro {
+  background: linear-gradient(100deg, #f6e3a6, var(--app-ac) 45%, #fff3cc 70%, var(--app-ac));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 1.2em color-mix(in srgb, var(--app-ac) 50%, transparent));
+}
+.hh-pl-generos { position: absolute; left: 3em; right: 3em; top: 55em; display: flex; flex-wrap: wrap; justify-content: center; gap: 1em; }
+.hh-pl-generos span {
+  padding: 0.5em 1.1em; border-radius: 99em; font-size: 1.6em; font-weight: 600;
+  background: color-mix(in srgb, var(--app-ac) 12%, transparent); border: 1px solid color-mix(in srgb, var(--app-ac) 50%, transparent);
+}
+.hh-pl-remate { position: absolute; left: 2em; right: 2em; top: 64.5em; display: flex; justify-content: center; gap: 1.4em; }
+.hh-pl-remate span { font-family: var(--hh-disp); font-size: 2.1em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.hh-pl-remate span:last-child { color: var(--app-ac); }
+
+/* ── Escena 2: descubrir ── */
+.hh-pl-estreno { position: absolute; left: 4em; top: 3em; width: 25em; height: 44.4em; }
+.hh-pl-estreno .hh-pl-tarj { box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-ac) 60%, transparent), 0 0 4em -1em var(--app-ac), 0 2em 4em -2em #000; }
+.hh-pl-estreno .hh-pl-tarj-pie { padding: 8em 1.8em 1.8em; gap: 0.7em; }
+.hh-pl-estreno .hh-pl-tarj-pie b { font-size: 2.3em; }
+.hh-pl-ver {
+  position: absolute; left: 0; right: 0; top: calc(100% + 1.6em); padding: 0.6em 0; border-radius: 99em; text-align: center;
+  font-size: 1.7em; font-weight: 700; color: #140f04;
+  background: linear-gradient(135deg, #f3dc9a, var(--app-ac));
+  box-shadow: 0 0 2em -0.4em var(--app-ac);
+}
+.hh-pl-fila { position: absolute; left: 33em; right: 4em; top: calc(3em + var(--fila) * 25.5em); }
+.hh-pl-fila-nombre span { font-family: var(--hh-disp); font-size: 1.7em; font-weight: 800; }
+.hh-pl-fila-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5em; margin-top: 1em; }
+.hh-pl-fila-items > span { display: block; aspect-ratio: 9 / 16; }
+/* Rodea la primera tarjeta de la primera fila y salta a las siguientes */
+.hh-pl-foco {
+  position: absolute; left: 32.5em; top: 5.55em; width: 13em; height: 22.3em; border-radius: 1.5em; opacity: 0; pointer-events: none;
+  border: 0.3em solid var(--app-ac); box-shadow: 0 0 2em -0.2em var(--app-ac), inset 0 0 1.6em -0.6em var(--app-ac);
+}
+.hh-pl-explora { position: absolute; left: 4em; right: 4em; top: 56.5em; display: flex; flex-wrap: wrap; align-items: center; gap: 0.9em; }
+.hh-pl-explora span { padding: 0.45em 1em; border-radius: 99em; font-size: 1.5em; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.16); }
+.hh-pl-explora .hh-pl-explora-txt { padding-left: 0; border: 0; color: var(--app-gris); }
+.hh-pl-explora .is-activo { color: #140f04; background: var(--app-ac); border-color: var(--app-ac); }
+.hh-pl-universo { position: absolute; left: 4em; right: 4em; top: 63.5em; display: grid; justify-items: center; gap: 0.8em; text-align: center; }
+.hh-pl-universo span { font-family: var(--hh-disp); font-size: 2.6em; font-weight: 800; }
+
+/* ── Escena 3: estrenos ── */
+.hh-pl-tramo { position: absolute; inset: 0; }
+.hh-pl-cab { position: absolute; left: 4em; right: 4em; top: 3em; display: grid; justify-items: center; gap: 0.7em; text-align: center; }
+.hh-pl-cab small { color: var(--app-ac); }
+.hh-pl-cab b { font-family: var(--hh-disp); font-size: 2.7em; font-weight: 800; }
+.hh-pl-pronto { position: absolute; left: 50%; top: 12.5em; display: flex; gap: 2.6em; translate: -50% 0; }
+.hh-pl-pronto > span { display: block; width: 20em; height: 35.5em; }
+.hh-pl-avisar { position: absolute; left: 0; right: 0; top: 53em; display: flex; justify-content: center; }
+.hh-pl-empieza { position: absolute; left: 4em; right: 4em; top: 63em; text-align: center; }
+.hh-pl-empieza span { font-size: 2.2em; font-style: italic; color: #d8d0bc; }
+.hh-pl-avisar .hh-app-pasos { justify-items: center; }
+.hh-pl-avisar .hh-app-pasos > span {
+  padding: 0.6em 1.4em; border-radius: 99em; font-size: 1.8em; font-weight: 700; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid color-mix(in srgb, var(--app-ac) 70%, transparent);
+}
+.hh-pl-avisar .hh-app-pasos > span:last-child { color: #140f04; background: var(--app-ac); }
+.hh-pl-cierre {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2.4em; text-align: center;
+  background: radial-gradient(50% 40% at 50% 45%, color-mix(in srgb, var(--app-ac) 16%, transparent), transparent 70%);
+}
+.hh-pl-play {
+  display: grid; place-items: center; width: 11em; height: 11em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c4, var(--app-ac) 55%, #7a5c1c);
+  box-shadow: 0 0 0 1.2em color-mix(in srgb, var(--app-ac) 18%, transparent), 0 0 6em -0.5em var(--app-ac);
+}
+.hh-pl-play i { width: 0; height: 0; margin-left: 0.8em; border-style: solid; border-width: 2.2em 0 2.2em 3.6em; border-color: transparent transparent transparent #140f04; }
+.hh-pl-cierre-lema span { font-size: 2.2em; color: #e8e0cc; }
+.hh-pl-url span { font-family: var(--hh-disp); font-size: 1.7em; font-weight: 700; letter-spacing: 0.14em; color: var(--app-ac); }
+
+/* Celular y tablet (caja vertical): no hay lugar a los costados para los conectores */
+@media (max-width: 860px) {
+  .hh-pl .hh-app-cons { display: none; }
+}
