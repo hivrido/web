@@ -165,12 +165,14 @@ function Crm() {
 
 export default function AppDemo({ href }: { href: string }) {
   return (
-    <a href={href} className="hh-cap-media hh-app" tabIndex={-1} aria-hidden="true" data-app>
-      <div className="hh-app-lienzo">
-      <span className="hh-app-aros"><i /><i /><i /></span>
-      <ul className="hh-app-tabs">
+    <div className="hh-app-caja" data-app>
+      {/* Las pestañas van fuera del marco: arriba, sueltas, y no tapan la escena */}
+      <ul className="hh-app-tabs" aria-hidden="true">
         {ESCENAS.map((e, i) => <li key={e} style={v({ "--e": i })}>{e}</li>)}
       </ul>
+    <a href={href} className="hh-cap-media hh-app" tabIndex={-1} aria-hidden="true">
+      <div className="hh-app-lienzo">
+      <span className="hh-app-aros"><i /><i /><i /></span>
       <div className="hh-app-tel">
         <div className="hh-app-pant">
           <div className="hh-app-esc" style={v({ "--e": 0 })}><Cobros /></div>
@@ -198,5 +200,6 @@ export default function AppDemo({ href }: { href: string }) {
       </div>
       </div>
     </a>
+    </div>
   );
 }
