@@ -43,7 +43,10 @@ export default function Header({ base = "", logoDelay }: { base?: string; logoDe
   return (
     <>
       <header className="main-header">
-        {/* El logo siempre vuelve a la raíz, que es el anillo */}
+        {/* El logo siempre vuelve a la raíz, que es el anillo. Va con <a> y no
+            con <Link>: "/" lo sirve un rewrite a public/web/index.html, y la
+            navegación cliente de Next cargaría app/page.tsx en su lugar. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/" className="logo-holder" onClick={close}>
           {/* El logo arranca invisible y se dibuja al vencer el retardo. El
               valor por defecto espera al preloader de la home; en una página

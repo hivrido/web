@@ -53,6 +53,7 @@ export default function PlayerLite({
         {/* Sin next/image a propósito: `images.unoptimized` deja al optimizador
             fuera de juego igual, y un host remoto obligaría a declarar
             `remotePatterns` en next.config para no ganar nada. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`}
           /* No todo video tiene portada en máxima resolución: cuando falta,
