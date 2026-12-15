@@ -20,6 +20,8 @@ export type Capitulo = {
   tags: string[];
   acento: string;
   imagen?: string;
+  /** Proporción propia de la imagen ("3 / 4") cuando no va en la caja horizontal. */
+  proporcion?: string;
   href: string;
   cta: string;
 };
@@ -35,6 +37,7 @@ type Proyecto = {
   tags: string[];
   accent: string;
   image?: string;
+  imageRatio?: string;
   href?: string;
   cta?: string;
   link?: { label: string; href: string };
@@ -58,6 +61,7 @@ export const CAPITULOS: Capitulo[] = (PROJECTS as Proyecto[]).map((p) => ({
   tags: p.tags,
   acento: p.accent,
   imagen: p.image,
+  proporcion: p.imageRatio,
   href: p.href ?? p.link?.href ?? "/",
   cta: p.cta ?? p.link?.label ?? "Ver más",
 }));

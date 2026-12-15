@@ -325,7 +325,13 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
       {c.id === COLMENA_ID ? (
         <Colmena />
       ) : (
-      <a href={c.href} className="hh-cap-media" tabIndex={-1} aria-hidden="true">
+      <a
+        href={c.href}
+        className={`hh-cap-media${c.proporcion ? " is-propia" : ""}`}
+        style={c.proporcion ? ({ "--prop": c.proporcion } as Vars) : undefined}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
         {c.imagen ? (
           <img src={c.imagen} alt="" loading="lazy" decoding="async" className={c.id === "ritual" ? "is-retrato" : undefined} />
         ) : (

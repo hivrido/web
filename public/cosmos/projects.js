@@ -52,11 +52,12 @@ export const PROJECTS = [
        acento de cada artista —el lima de Amplax— vive dentro de su ficha,
        nunca acá: esta placa habla por la sección, no por el roster. */
     accent: '#FF1B8D',
-    /* Arte propio y no la foto de un artista: una cara acá convertiría la
-       tarjeta de la sección en la ficha de esa persona. Es un escenario vacío
-       con los cañones encendidos, pintado en el magenta de la sección. Lo
-       genera `scripts/build-artistas-card.mjs`. */
-    image: '/images/bg/artistas.jpg',
+    /* El estudio por dentro: cámara, monitores, sala y set encendidos. Es un
+       collage vertical (3:4) y se muestra entero: recortarlo a la caja
+       horizontal de la home partía las tres escenas. El original está en
+       representaciondeartistas.png, sin versionar. */
+    image: '/images/artistas/representacion.webp',
+    imageRatio: '3 / 4',
   },
   {
     id: 'monolito',
