@@ -5,6 +5,8 @@ import Footer from "../components/layout/Footer";
 import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
+import OrbitaRoster from "./OrbitaRoster";
+import { datosOrbita } from "./orbita";
 import "./artistas.css";
 import { whatsapp } from "../lib/contacto";
 
@@ -119,6 +121,9 @@ export default function ArtistasPage() {
               medir.
             </p>
           </div>
+
+          {/* El roster en órbita alrededor de quien está al frente */}
+          <OrbitaRoster datos={datosOrbita()} />
         </section>
 
         <section className="art-oficios-sec">
@@ -184,7 +189,7 @@ export default function ArtistasPage() {
               </FichaViva>
             ))}
 
-            <div className="art-sumate">
+            <div className="art-sumate" id="sumate">
               <h2>El roster está abierto</h2>
               <p>
                 Trabajamos con pocos artistas a la vez porque cada uno lleva
