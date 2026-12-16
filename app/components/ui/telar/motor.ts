@@ -72,7 +72,7 @@ function latticeRadius(x: number): number {
   return R_NECK;
 }
 
-export type QualityName = 'low' | 'medium' | 'high';
+export type QualityName = 'min' | 'low' | 'medium' | 'high';
 
 interface QualityProfile {
   threads: number;
@@ -86,8 +86,14 @@ interface QualityProfile {
   msaa: number;
 }
 
+/**
+ * 'min' y 'low' son los de fondo: menos hilos y muestras (el cálculo por
+ * cuadro escala con hilos × muestras) y DPR tope bajo, porque el costo real
+ * está en el relleno de la pasada de post a pantalla completa.
+ */
 const QUALITY: Record<QualityName, QualityProfile> = {
-  low: { threads: 1500, heroes: 220, samples: 160, sparks: 900, dust: 1800, embers: 380, stars: 1200, maxDpr: 1.25, msaa: 2 },
+  min: { threads: 900, heroes: 150, samples: 112, sparks: 420, dust: 800, embers: 200, stars: 700, maxDpr: 1, msaa: 0 },
+  low: { threads: 1400, heroes: 210, samples: 128, sparks: 700, dust: 1400, embers: 300, stars: 900, maxDpr: 1.25, msaa: 2 },
   medium: { threads: 2600, heroes: 330, samples: 192, sparks: 1600, dust: 3200, embers: 650, stars: 1800, maxDpr: 1.6, msaa: 4 },
   high: { threads: 3800, heroes: 440, samples: 256, sparks: 2400, dust: 4800, embers: 900, stars: 2400, maxDpr: 2, msaa: 4 },
 };
@@ -2183,7 +2189,7 @@ uniform float uDecay;
 uniform float uWeight;
 uniform float uMaskRadius;
 varying vec2 vUv;
-#define SAMPLES 48
+#define SAMPLES 32
 void main() {
   vec2 uv = vUv;
   vec2 delta = (uv - uLight) * uDensity / float(SAMPLES);
@@ -2341,7 +2347,7 @@ interface CinematicSettings {
   vignette: number;
 }
 
-const MIPS = 6;
+const MIPS = 5;
 
 const rt = () =>
   new THREE.WebGLRenderTarget(1, 1, {
@@ -2654,6 +2660,8 @@ export class LoomEngine {
   private width = 1;
   private height = 1;
   private spinAngle = 0;
+  /** Último escalón del ajuste: medio ritmo de cuadros, para no trabar la página. */
+  private halfRate = false;
   private surgeAt = -100;
 
   private readonly pointer = {
@@ -2699,7 +2707,7 @@ export class LoomEngine {
 
     // --- world
     this.palette = createPaletteTexture();
-    this.nebula = bakeNebula(this.renderer, quality === 'low' ? 512 : 1024);
+    this.nebula = bakeNebula(this.renderer, quality === 'min' || quality === 'low' ? 512 : 1024);
     this.scene.background = this.nebula.background;
     this.scene.backgroundIntensity = 1;
     this.scene.environment = this.nebula.environment;
@@ -2770,13 +2778,19 @@ export class LoomEngine {
     if (this.running) return;
     this.running = true;
     this.last = performance.now();
+    let pendiente = 0;
+    let par = false;
     const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
       const raw = Math.max(0, (now - this.last) / 1000);
       this.last = now;
-      this.frame(Math.min(0.05, raw));
-      this.measure(raw);
+      pendiente += raw;
+      par = !par;
+      if (this.halfRate && par) return;
+      this.frame(Math.min(0.1, pendiente));
+      this.measure(pendiente);
+      pendiente = 0;
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -2947,23 +2961,30 @@ export class LoomEngine {
       pf.fpsAcc = 0;
       pf.fpsFrames = 0;
     }
-    if (document.visibilityState !== 'visible' || raw > 0.1 || raw <= 0) {
+    if (document.visibilityState !== 'visible' || raw <= 0) {
       pf.frames = 0;
       return;
     }
+    if (raw > 1) return; // a stall (GC, tab switch), not what the scene costs
     pf.ema += (raw - pf.ema) * 0.05;
     pf.frames++;
-    if (this.introTime < 3 || pf.frames < 90 || this.time - pf.lastAdapt < 3) return;
+    // reacts fast: a background must never make the page stutter
+    const now = performance.now() / 1000;
+    if (pf.frames < (pf.ema > 1 / 15 ? 8 : 30) || now - pf.lastAdapt < 1.2) return;
     const maxDpr = Math.min(window.devicePixelRatio || 1, this.profile.maxDpr, pf.ceiling);
-    if (pf.ema > 1 / 45 && this.dpr > 0.75) {
+    const budget = this.halfRate ? 1 / 26 : 1 / 50;
+    if (pf.ema > budget && this.dpr > 0.5) {
       pf.ceiling = this.dpr - 0.25; // never climb back to a level that was too slow
-      this.dpr = Math.max(0.75, this.dpr - 0.25);
-    } else if (pf.ema < 1 / 58 && this.dpr < maxDpr && this.time - pf.lastAdapt > 8) {
+      this.dpr = Math.max(0.5, this.dpr - 0.25);
+    } else if (pf.ema > budget && !this.halfRate) {
+      this.halfRate = true;
+      pf.ema = 1 / 30;
+    } else if (!this.halfRate && pf.ema < 1 / 58 && this.dpr < maxDpr && now - pf.lastAdapt > 8) {
       this.dpr = Math.min(maxDpr, this.dpr + 0.25);
     } else {
       return;
     }
-    pf.lastAdapt = this.time;
+    pf.lastAdapt = now;
     pf.frames = 0;
     this.applyPixelRatio();
   }
@@ -3040,8 +3061,8 @@ export function isSoftwareRenderer(): boolean {
 }
 
 export function pickQuality(software: boolean): QualityName {
-  if (software) return 'low';
+  if (software) return 'min';
   const cores = navigator.hardwareConcurrency || 4;
-  if (window.matchMedia('(pointer: coarse)').matches) return cores >= 8 ? 'medium' : 'low';
-  return cores >= 8 ? 'high' : 'medium';
+  if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760) return 'min';
+  return cores >= 8 ? 'low' : 'min';
 }

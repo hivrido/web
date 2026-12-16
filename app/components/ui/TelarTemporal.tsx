@@ -12,11 +12,15 @@ import type { LoomSettings } from "./telar/motor";
  * paso y un clic que no cae en un link o un botón manda una oleada de luz.
  *
  * Presupuesto:
- *  - three y el motor llegan con import() recién al montar, fuera del bundle
- *    inicial: la página pinta primero su texto.
- *  - Como mucho calidad media: es un fondo, no la página.
- *  - Corre solo mientras la sección está en pantalla, y la resolución baja
- *    sola si los cuadros no alcanzan.
+ *  - three y el motor llegan con import() cuando el navegador queda libre,
+ *    fuera del bundle inicial: la página pinta y responde primero.
+ *  - Los shaders se compilan en paralelo (compileAsync) antes del primer
+ *    cuadro, así el arranque no congela el hilo principal.
+ *  - Perfiles de fondo ('min' en celular y equipos chicos, 'low' en el
+ *    resto): es un fondo, no la página.
+ *  - Corre solo mientras la sección está en pantalla. Si los cuadros no
+ *    alcanzan baja la resolución y, como último escalón, dibuja a medio
+ *    ritmo: nunca traba el scroll.
  *  - Con "reducir movimiento" se dibuja un único cuadro ya encendido.
  *  - Sin WebGL2 queda el fondo de la sección, sin error.
  */
@@ -40,43 +44,54 @@ export default function TelarTemporal({ className = "" }: { className?: string }
     let vivo = true;
     let limpiar = () => {};
 
-    import("./telar/motor").then(({ LoomEngine, INTRO, isSoftwareRenderer, pickQuality }) => {
+    const arrancar = async () => {
+      const { LoomEngine, INTRO, isSoftwareRenderer, pickQuality } = await import("./telar/motor");
       if (!vivo) return;
       const software = isSoftwareRenderer();
       const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const calidad = pickQuality(software);
 
       let motor: InstanceType<typeof LoomEngine>;
       try {
         motor = new LoomEngine(stage, {
-          quality: calidad === "high" ? "medium" : calidad,
+          quality: pickQuality(software),
           settings: AJUSTES,
           eventTarget: seccion,
         });
       } catch {
-        return;
+        return; // sin WebGL2: queda el fondo de la sección
       }
+      let io: IntersectionObserver | null = null;
+      limpiar = () => {
+        io?.disconnect();
+        motor.dispose();
+        motor.renderer.forceContextLoss();
+      };
+
       // A pocos cuadros por segundo la intro quedaría un minuto en negro.
       if (software || quieto) motor.seek(4, INTRO.settle);
-      stage.dataset.listo = "";
 
-      let io: IntersectionObserver | null = null;
+      await motor.renderer.compileAsync(motor.scene, motor.camera).catch(() => {});
+      if (!vivo) return;
+
       if (quieto) {
         motor.renderOnce();
       } else {
         io = new IntersectionObserver(([e]) => (e.isIntersecting ? motor.start() : motor.stop()));
         io.observe(stage);
       }
+      stage.dataset.listo = "";
+    };
 
-      limpiar = () => {
-        io?.disconnect();
-        motor.dispose();
-        motor.renderer.forceContextLoss();
-      };
-    });
+    // Arranca con el navegador libre, nunca en medio de la carga de la página.
+    const conIdle = typeof window.requestIdleCallback === "function";
+    const espera = conIdle
+      ? window.requestIdleCallback(() => void arrancar(), { timeout: 2500 })
+      : window.setTimeout(() => void arrancar(), 600);
 
     return () => {
       vivo = false;
+      if (conIdle) window.cancelIdleCallback(espera);
+      else window.clearTimeout(espera);
       limpiar();
     };
   }, []);
