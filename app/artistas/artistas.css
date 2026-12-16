@@ -1504,7 +1504,36 @@ html:has(.art-page) body {
    ───────────────────────────────────────────────────────────────────────── */
 
 .art-index-hero {
+  position: relative;
+  isolation: isolate;
   padding: clamp(50px, 10vw, 110px) 0 clamp(40px, 7vw, 76px);
+}
+
+/* El telar temporal detrás del título. Cubre el bloque de texto y la boca de
+   la órbita, y se funde arriba con el header y abajo con el fondo vivo: no es
+   un rectángulo pegado, es la misma noche con hilos encendidos. La veladura
+   de la izquierda sostiene la lectura del título y la bajada. */
+.telar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(100%, clamp(620px, 72vw, 1080px));
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 62%, transparent 100%);
+  pointer-events: none;
+}
+.telar[data-listo] { opacity: 1; }
+.telar > canvas { display: block; width: 100%; height: 100%; }
+.telar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(8, 6, 16, 0.72) 0%, rgba(8, 6, 16, 0.4) 38%, transparent 66%);
+}
+@media (max-width: 700px) {
+  .telar::after { background: rgba(8, 6, 16, 0.5); }
 }
 
 .art-index-titulo {

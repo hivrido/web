@@ -6,6 +6,7 @@ import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
 import OrbitaRoster from "./OrbitaRoster";
+import TelarTemporal from "../components/ui/TelarTemporal";
 import { datosOrbita } from "./orbita";
 import "./artistas.css";
 import { whatsapp } from "../lib/contacto";
@@ -108,6 +109,9 @@ export default function ArtistasPage() {
         <FondoVivo />
 
         <section className="art-index-hero">
+          {/* Los hilos de luz detrás del título: el puntero los aparta */}
+          <TelarTemporal />
+
           <div className="art-wrap">
             <p className="art-eyebrow">Roster · Hivrido</p>
 
