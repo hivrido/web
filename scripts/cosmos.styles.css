@@ -1010,7 +1010,7 @@ body.live #hud { opacity: 1; }
   box-shadow: 0 4px 20px rgba(8, 210, 143, .45);
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.wa-btn.lumen-pulso .wa-icon,
+.wa-btn:hover .wa-icon,
 .wa-btn:focus-visible .wa-icon {
   transform: scale(1.08);
   box-shadow: 0 6px 28px rgba(8, 210, 143, .65);

@@ -282,7 +282,7 @@ function Colmena() {
             const x = OC + ORBITA * Math.cos(ang), y = OC + ORBITA * Math.sin(ang);
             return (
               <g key={a.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-                <g className="hh-col-nodo" role="button" tabIndex={0} aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
+                <g className="hh-col-nodo" role="button" tabIndex={0} data-lumen="off" aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
                   <circle r={NODO * 2.5} className="hh-col-nodo-aura" />
                   <polygon points={hexagono(0, 0, NODO * 1.52)} className="hh-col-nodo-eco" />
                   <polygon points={hexagono(0, 0, NODO)} className="hh-col-nodo-hex" />

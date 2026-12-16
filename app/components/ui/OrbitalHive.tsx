@@ -170,6 +170,7 @@ export default function OrbitalHive() {
                  dentro de un svg role="img": invisible para el teclado. */
               role="button"
               tabIndex={0}
+              data-lumen="off"
               aria-pressed={isSel}
               aria-label={`Agente de ${agent.label}`}
               className="orb-node"

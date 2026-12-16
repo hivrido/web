@@ -5,7 +5,7 @@ import WaGeneral from "./WaGeneral";
 /** Botón flotante de WhatsApp. El mensaje dice desde qué sección se escribe. */
 export default function WhatsAppBtn() {
   return (
-    <WaGeneral lugar="el botón de WhatsApp" title="Hablemos por WhatsApp" className="wa-btn" aria-label="Escribinos por WhatsApp (abre en otra pestaña)">
+    <WaGeneral lugar="el botón de WhatsApp" title="Hablemos por WhatsApp" className="wa-btn" data-lumen="off" aria-label="Escribinos por WhatsApp (abre en otra pestaña)">
       <span className="wa-ring wa-ring-1" aria-hidden="true" />
       <span className="wa-ring wa-ring-2" aria-hidden="true" />
       <span className="wa-icon">
