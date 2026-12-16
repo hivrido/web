@@ -1754,34 +1754,46 @@ html:has(.art-page) body {
 .art-oficio > h3 { translate: 0 0 30px; }
 .art-oficio > p { translate: 0 0 14px; }
 
-/* El cuadro del dibujo: un visor hundido en la tarjeta */
+/* El dibujo es el fondo de la tarjeta, como en las fichas del anillo de la
+   home: grande, a la derecha y apagado detrás del texto. Una veladura desde
+   la izquierda sostiene la lectura; con el puntero encima se enciende. */
 .art-oficio-visual {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  right: -8%;
+  height: 92%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
   display: grid;
   place-items: center;
-  width: clamp(88px, 10vw, 116px);
-  aspect-ratio: 1;
-  margin-bottom: 20px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--art-acento) 30%, var(--art-linea));
-  background:
-    radial-gradient(80% 80% at 50% 30%, color-mix(in srgb, var(--art-acento) 22%, transparent), transparent 70%),
-    rgba(6, 5, 12, 0.75);
-  box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.8),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 30px -12px var(--art-acento);
   color: var(--art-acento);
-  translate: 0 0 40px;
-  transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  opacity: 0.4;
+  transition: opacity 0.5s ease, scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.art-oficio:hover .art-oficio-visual { translate: 0 0 56px; scale: 1.04; }
+.art-oficio-visual::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--art-acento) 22%, transparent), transparent);
+}
+.art-oficio-fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9, 8, 16, 0.86) 0%, rgba(9, 8, 16, 0.62) 48%, transparent 82%);
+}
+.art-oficio:hover .art-oficio-visual { opacity: 0.72; scale: 1.05; }
 .ofi-svg {
-  width: 78%;
-  height: 78%;
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--art-acento) 60%, transparent));
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--art-acento) 70%, transparent));
+}
+@media (max-width: 600px) {
+  .art-oficio-visual { height: 70%; top: 32%; right: -12%; opacity: 0.3; }
 }
 
 /* ─── Los dibujos de los oficios (OficioIcono.tsx) ─── */
@@ -1881,12 +1893,11 @@ html:has(.art-page) body {
   from { opacity: 0; transform: translateY(10px) scale(0.6); }
   to { opacity: 1; transform: none; }
 }
-.rv-on .art-oficio-marco:not(.is-visto) .art-oficio-visual { opacity: 0; }
-.rv-on .art-oficio-marco.is-visto .art-oficio-visual {
-  animation: rvVisor 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--rv-d, 0ms) + 380ms) both;
+.rv-on .art-oficio-marco.is-visto .art-oficio-visual .ofi-svg {
+  animation: rvVisor 1.4s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--rv-d, 0ms) + 300ms) both;
 }
 @keyframes rvVisor {
-  from { opacity: 0; transform: rotateY(-70deg) scale(0.7); }
+  from { opacity: 0; transform: scale(0.6) rotate(-20deg); }
   to { opacity: 1; transform: none; }
 }
 

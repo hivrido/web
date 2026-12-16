@@ -165,11 +165,11 @@ export default function ArtistasPage() {
                     {/* El fondo recorta lo que sobresale; la tarjeta no puede
                         llevar overflow:hidden porque aplanaría sus capas 3D. */}
                     <span className="art-oficio-fondo" aria-hidden>
+                      <span className="art-oficio-visual">
+                        <OficioIcono tipo={o.icono} />
+                      </span>
                       <span className="art-oficio-luz" />
                       <span className="art-oficio-num">{String(i + 1).padStart(2, "0")}</span>
-                    </span>
-                    <span className="art-oficio-visual" aria-hidden>
-                      <OficioIcono tipo={o.icono} />
                     </span>
                     <h3 data-rv="titulo">{o.titulo}</h3>
                     <p>{o.texto}</p>
