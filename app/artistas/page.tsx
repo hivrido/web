@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
@@ -6,6 +7,8 @@ import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
 import OrbitaRoster from "./OrbitaRoster";
+import OficioIcono, { type Oficio } from "./OficioIcono";
+import Revelar from "./Revelar";
 import TelarTemporal from "../components/ui/TelarTemporal";
 import { datosOrbita } from "./orbita";
 import "./artistas.css";
@@ -38,33 +41,38 @@ const WA =
  * La lista cierra abierta a propósito: los oficios no son cuatro, y una
  * grilla que finge cubrirlos todos miente igual que una que deja gente afuera.
  */
-const OFICIOS = [
+const OFICIOS: { titulo: string; texto: string; tags: string[]; icono: Oficio }[] = [
   {
     titulo: "Músicos y cantantes",
+    icono: "musica",
     texto:
       "Estudio de producción musical: preproducción, grabación, mezcla y máster. Y después lo que decide si el tema existe o no —que se escuche—: entra a las plataformas de streaming del momento con arte de tapa, visualizer y un lanzamiento armado detrás, no un archivo subido un martes.",
     tags: ["Estudio", "Mezcla y máster", "Distribución", "Lanzamiento"],
   },
   {
     titulo: "Actores y actrices",
+    icono: "actuacion",
     texto:
       "Teatro, obras, series y películas. Te movemos donde se reparte el trabajo: castings, producciones propias y ajenas, y el material con el que te presentás —reel, book y ficha— hecho para que del otro lado digan que sí antes de terminar de verlo.",
     tags: ["Casting", "Teatro", "Series y cine", "Reel y book"],
   },
   {
     titulo: "Creadores y youtubers",
+    icono: "viaje",
     texto:
       "Viajes y locaciones. Un canal se gasta filmando siempre en el mismo cuarto: producimos salidas, conseguimos los lugares y viajamos con equipo propio para que cada video tenga un escenario que tu audiencia todavía no vio.",
     tags: ["Locaciones", "Viajes", "Producción", "Cámara"],
   },
   {
     titulo: "Streamers",
+    icono: "stream",
     texto:
       "Lo que haga falta. Setup, escena, arte de canal, overlays y los clips que convierten cuatro horas de directo en una semana de contenido. Un vivo no se puede parar a resolver problemas: los resolvemos antes de que salgas al aire.",
     tags: ["Setup", "Arte de canal", "Clips", "Soporte"],
   },
   {
     titulo: "Y lo que no esté en esta lista",
+    icono: "medida",
     texto:
       "Bailarines, modelos, humoristas, artistas visuales. La lista no se cierra acá porque los oficios tampoco: si el tuyo no está, el criterio es el mismo de siempre —qué necesita para que lo que hacés se vea, se contrate y se pague—. Eso es lo que armamos.",
     tags: ["A medida"],
@@ -107,6 +115,7 @@ export default function ArtistasPage() {
 
       <main className="art-page">
         <FondoVivo />
+        <Revelar />
 
         <section className="art-index-hero">
           {/* Los hilos de luz detrás del título: el puntero los aparta */}
@@ -132,9 +141,9 @@ export default function ArtistasPage() {
 
         <section className="art-oficios-sec">
           <div className="art-wrap">
-            <p className="art-eyebrow">Qué ponemos</p>
-            <h2 className="art-h2">Cada oficio pide otra cosa</h2>
-            <p className="art-oficios-lead">
+            <p className="art-eyebrow" data-rv="sube">Qué ponemos</p>
+            <h2 className="art-h2" data-rv="titulo">Cada oficio pide otra cosa</h2>
+            <p className="art-oficios-lead" data-rv="sube" style={{ "--rv-d": "160ms" } as CSSProperties}>
               Un músico no necesita lo mismo que una actriz, y una streamer no
               necesita lo mismo que ninguno de los dos. Por eso no hay un
               paquete: hay una estructura que se arma alrededor de lo que tu
@@ -142,18 +151,36 @@ export default function ArtistasPage() {
             </p>
 
             <div className="art-oficios">
+              {/* El marco entra al desplazar; la tarjeta de adentro se inclina
+                  hacia el puntero. Van separados porque los dos mueven
+                  `transform` y en un mismo elemento uno pisaría al otro. */}
               {OFICIOS.map((o, i) => (
-                <article className="art-oficio" key={o.titulo}>
-                  <span className="art-oficio-num" aria-hidden>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{o.titulo}</h3>
-                  <p>{o.texto}</p>
-                  <span className="art-oficio-tags">
-                    {o.tags.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </span>
+                <article
+                  className="art-oficio-marco"
+                  key={o.titulo}
+                  data-rv="carta"
+                  style={{ "--rv-d": `${(i % 2) * 140}ms` } as CSSProperties}
+                >
+                  <div className="art-oficio" data-relieve>
+                    {/* El fondo recorta lo que sobresale; la tarjeta no puede
+                        llevar overflow:hidden porque aplanaría sus capas 3D. */}
+                    <span className="art-oficio-fondo" aria-hidden>
+                      <span className="art-oficio-luz" />
+                      <span className="art-oficio-num">{String(i + 1).padStart(2, "0")}</span>
+                    </span>
+                    <span className="art-oficio-visual" aria-hidden>
+                      <OficioIcono tipo={o.icono} />
+                    </span>
+                    <h3 data-rv="titulo">{o.titulo}</h3>
+                    <p>{o.texto}</p>
+                    <span className="art-oficio-tags">
+                      {o.tags.map((t, j) => (
+                        <span key={t} style={{ "--i": j } as CSSProperties}>
+                          {t}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
                 </article>
               ))}
             </div>
@@ -171,7 +198,7 @@ export default function ArtistasPage() {
                 style={estiloAcento(a)}
               >
                 <span className="art-ficha-alias">{a.alias}</span>
-                <h2 className="art-ficha-nombre">{a.nombre}</h2>
+                <h2 className="art-ficha-nombre" data-rv="titulo">{a.nombre}</h2>
                 <p className="art-ficha-tagline">{a.tagline}</p>
 
                 <div className="art-ficha-pie">
@@ -193,8 +220,8 @@ export default function ArtistasPage() {
               </FichaViva>
             ))}
 
-            <div className="art-sumate" id="sumate">
-              <h2>El roster está abierto</h2>
+            <div className="art-sumate" id="sumate" data-rv="carta">
+              <h2 data-rv="titulo">El roster está abierto</h2>
               <p>
                 Trabajamos con pocos artistas a la vez porque cada uno lleva
                 dirección, producción y pauta propias. Si tenés una audiencia que
