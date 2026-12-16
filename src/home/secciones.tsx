@@ -416,6 +416,14 @@ function Play() {
           Ver el catálogo {flecha}
         </a>
       </header>
+      <div className="hh-play-carril" data-carril>
+      {/* Con mouse la rueda no desliza en horizontal: las flechas lo hacen (cliente.ts) */}
+      <button type="button" className="hh-play-flecha is-prev" data-carril-paso="-1" aria-label="Películas anteriores" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" className="hh-play-flecha is-next" data-carril-paso="1" aria-label="Películas siguientes" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
       <ol className="hh-play-fila" data-rv>
         {SELECTION.map((t, i) => (
           <li key={t.id} style={{ "--i": i } as Vars}>
@@ -435,6 +443,7 @@ function Play() {
           </li>
         ))}
       </ol>
+      </div>
     </section>
   );
 }

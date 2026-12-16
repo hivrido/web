@@ -221,6 +221,37 @@ document.querySelectorAll<HTMLElement>(".hh .hive").forEach((el) =>
   montar3D(el, async () => (await import("../../app/components/immersive/hive-gl")).createHive as unknown as Crear),
 );
 
+/* ── Selección Hivrido: flechas para el mouse ──
+   En táctil la fila se desliza con el dedo; con mouse la rueda es vertical y
+   la fila no se movía. Las flechas aparecen solo con puntero fino y si la
+   fila desborda; en cada punta se apaga la que ya no lleva a nada. */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll<HTMLElement>("[data-carril]").forEach((carril) => {
+    const fila = carril.querySelector<HTMLElement>("ol")!;
+    const flechas = [...carril.querySelectorAll<HTMLButtonElement>("[data-carril-paso]")];
+    const marcar = () => {
+      const sobra = fila.scrollWidth - fila.clientWidth > 4;
+      for (const b of flechas) {
+        b.hidden = !sobra;
+        const tope = Number(b.dataset.carrilPaso) < 0 ? fila.scrollLeft <= 4 : fila.scrollLeft >= fila.scrollWidth - fila.clientWidth - 4;
+        b.toggleAttribute("data-tope", tope);
+      }
+    };
+    for (const b of flechas) {
+      b.addEventListener("click", () => {
+        const item = fila.querySelector("li");
+        const paso = item ? item.getBoundingClientRect().width + parseFloat(getComputedStyle(fila).columnGap || "0") : fila.clientWidth * 0.8;
+        /* De a tantas como entren enteras, mínimo una */
+        const n = Math.max(1, Math.floor(fila.clientWidth / paso));
+        fila.scrollBy({ left: Number(b.dataset.carrilPaso) * paso * n, behavior: quieto ? "auto" : "smooth" });
+      });
+    }
+    fila.addEventListener("scroll", marcar, { passive: true });
+    new ResizeObserver(marcar).observe(fila);
+    marcar();
+  });
+}
+
 /* ── Volver al anillo ──
    Los enlaces van a #arriba, que sin JavaScript igual funciona; acá el viaje
    es suave y no deja el ancla en la dirección. */

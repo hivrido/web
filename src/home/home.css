@@ -482,10 +482,25 @@
 /* ── PLAY ── */
 .hh-play { padding: clamp(70px, 10vw, 140px) var(--hh-pad); background: linear-gradient(180deg, transparent, rgba(201, 168, 76, 0.05) 40%, transparent); border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .hh-play-fila {
-  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(250px, 30vw, 420px); gap: clamp(14px, 2vw, 26px);
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--hh-col); gap: clamp(14px, 2vw, 26px);
   overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 18px; scrollbar-width: thin; scrollbar-color: rgba(232, 201, 122, 0.4) transparent;
 }
 .hh-play-fila li { scroll-snap-align: start; }
+.hh-play-carril { position: relative; --hh-col: clamp(250px, 30vw, 420px); }
+/* Centradas en el afiche (16:9), no en la fila: debajo van título y género */
+.hh-play-flecha {
+  position: absolute; z-index: 2; top: calc(6px + var(--hh-col) * 9 / 32); translate: 0 -50%;
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  color: var(--hh-oro); background: rgba(10, 8, 16, 0.72); backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px rgba(232, 201, 122, 0.45) inset, 0 18px 36px -18px #000;
+  cursor: pointer; transition: opacity 0.35s, transform 0.35s var(--hh-ease), box-shadow 0.35s;
+}
+.hh-play-flecha.is-prev { left: -10px; }
+.hh-play-flecha.is-next { right: -10px; }
+.hh-play-flecha:hover { transform: scale(1.08); box-shadow: 0 0 0 1px rgba(232, 201, 122, 0.85) inset, 0 0 32px -8px var(--hh-oro), 0 18px 36px -18px #000; }
+.hh-play-flecha:focus-visible { outline: 2px solid var(--hh-oro); outline-offset: 3px; }
+.hh-play-flecha[data-tope] { opacity: 0; pointer-events: none; }
+.hh-play-flecha[hidden] { display: none; }
 .hh-poster { position: relative; display: grid; gap: 4px; }
 .hh-poster-img {
   position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
