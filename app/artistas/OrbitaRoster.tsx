@@ -24,6 +24,7 @@ const ALTO = 840;
 const R = 330; // radio del anillo
 const PASO = 3.4; // grados por tira: menos tiras se ven facetadas
 const VUELTA = 44; // segundos por vuelta
+const TURNO = 6.5; // segundos de cada retrato al frente
 const FILAS = [
   { y: -62, alto: 60, arco: 38 }, // fichas, primera fila
   { y: 14, alto: 60, arco: 38 }, // fichas, segunda fila
@@ -76,6 +77,27 @@ export default function OrbitaRoster({ datos }: { datos: OrbitaDatos }) {
   const [frente, setFrente] = useState(0);
   const prota = datos.protagonistas[frente];
 
+  /* El centro rota solo: arranca por uno al azar y cambia cada TURNO
+     segundos, mientras se ve. El primer render es el 0 en servidor y
+     cliente; el azar entra recién en el efecto, sin romper la hidratación. */
+  useEffect(() => {
+    const n = datos.protagonistas.length;
+    if (n < 2) return;
+    const azar = requestAnimationFrame(() => setFrente(Math.floor(Math.random() * n)));
+    let reloj = 0;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(reloj);
+      if (e.isIntersecting && !quieto) reloj = window.setInterval(() => setFrente((f) => (f + 1) % n), TURNO * 1000);
+    });
+    io.observe(raiz.current!);
+    return () => {
+      cancelAnimationFrame(azar);
+      clearInterval(reloj);
+      io.disconnect();
+    };
+  }, [datos]);
+
   /* El escenario, escalado al ancho */
   useLayoutEffect(() => {
     const el = raiz.current!;
@@ -118,11 +140,8 @@ export default function OrbitaRoster({ datos }: { datos: OrbitaDatos }) {
       return { nodo, phi: p.phi, prota: p.prota, atras: null as boolean | null };
     });
 
-    let actual = 0;
     const ubicar = (a: number) => {
       spin.style.transform = `rotateY(${a.toFixed(2)}deg)`;
-      let mejor = -1;
-      let menor = 1e9;
       for (const p of lista) {
         const ang = (((p.phi + a) % 360) + 540) % 360 - 180; // -180..180, 0 = de frente
         const atras = Math.cos(ang * rad) < 0.02;
@@ -130,15 +149,6 @@ export default function OrbitaRoster({ datos }: { datos: OrbitaDatos }) {
           p.atras = atras;
           p.nodo.classList.toggle("is-atras", atras);
         }
-        if (p.prota >= 0 && Math.abs(ang) < menor) {
-          menor = Math.abs(ang);
-          mejor = p.prota;
-        }
-      }
-      /* Pasa al centro cuando su ficha está casi de frente */
-      if (mejor >= 0 && menor < 14 && mejor !== actual) {
-        actual = mejor;
-        setFrente(mejor);
       }
     };
 
@@ -210,7 +220,7 @@ export default function OrbitaRoster({ datos }: { datos: OrbitaDatos }) {
               {datos.protagonistas.map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  key={p.slug}
+                  key={p.img}
                   src={p.img}
                   alt=""
                   className={i === frente ? "is-frente" : undefined}
@@ -246,7 +256,9 @@ export default function OrbitaRoster({ datos }: { datos: OrbitaDatos }) {
         <div className="orb-tarjeta is-der">
           <div className="orb-flota">
             <span className="orb-caras" aria-hidden="true">
-              {datos.protagonistas.map((p) => (
+              {datos.protagonistas
+                .filter((p, i, t) => t.findIndex((q) => q.slug === p.slug) === i)
+                .map((p) => (
                 <i key={p.slug} style={{ backgroundImage: `url(${p.img})`, "--c": p.hex } as CSSProperties} />
               ))}
               <i className="is-mas">+</i>

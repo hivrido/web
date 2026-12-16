@@ -48,7 +48,10 @@ const pendientes = [];
 
 for (const { src, tam } of lista) {
   const { ancho, calidad } = TAMANOS[tam];
-  const dst = path.join(salida, src.replace("/", "-"));
+  /* Una misma foto puede ir al centro y al anillo: el retrato lleva sufijo
+     para que los dos tamaños no se pisen. Mismo nombre que arma orbita.ts. */
+  const nombre = src.replace("/", "-").replace(/\.webp$/, tam === "retrato" ? "-retrato.webp" : ".webp");
+  const dst = path.join(salida, nombre);
   const clave = `${src}@${ancho}q${calidad}`;
   const hash = await sha(path.join(fuente, src));
   nuevo[clave] = hash;
