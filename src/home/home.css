@@ -581,13 +581,72 @@
 .hh-pie-mapa a { font-size: 14px; color: rgba(242, 240, 247, 0.72); transition: color 0.25s; justify-self: start; }
 .hh-pie-mapa a:hover { color: var(--hh-oro); }
 .hh-pie-rot { margin-bottom: 4px; font-family: var(--hh-disp); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--hh-tenue); }
+.hh-pie-in, .hh-pie-base { position: relative; z-index: 1; }
+
+/* ── El haz del pie ──
+   Una franja de luz diagonal que deriva sola, se inclina hacia el puntero y
+   atraviesa las letras de HIVRIDO; el puntero lleva además un brillo que las
+   enciende al pasar. cliente.ts escribe en el pie: --pb (dónde cruza el haz,
+   en % del pie), --ppx/--ppy (el puntero, px del pie) y --pg (cuánto brilla).
+
+   Cada letra pinta un fondo del tamaño del pie, corrido por su propia
+   posición (--lx/--ly): así el haz de las letras y el del fondo son la misma
+   franja, alineada al píxel. Mismo ángulo y mismos % en los dos. */
+.hh-pie {
+  --pb: 58%; --ppx: 50%; --ppy: 50%; --pg: 0;
+  --pie-w: 100%; --pie-h: 100%; --pie-top: 0px; --pie-bot: 100%;
+}
+.hh-pie-haz { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hh-pie-haz::before {
+  content: ""; position: absolute; inset: 0; filter: blur(18px);
+  background:
+    linear-gradient(118deg, transparent calc(var(--pb) - 11%), rgba(124, 58, 237, 0.12) calc(var(--pb) - 5%), rgba(167, 139, 250, 0.3) var(--pb), rgba(232, 201, 122, 0.07) calc(var(--pb) + 4%), transparent calc(var(--pb) + 9%)),
+    linear-gradient(118deg, transparent calc(var(--pb) - 34%), rgba(124, 58, 237, 0.1) calc(var(--pb) - 27%), transparent calc(var(--pb) - 20%));
+}
+.hh-pie-haz::after {
+  content: ""; position: absolute; inset: 0; opacity: var(--pg);
+  background: radial-gradient(circle 26vw at var(--ppx) var(--ppy), rgba(167, 139, 250, 0.14), transparent 70%);
+}
+/* El filo de arriba, más vivo donde lo cruza el haz */
+.hh-pie-filo {
+  position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.08), rgba(232, 201, 122, 0.55) var(--pb), rgba(167, 139, 250, 0.08));
+}
 .hh-pie-agua {
-  margin: clamp(30px, 5vw, 60px) 0 0; text-align: center;
+  position: relative; z-index: 1;
+  margin: clamp(30px, 5vw, 60px) 0 0; text-align: center; white-space: nowrap;
   font-family: var(--hh-disp); font-weight: 900; font-size: clamp(3.6rem, 17vw, 16rem); line-height: 0.85; letter-spacing: 0.04em;
-  color: transparent; -webkit-text-stroke: 1px rgba(167, 139, 250, 0.22);
-  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
-  mask-image: linear-gradient(180deg, #000 30%, transparent);
-  user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+  user-select: none; -webkit-user-select: none;
+}
+.hh-pie-lw { display: inline-block; transition: translate 1.25s cubic-bezier(0.16, 0.84, 0.2, 1) calc(260ms + var(--i) * 75ms); }
+.hh-pie.is-oculto .hh-pie-lw { translate: 0 70%; }
+.hh-pie-l {
+  display: inline-block;
+  color: transparent; -webkit-text-stroke: 1px rgba(167, 139, 250, 0.24);
+  -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat;
+  background-size: var(--pie-w) var(--pie-h);
+  background-position: calc(var(--lx, 0px) * -1) calc(var(--ly, 0px) * -1);
+  background-image:
+    radial-gradient(circle 22vw at var(--ppx) var(--ppy), rgba(230, 220, 255, calc(var(--pg) * 0.8)), transparent 70%),
+    linear-gradient(118deg, transparent calc(var(--pb) - 9%), rgba(167, 139, 250, 0.5) calc(var(--pb) - 1.5%), rgba(240, 234, 255, 0.75) var(--pb), rgba(232, 201, 122, 0.32) calc(var(--pb) + 3.5%), transparent calc(var(--pb) + 8%)),
+    linear-gradient(180deg, rgba(124, 58, 237, 0.24) var(--pie-top), rgba(10, 8, 18, 0) var(--pie-bot));
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2), filter 0.4s; transform-origin: 50% 100%;
+}
+@media (hover: hover) {
+  .hh-pie-l:hover { transform: translateY(-0.045em); filter: brightness(1.35) saturate(1.1); }
+}
+.hh-pie-l.is-salto { animation: hh-pie-salto 0.75s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes hh-pie-salto {
+  18% { transform: translateY(0.02em) scale(1.06, 0.9); }
+  45% { transform: translateY(-0.14em) scale(0.97, 1.05); }
+  70% { transform: translateY(0.01em) scale(1.02, 0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-pie-lw, .hh-pie-l { transition: none; }
+  .hh-pie.is-oculto .hh-pie-lw { translate: none; }
+  .hh-pie-l.is-salto { animation: none; }
 }
 /* El padding derecho deja "Volver arriba" fuera del botón fijo de WhatsApp. */
 .hh-pie-base { display: flex; justify-content: space-between; gap: 16px; max-width: 1320px; margin: 18px auto 0; padding-right: 84px; font-size: 12px; color: var(--hh-tenue); }

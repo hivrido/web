@@ -493,7 +493,11 @@ function Portal() {
 function Pie() {
   const rutas = [...PUERTAS.filter((p) => p.href).map((p) => ({ label: p.label, href: p.href! })), ...MAS_RUTAS];
   return (
-    <footer className="hh-pie">
+    <footer className="hh-pie" data-pie>
+      {/* El haz que cruza el pie y atraviesa las letras (cliente.ts lo mueve) */}
+      <div className="hh-pie-haz" aria-hidden="true">
+        <span className="hh-pie-filo" />
+      </div>
       <div className="hh-pie-in">
         <div className="hh-pie-marca">
           <a href="#arriba" data-arriba aria-label="Hivrido, volver al anillo" className="hh-pie-logo">
@@ -523,7 +527,13 @@ function Pie() {
           </div>
         </nav>
       </div>
-      <p className="hh-pie-agua" aria-hidden="true">HIVRIDO</p>
+      <p className="hh-pie-agua" aria-hidden="true">
+        {Array.from("HIVRIDO").map((letra, i) => (
+          <span key={i} className="hh-pie-lw" style={{ "--i": i } as Vars}>
+            <span className="hh-pie-l">{letra}</span>
+          </span>
+        ))}
+      </p>
       <div className="hh-pie-base">
         <span>© 2026 Hivrido</span>
         <a href="#arriba" data-arriba>Volver arriba ↑</a>
