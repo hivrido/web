@@ -584,6 +584,11 @@ la request llegue a la app.
   estuvo en el sitemap: un link viejo vuelve a la institucional en lugar de un
   404.
 
+- **`/artistas/{nicolas,zurdosound,fasterdakill,flavia-rotela}` → `/artistas/` (302).**
+  Salieron del roster el 16/12/2026 a pedido. Temporales y no 301 a
+  propósito: si alguno vuelve, su ficha tiene que poder volver a la misma URL
+  sin que navegadores ni Google la tengan clavada en el índice.
+
 Van declaradas en las dos formas, con barra final y sin ella: el `source` se
 compara literal, y `trailingSlash: true` hace que la que circuló sea la de la
 barra.

@@ -230,6 +230,46 @@
       "source": "/contacto/",
       "destination": "/web/",
       "permanent": true
+    },
+    {
+      "source": "/artistas/nicolas",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/nicolas/",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/zurdosound",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/zurdosound/",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/fasterdakill",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/fasterdakill/",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/flavia-rotela",
+      "destination": "/artistas/",
+      "permanent": false
+    },
+    {
+      "source": "/artistas/flavia-rotela/",
+      "destination": "/artistas/",
+      "permanent": false
     }
   ],
   "headers": [

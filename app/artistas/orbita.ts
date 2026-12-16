@@ -18,19 +18,17 @@ const IMAGENES = [
   // Al centro: primeros planos con la cara al medio
   { src: "amplax/post-6.webp", tam: "retrato" },
   { src: "kareen/foto-3.webp", tam: "retrato" },
-  { src: "nicolas/img-4.webp", tam: "retrato" },
-  { src: "zurdo/post-4.webp", tam: "retrato" },
   // En el anillo
   { src: "amplax/post-4.webp", tam: "ficha" },
   { src: "kareen/foto-2.webp", tam: "ficha" },
-  { src: "nicolas/img-2.webp", tam: "ficha" },
-  { src: "zurdo/post-3.webp", tam: "ficha" },
   { src: "amplax/post-5.webp", tam: "ficha" },
   { src: "kareen/foto-6.webp", tam: "ficha" },
-  { src: "nicolas/img-5.webp", tam: "ficha" },
   { src: "amplax/post-7.webp", tam: "ficha" },
   { src: "kareen/foto-7.webp", tam: "ficha" },
-  { src: "nicolas/img-3.webp", tam: "ficha" },
+  { src: "amplax/post-1.webp", tam: "ficha" },
+  { src: "kareen/foto-1.webp", tam: "ficha" },
+  { src: "amplax/post-3.webp", tam: "ficha" },
+  { src: "kareen/foto-4.webp", tam: "ficha" },
 ];
 /* imagenes:fin */
 
@@ -38,8 +36,6 @@ const IMAGENES = [
 const CARPETA: Record<string, string> = {
   amplax: "amplax",
   kareen: "kareen-nahirr",
-  nicolas: "nicolas",
-  zurdo: "zurdosound",
 };
 
 const variante = (src: string) => `/images/artistas/orbita/${src.replace("/", "-")}`;

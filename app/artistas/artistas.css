@@ -2124,8 +2124,10 @@ html:has(.art-page) body {
   height: 100%;
   object-fit: cover;
   object-position: 50% 22%;
-  -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 42%, #000 50%, transparent 80%);
-  mask-image: radial-gradient(ellipse 56% 58% at 50% 42%, #000 50%, transparent 80%);
+  /* El fundido termina adentro de la caja por los cuatro lados: si el óvalo
+     se pasa del borde, una foto clara muestra el corte recto arriba. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 42%, transparent 78%);
+  mask-image: radial-gradient(ellipse 50% 52% at 50% 44%, #000 42%, transparent 78%);
   opacity: 0;
   scale: 1.06;
   filter: blur(8px) saturate(0.7);
