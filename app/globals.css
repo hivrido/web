@@ -696,7 +696,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   transition: background 0.3s ease, transform 0.2s ease;
   clip-path: var(--clip-bevel);
 }
-.btn-violet:hover { background: #6d28d9; transform: translateX(3px); box-shadow: 0 0 28px rgba(124,58,237,0.4), 0 0 6px rgba(201,168,76,0.15); }
+.btn-violet.lumen-pulso { background: #6d28d9; transform: translateX(3px); box-shadow: 0 0 28px rgba(124,58,237,0.4), 0 0 6px rgba(201,168,76,0.15); }
 /* .btn-outline se define una sola vez, junto al resto de los botones Fuxxia */
 
 /* ── Gold button variant ── */
@@ -719,7 +719,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   --bevel: 8px;
   clip-path: var(--clip-bevel);
 }
-.btn-gold:hover { background: var(--gold-dim); border-color: var(--gold-light); color: #fff; }
+.btn-gold.lumen-pulso { background: var(--gold-dim); border-color: var(--gold-light); color: #fff; }
 
 /* ── Gold utilities ── */
 .text-gold { color: var(--gold); }
@@ -877,7 +877,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   --bevel: 7px;
   clip-path: var(--clip-bevel);
 }
-.hero-ctrl-btn:hover { background: var(--violet); border-color: var(--violet); }
+.hero-ctrl-btn.lumen-pulso { background: var(--violet); border-color: var(--violet); }
 .hero-progress {
   position: absolute;
   bottom: 0;
@@ -1266,7 +1266,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
   clip-path: var(--clip-bevel);
 }
-.modal-cta:hover {
+.modal-cta.lumen-pulso {
   background: linear-gradient(135deg, rgba(124,58,237,0.9), rgba(124,58,237,0.6));
   box-shadow: 0 0 30px rgba(124,58,237,0.35);
   transform: translateX(4px);
@@ -1431,7 +1431,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   --bevel: 8px;
   clip-path: var(--clip-bevel);
 }
-.proj-btn-play:hover { background: var(--violet-light); border-color: var(--violet-light); transform: translateY(-2px); }
+.proj-btn-play.lumen-pulso { background: var(--violet-light); border-color: var(--violet-light); transform: translateY(-2px); }
 .proj-btn-pdf {
   display: inline-flex;
   align-items: center;
@@ -1451,7 +1451,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   --bevel: 8px;
   clip-path: var(--clip-bevel);
 }
-.proj-btn-pdf:hover { border-color: var(--gold-light); background: rgba(201,168,76,0.08); transform: translateY(-2px); }
+.proj-btn-pdf.lumen-pulso { border-color: var(--gold-light); background: rgba(201,168,76,0.08); transform: translateY(-2px); }
 
 /* Video modal */
 .proj-modal {
@@ -2029,7 +2029,7 @@ html.lenis { height: auto; }
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.wa-btn:hover .wa-icon {
+.wa-btn.lumen-pulso .wa-icon {
   transform: scale(1.08);
   box-shadow: 0 6px 28px rgba(8, 210, 143, .65);
 }
@@ -2540,13 +2540,13 @@ html.lenis { height: auto; }
   animation: beam-run 2.6s linear infinite;
   pointer-events: none;
 }
-.svc-modal-cta:hover {
+.svc-modal-cta.lumen-pulso {
   background: color-mix(in srgb, var(--violet) 26%, transparent);
   border-color: var(--violet-light);
   box-shadow: 0 0 34px -6px var(--violet);
   transform: translateY(-2px);
 }
-.svc-modal-cta:hover::after { background-position: 0 0; }
+.svc-modal-cta.lumen-pulso::after { background-position: 0 0; }
 
 @media (max-width: 600px) {
   /* Sin `align-items: flex-end`: quedaba pegado al borde inferior. Y sin
@@ -2712,11 +2712,11 @@ html.lenis { height: auto; }
   pointer-events: none;
 }
 
-.btn-primary:hover {
+.btn-primary.lumen-pulso {
   box-shadow: 0 0 28px rgba(255,10,130,0.55), 0 0 60px rgba(255,10,130,0.18);
 }
 
-.btn-primary:hover::before { left: 140%; }
+.btn-primary.lumen-pulso::before { left: 140%; }
 
 .btn-outline {
   display: inline-flex;
@@ -2752,14 +2752,14 @@ html.lenis { height: auto; }
   pointer-events: none;
 }
 
-.btn-outline:hover {
+.btn-outline.lumen-pulso {
   background: var(--violet-dim);
   border-color: rgba(255,10,130,0.5);
   color: #FF0A82;
   box-shadow: 0 0 18px rgba(255,10,130,0.12);
 }
 
-.btn-outline:hover::before { transform: scaleX(1); }
+.btn-outline.lumen-pulso::before { transform: scaleX(1); }
 
 /* ── Epic section title ── */
 .epic-title {
@@ -3092,7 +3092,7 @@ html.lenis { height: auto; }
   box-shadow: 0 0 34px rgba(124, 58, 237, 0.45);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.web-cta-btn:hover {
+.web-cta-btn.lumen-pulso {
   transform: translateY(-2px);
   box-shadow: 0 0 48px rgba(255, 27, 141, 0.5);
 }
@@ -3105,7 +3105,7 @@ html.lenis { height: auto; }
   padding-bottom: 4px;
   transition: color 0.3s ease, border-color 0.3s ease;
 }
-.web-cta-mail:hover { color: #fff; border-color: var(--violet-light); }
+.web-cta-mail.lumen-pulso { color: #fff; border-color: var(--violet-light); }
 
 @media (max-width: 640px) {
   .web-section { padding: 80px 0; }
@@ -3199,7 +3199,7 @@ html.lenis { height: auto; }
   box-shadow: 0 0 40px rgba(124, 58, 237, 0.5);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.dw-hero-btn:hover {
+.dw-hero-btn.lumen-pulso {
   transform: translateY(-2px);
   box-shadow: 0 0 56px rgba(255, 27, 141, 0.55);
 }
@@ -3787,7 +3787,7 @@ html.lenis { height: auto; }
   background: linear-gradient(135deg, #FF0A82, rgba(255, 10, 130, 0.8));
   box-shadow: 0 0 34px -10px #FF0A82;
 }
-.aih-cta-btn--solid:hover {
+.aih-cta-btn--solid.lumen-pulso {
   box-shadow: 0 0 40px -6px #FF0A82;
   transform: translateY(-2px);
 }
@@ -3850,11 +3850,11 @@ html.lenis { height: auto; }
   transition: background-position 0.8s ease;
   pointer-events: none;
 }
-.dw-hero-btn:hover::after,
-.web-cta-btn:hover::after,
-.btn-violet:hover::after,
-.proj-btn-play:hover::after,
-.aih-cta-btn--solid:hover::after { background-position: 0 0; }
+.dw-hero-btn.lumen-pulso::after,
+.web-cta-btn.lumen-pulso::after,
+.btn-violet.lumen-pulso::after,
+.proj-btn-play.lumen-pulso::after,
+.aih-cta-btn--solid.lumen-pulso::after { background-position: 0 0; }
 
 /* ── Los secundarios: la misma píldora, tratados como botón de app ──
    Acompañan la forma pero no la luz: al lado del primario, dos haces
@@ -3876,10 +3876,10 @@ html.lenis { height: auto; }
   transition: background-color 0.35s ease, border-color 0.35s ease,
               box-shadow 0.35s ease, transform 0.3s ease;
 }
-.btn-outline:hover,
-.btn-gold:hover,
-.proj-btn-pdf:hover,
-.aih-cta-btn--ghost:hover {
+.btn-outline.lumen-pulso,
+.btn-gold.lumen-pulso,
+.proj-btn-pdf.lumen-pulso,
+.aih-cta-btn--ghost.lumen-pulso {
   background-color: rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2),
               0 8px 24px -12px rgba(0, 0, 0, 0.9);
@@ -3890,7 +3890,7 @@ html.lenis { height: auto; }
   color: var(--text);
   border: 1px solid rgba(255, 10, 130, 0.4);
 }
-.aih-cta-btn--ghost:hover {
+.aih-cta-btn--ghost.lumen-pulso {
   border-color: rgba(255, 10, 130, 0.8);
   background-color: rgba(255, 10, 130, 0.09);
 }

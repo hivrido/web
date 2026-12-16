@@ -643,7 +643,7 @@
   --bevel: 8px;
   transition: filter 0.3s ease, transform 0.3s ease;
 }
-.og-card-btn:hover { filter: brightness(1.15); transform: translateY(-2px); }
+.og-card-btn.lumen-pulso { filter: brightness(1.15); transform: translateY(-2px); }
 .og-card-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 
 /* ── Contenido ── */
@@ -813,5 +813,5 @@
   .og-sueno-cita,
   .og-sedes li.is-now .og-sede-estado::before { animation: none; }
   .og-card:hover,
-  .og-card-btn:hover { transform: none; }
+  .og-card-btn.lumen-pulso { transform: none; }
 }

@@ -271,7 +271,7 @@ body.live .main-header { opacity: 1; }
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(255,255,255,.35);
 }
-.header-social a.play-btn:hover,
+.header-social a.play-btn.lumen-pulso,
 .header-social a.play-btn:focus-visible {
   color: #000;
   transform: translateY(-2px) scale(1.04);
@@ -282,7 +282,7 @@ body.live .main-header { opacity: 1; }
     0 0 38px -2px rgba(232,201,122,.85),
     0 0 70px -10px rgba(124,58,237,.6);
 }
-.play-btn:hover .play-btn-ico,
+.play-btn.lumen-pulso .play-btn-ico,
 .play-btn:focus-visible .play-btn-ico { transform: rotate(360deg) scale(1.08); color: #fff1c4; }
 @keyframes play-glow {
   0%, 100% { filter: brightness(1); }
@@ -456,7 +456,7 @@ body.live .main-header { opacity: 1; }
   cursor: pointer;
   transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
 }
-.btn-bevel:hover,
+.btn-bevel.lumen-pulso,
 .btn-bevel:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 0 28px color-mix(in srgb, var(--ac) 40%, transparent),
@@ -499,7 +499,7 @@ body.live .main-header { opacity: 1; }
   transition: background-position 0.8s var(--ease);
   pointer-events: none;
 }
-.btn-bevel:hover::after,
+.btn-bevel.lumen-pulso::after,
 .btn-bevel:focus-visible::after { background-position: 0 0; }
 
 /* ── Botones ── */
@@ -567,14 +567,14 @@ body.live .main-header { opacity: 1; }
 @property --beam { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 @keyframes btn-beam { to { --beam: 360deg; } }
 
-.btn-glow:hover, .btn-glow:focus-visible {
+.btn-glow.lumen-pulso, .btn-glow:focus-visible {
   background: color-mix(in srgb, var(--ac) 26%, transparent);
   border-color: var(--ac);
   box-shadow: 0 0 34px -6px var(--ac);
   transform: translateY(-2px);
   outline: none;
 }
-.btn-glow:hover::after, .btn-glow:focus-visible::after { background-position: 0 0; }
+.btn-glow.lumen-pulso::after, .btn-glow:focus-visible::after { background-position: 0 0; }
 
 /* Flechas retiradas del HUD en todos los anchos, como el conteo. La
    navegación queda en el arrastre, la rueda, el toque sobre una tarjeta y
@@ -1010,7 +1010,7 @@ body.live #hud { opacity: 1; }
   box-shadow: 0 4px 20px rgba(8, 210, 143, .45);
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.wa-btn:hover .wa-icon,
+.wa-btn.lumen-pulso .wa-icon,
 .wa-btn:focus-visible .wa-icon {
   transform: scale(1.08);
   box-shadow: 0 6px 28px rgba(8, 210, 143, .65);

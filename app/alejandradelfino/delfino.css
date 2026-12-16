@@ -130,7 +130,7 @@ body:has(.ad-root) {
   letter-spacing: 0.01em;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, background 0.25s;
 }
-.ad-btn:hover {
+.ad-btn.lumen-pulso {
   transform: translateY(-2px);
 }
 .ad-btn:active {
@@ -141,7 +141,7 @@ body:has(.ad-root) {
   color: var(--ad-violeta-hondo);
   box-shadow: 0 10px 28px -8px rgba(198, 140, 26, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-.ad-btn-primario:hover {
+.ad-btn-primario.lumen-pulso {
   box-shadow: 0 16px 34px -8px rgba(198, 140, 26, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .ad-btn-vidrio {
@@ -151,7 +151,7 @@ body:has(.ad-root) {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
-.ad-btn-vidrio:hover {
+.ad-btn-vidrio.lumen-pulso {
   background: rgba(255, 255, 255, 0.22);
 }
 .ad-btn-chico {

@@ -485,7 +485,7 @@ html:has(.art-page) body {
   transition: transform 0.2s ease, filter 0.3s ease, box-shadow 0.3s ease;
 }
 
-.art-btn:hover,
+.art-btn.lumen-pulso,
 .art-btn:focus-visible {
   transform: translateY(-2px);
   filter: brightness(1.08);
@@ -534,7 +534,7 @@ html:has(.art-page) body {
   pointer-events: none;
 }
 
-.art-btn:hover::after,
+.art-btn.lumen-pulso::after,
 .art-btn:focus-visible::after {
   background-position: 0 0;
 }
@@ -545,7 +545,7 @@ html:has(.art-page) body {
   transition: transform 0.25s ease;
 }
 
-.art-btn:hover svg {
+.art-btn.lumen-pulso svg {
   transform: translateX(3px);
 }
 

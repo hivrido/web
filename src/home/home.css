@@ -81,7 +81,7 @@
   isolation: isolate; white-space: nowrap;
 }
 .hh-btn svg { transition: transform 0.35s var(--hh-ease); }
-.hh-btn:hover svg { transform: translateX(3px); }
+.hh-btn.lumen-pulso svg { transform: translateX(3px); }
 .hh-btn.is-primary {
   color: #fff;
   background: linear-gradient(100deg, #5b21b6, var(--hh-violeta) 45%, #9d5cf5);
@@ -107,16 +107,16 @@
 @property --hh-haz { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes hh-haz { to { --hh-haz: 360deg; } }
 @media (prefers-reduced-motion: no-preference) { .hh-haz::before { animation: hh-haz 2.6s linear infinite; } }
-.hh-btn.is-primary:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.8) inset, 0 0 48px -4px rgba(124, 58, 237, 1), 0 22px 44px -20px #000; }
+.hh-btn.is-primary.lumen-pulso { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.8) inset, 0 0 48px -4px rgba(124, 58, 237, 1), 0 22px 44px -20px #000; }
 .hh-btn.is-ghost {
   color: var(--hh-tinta);
   background: rgba(255, 255, 255, 0.03);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
   backdrop-filter: blur(8px);
 }
-.hh-btn.is-ghost:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) inset, 0 0 30px -10px var(--hh-violeta); }
+.hh-btn.is-ghost.lumen-pulso { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) inset, 0 0 30px -10px var(--hh-violeta); }
 .hh-btn.is-ghost.is-oro { color: var(--hh-oro); box-shadow: 0 0 0 1px rgba(232, 201, 122, 0.4) inset; }
-.hh-btn.is-ghost.is-oro:hover { box-shadow: 0 0 0 1px rgba(232, 201, 122, 0.85) inset, 0 0 30px -10px var(--hh-oro); }
+.hh-btn.is-ghost.is-oro.lumen-pulso { box-shadow: 0 0 0 1px rgba(232, 201, 122, 0.85) inset, 0 0 30px -10px var(--hh-oro); }
 .hh-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ── HERO ── */
@@ -473,7 +473,7 @@
 @media (max-width: 420px) {
   .hh-btn.hh-cap-cta { white-space: normal; text-align: center; line-height: 1.35; padding-block: 10px; letter-spacing: 0.12em; }
 }
-.hh-btn.hh-cap-cta:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 52px -4px rgba(255, 27, 141, 0.85), 0 22px 44px -20px #000; }
+.hh-btn.hh-cap-cta.lumen-pulso { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 52px -4px rgba(255, 27, 141, 0.85), 0 22px 44px -20px #000; }
 @media (prefers-reduced-motion: no-preference) { .hh-btn.hh-cap-cta { animation: hh-degrade 5s ease-in-out infinite alternate; } }
 @keyframes hh-degrade { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (max-width: 860px) {
@@ -546,7 +546,7 @@
     0 0 90px -10px rgba(124, 58, 237, 0.75);
   transition: transform 0.6s var(--hh-ease), box-shadow 0.6s;
 }
-.hh-portal-boton:hover { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.7) inset, 0 0 0 14px rgba(124, 58, 237, 0.08), 0 0 0 15px rgba(232, 201, 122, 0.35), 0 0 120px -6px rgba(124, 58, 237, 0.95); }
+.hh-portal-boton.lumen-pulso { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.7) inset, 0 0 0 14px rgba(124, 58, 237, 0.08), 0 0 0 15px rgba(232, 201, 122, 0.35), 0 0 120px -6px rgba(124, 58, 237, 0.95); }
 .hh-portal-texto { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; }
 .hh-portal-texto text { font-family: var(--hh-disp); font-size: 11.5px; font-weight: 700; letter-spacing: 3.2px; fill: var(--hh-oro); }
 .hh-portal-nucleo {
@@ -556,12 +556,12 @@
   box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.6) inset, 0 0 50px -4px var(--hh-violeta);
   transition: transform 0.6s var(--hh-ease);
 }
-.hh-portal-boton:hover .hh-portal-nucleo { transform: rotate(45deg) scale(1.06); }
+.hh-portal-boton.lumen-pulso .hh-portal-nucleo { transform: rotate(45deg) scale(1.06); }
 .hh-portal-copy { display: grid; gap: 20px; }
 .hh-portal-copy .hh-ctas { margin-top: clamp(10px, 1.6vw, 20px); }
 @media (prefers-reduced-motion: no-preference) {
   .hh-portal-texto { animation: hh-gira 26s linear infinite; }
-  .hh-portal-boton:hover .hh-portal-texto { animation-duration: 8s; }
+  .hh-portal-boton.lumen-pulso .hh-portal-texto { animation-duration: 8s; }
 }
 @media (max-width: 760px) {
   .hh-portal { grid-template-columns: 1fr; justify-items: center; text-align: center; }
@@ -744,5 +744,5 @@
   font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   transition: box-shadow 0.3s, transform 0.3s;
 }
-.hh-colmena-cta:hover { transform: translateY(-2px); box-shadow: 0 0 30px -6px var(--cm); }
+.hh-colmena-cta.lumen-pulso { transform: translateY(-2px); box-shadow: 0 0 30px -6px var(--cm); }
 @media (max-width: 560px) { .hh-colmena { aspect-ratio: auto; min-height: 440px; } }

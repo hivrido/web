@@ -143,7 +143,7 @@
   text-transform: uppercase;
   color: var(--hp-gold);
 }
-.tv-cta-link:hover { color: #fff; }
+.tv-cta-link.lumen-pulso { color: #fff; }
 
 .tv-about { font-size: 17px; line-height: 1.65; color: rgba(245, 245, 247, 0.82); }
 .tv-advisory {

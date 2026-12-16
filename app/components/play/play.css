@@ -151,7 +151,7 @@ html:has(.mp-app) body { overflow-y: visible; }
 }
 .hp-btn.is-primary,
 .hp-icon-btn.is-primary { box-shadow: 0 10px 34px -12px rgba(124, 58, 237, 0.9); }
-.hp-btn.is-primary:hover { box-shadow: 0 14px 44px -10px rgba(139, 92, 246, 1); }
+.hp-btn.is-primary.lumen-pulso { box-shadow: 0 14px 44px -10px rgba(139, 92, 246, 1); }
 .mp-app :focus-visible { outline: 2px solid var(--hp-accent); outline-offset: 3px; border-radius: 4px; }
 
 /* Grano fílmico: una sola textura estática sobre todo, imágenes incluidas.
@@ -269,7 +269,7 @@ html:has(.mp-app) body { overflow-y: visible; }
 }
 .hp-btn:active { transform: scale(0.97); }
 .hp-btn.is-primary { background: var(--hp-accent); color: var(--hp-accent-ink); }
-.hp-btn.is-primary:hover { background: var(--hp-accent-2); }
+.hp-btn.is-primary.lumen-pulso { background: var(--hp-accent-2); }
 .hp-btn.is-ghost {
   color: var(--hp-gold);
   border: 1px solid color-mix(in srgb, var(--hp-gold) 42%, transparent);
@@ -277,7 +277,7 @@ html:has(.mp-app) body { overflow-y: visible; }
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
-.hp-btn.is-ghost:hover { border-color: var(--hp-gold); background: rgba(255, 170, 59, 0.1); box-shadow: 0 0 22px -6px rgba(255, 170, 59, 0.45); }
+.hp-btn.is-ghost.lumen-pulso { border-color: var(--hp-gold); background: rgba(255, 170, 59, 0.1); box-shadow: 0 0 22px -6px rgba(255, 170, 59, 0.45); }
 .hp-btn.is-ghost[aria-pressed="true"] { border-color: var(--hp-gold); background: rgba(255, 170, 59, 0.14); }
 .hp-btn.is-sm { height: 36px; padding: 0 14px; font-size: 13px; gap: 7px; }
 
@@ -294,9 +294,9 @@ html:has(.mp-app) body { overflow-y: visible; }
   -webkit-backdrop-filter: blur(8px);
   transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--hp-ease);
 }
-.hp-icon-btn:hover { border-color: color-mix(in srgb, var(--hp-gold) 70%, transparent); color: var(--hp-gold); transform: scale(1.06); }
+.hp-icon-btn.lumen-pulso { border-color: color-mix(in srgb, var(--hp-gold) 70%, transparent); color: var(--hp-gold); transform: scale(1.06); }
 .hp-icon-btn.is-primary,
-.hp-icon-btn.is-primary:hover { background: var(--hp-accent); color: var(--hp-accent-ink); border-color: transparent; }
+.hp-icon-btn.is-primary.lumen-pulso { background: var(--hp-accent); color: var(--hp-accent-ink); border-color: transparent; }
 .hp-icon-btn.is-primary svg { margin-left: 2px; }
 .hp-icon-btn[aria-pressed="true"] { color: var(--hp-gold); border-color: color-mix(in srgb, var(--hp-gold) 60%, transparent); }
 .hp-icon-btn.is-lg { width: 48px; height: 48px; }
@@ -389,7 +389,7 @@ html:has(.mp-app) body { overflow-y: visible; }
   font-size: 13px;
   transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
-.hp-search-btn:hover { color: var(--hp-text); border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.08); }
+.hp-search-btn.lumen-pulso { color: var(--hp-text); border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.08); }
 .hp-search-btn-label { min-width: 110px; }
 
 /* Barra inferior: solo en teléfono. */
@@ -1336,7 +1336,7 @@ html:has(.mp-app) body { overflow-y: visible; }
   transition: background 0.3s var(--hp-ease), border-color 0.3s var(--hp-ease);
 }
 .cp-failed-btn.is-primary { background: var(--hp-accent); border-color: transparent; color: var(--hp-accent-ink); }
-.cp-failed-btn:hover { background: var(--hp-accent-2); border-color: transparent; }
+.cp-failed-btn.lumen-pulso { background: var(--hp-accent-2); border-color: transparent; }
 .cp-spinner {
   width: 26px; height: 26px;
   border-radius: 50%;
@@ -1375,7 +1375,7 @@ html:has(.mp-app) body { overflow-y: visible; }
   cursor: pointer;
   transition: background 0.2s;
 }
-.cp-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.cp-btn.lumen-pulso { background: rgba(255, 255, 255, 0.12); }
 .cp-time { flex-shrink: 0; font-family: var(--hp-mono); font-size: 11px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.75); }
 .cp-seek {
   flex: 1;

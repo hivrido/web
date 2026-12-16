@@ -1,17 +1,26 @@
 /**
- * Lumen — la luz de los botones al presionarlos, en todo el sitio.
+ * Lumen — la luz de los botones de todo el sitio.
  *
  * En reposo cada botón conserva su propio haz (la luz que recorre el borde,
- * en CSS). Al presionarlo, el vidrio se enciende: flujo iridiscente por
- * dentro del borde, una onda que nace del punto exacto del toque, un destello
- * cuando llega al canto y un resorte de escala al soltar.
+ * en CSS). Con el puntero encima, el vidrio se enciende: flujo iridiscente
+ * por dentro del borde, una onda que nace de donde entró el puntero, un
+ * destello cuando llega al canto y un reflejo que sigue al cursor. Con el
+ * teclado, al llegar con Tab.
+ *
+ * ── El clic ──
+ * Al presionar, el botón lleva `.lumen-pulso` hasta un rato después de
+ * soltar: lo que cada familia hacía con `:hover` (elevarse, el halo, el
+ * destello) lo hace ahora con esa clase. `:active` no sirve: dura lo que
+ * dura el clic y no se llegaría a ver.
+ *
+ * En táctil no hay puntero encima: el toque enciende la luz y el pulso juntos.
  *
  * ── Un solo lienzo para todos ──
  * Un contexto WebGL por botón no escala: los navegadores cortan alrededor de
  * 16 por página y el anillo ya usa uno. Acá hay uno solo, transparente, que
  * se posa sobre los botones encendidos con su tamaño justo y se apaga al
- * terminar: en reposo no se dibuja ni corre nada. Se crea recién cuando el cursor se posa sobre un
- * botón, para que la compilación del shader no caiga en el primer toque.
+ * terminar: en reposo no se dibuja ni corre nada. Se crea con el primer botón
+ * que se enciende.
  *
  * ── Colores ──
  * Cada familia declara su terna en CSS con `--lumen-1`, `--lumen-2` y
@@ -44,23 +53,24 @@ const CASA: Rgb[] = [
   [0.91, 0.788, 0.478],
 ];
 
-/* Ni íconos diminutos ni paneles enteros: lo que se presiona como botón */
+/* Ni íconos diminutos ni paneles enteros: lo que se usa como botón */
 const ALTO_MIN = 18;
 const ALTO_MAX = 140;
 const ANCHO_MAX = 720;
 const MAX_EFECTOS = 4;
 const VIDA = 1.3; // segundos que dura la onda
+const PULSO = 550; // ms que el pulso sigue después de soltar
 
 type Rgb = [number, number, number];
 
 type Efecto = {
   el: HTMLElement;
-  fx: number; // origen del toque, en fracción del botón
+  fx: number; // origen de la onda, en fracción del botón
   fy: number;
-  inicio: number; // performance.now() del toque
+  inicio: number; // performance.now() al encender
   edad: number;
   brillo: number;
-  presionado: boolean;
+  activo: boolean;
   colores: Rgb[];
   radio: number; // px CSS
   ganancia: number;
@@ -240,7 +250,7 @@ export function instalarLumen(): () => void {
 
   const quieto = reducedMotion();
   const efectos: Efecto[] = [];
-  const escalas = new WeakMap<HTMLElement, Animation>();
+  const pulsos = new Map<HTMLElement, ReturnType<typeof setTimeout> | 0>();
   let lienzo: HTMLCanvasElement | null = null;
   let gl: WebGL2RenderingContext | null = null;
   let u = {} as Record<Uniform, WebGLUniformLocation | null>;
@@ -346,28 +356,8 @@ export function instalarLumen(): () => void {
     return el;
   }
 
-  /* ── El resorte: hunde al presionar, rebota al soltar ── */
-  function hundir(el: HTMLElement) {
-    if (quieto) return;
-    const previa = escalas.get(el);
-    if (!previa && getComputedStyle(el).scale !== "none") return; // la familia ya usa `scale`
-    previa?.cancel();
-    escalas.set(el, el.animate([{ scale: "1" }, { scale: "0.965" }], { duration: 110, easing: "cubic-bezier(.2,0,0,1)", fill: "forwards" }));
-  }
-  function soltar(el: HTMLElement) {
-    const previa = escalas.get(el);
-    if (!previa) return;
-    previa.cancel();
-    const rebote = el.animate(
-      [{ scale: "0.965" }, { scale: "1.018", offset: 0.4 }, { scale: "0.996", offset: 0.72 }, { scale: "1" }],
-      { duration: 520, easing: "ease-out" },
-    );
-    escalas.set(el, rebote);
-    rebote.onfinish = () => escalas.get(el) === rebote && escalas.delete(el);
-  }
-
   function encender(el: HTMLElement, x: number | null, y: number | null) {
-    hundir(el);
+    if (efectos.some((e) => e.el === el && e.activo)) return;
     if (!preparar()) return;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
@@ -378,7 +368,7 @@ export function instalarLumen(): () => void {
       inicio: performance.now(),
       edad: 0,
       brillo: 0,
-      presionado: true,
+      activo: true,
       colores: [1, 2, 3].map((i) => color(cs.getPropertyValue(`--lumen-${i}`), CASA[i - 1])),
       radio: radioDe(cs, r),
       ganancia: gananciaDe(cs),
@@ -394,11 +384,25 @@ export function instalarLumen(): () => void {
     }
   }
 
-  function apagarTodos() {
-    for (const e of efectos) {
-      if (e.presionado) soltar(e.el);
-      e.presionado = false;
-    }
+  function apagar(el?: HTMLElement) {
+    for (const e of efectos) if (!el || e.el === el) e.activo = false;
+  }
+
+  /* ── El pulso del clic ── */
+  function pulsar(el: HTMLElement) {
+    const t = pulsos.get(el);
+    if (t) clearTimeout(t);
+    pulsos.set(el, 0);
+    el.classList.add("lumen-pulso");
+  }
+  function soltarPulsos() {
+    pulsos.forEach((t, el) => {
+      if (t) return;
+      pulsos.set(el, setTimeout(() => {
+        el.classList.remove("lumen-pulso");
+        pulsos.delete(el);
+      }, PULSO));
+    });
   }
 
   /* ── El cuadro ── */
@@ -416,7 +420,7 @@ export function instalarLumen(): () => void {
     for (let i = efectos.length - 1; i >= 0; i--) {
       const e = efectos[i];
       e.edad = Math.max(0, (ahora - e.inicio) / 1000);
-      const meta = e.presionado || e.edad < 0.3 ? 1 : 0;
+      const meta = e.activo || e.edad < 0.3 ? 1 : 0;
       const tau = meta > e.brillo ? 0.06 : 0.3;
       e.brillo += (meta - e.brillo) * (1 - Math.exp(-dt / tau));
       const r = e.el.isConnected ? e.el.getBoundingClientRect() : null;
@@ -425,7 +429,7 @@ export function instalarLumen(): () => void {
       const cy = r ? r.top + r.height / 2 : 0;
       const enPantalla = r && cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight;
       const tapado = enPantalla && !e.el.contains(document.elementFromPoint(cx, cy));
-      if (!r || !r.width || tapado || (!e.presionado && e.edad > VIDA && e.brillo < 0.02)) {
+      if (!r || !r.width || tapado || (!e.activo && e.edad > VIDA && e.brillo < 0.02)) {
         efectos.splice(i, 1);
         continue;
       }
@@ -463,7 +467,7 @@ export function instalarLumen(): () => void {
     g.uniform2f(u.uMouse, (ptrX - r.left) * dpr, (r.bottom - ptrY) * dpr);
     g.uniform1f(u.uBrillo, e.brillo * e.ganancia);
     g.uniform1f(u.uGanancia, e.ganancia);
-    g.uniform1f(u.uPress, e.presionado ? 1 : 0);
+    g.uniform1f(u.uPress, e.activo ? 1 : 0);
     /* Con movimiento reducido no hay onda: solo el vidrio que se enciende */
     g.uniform3f(u.uClick, e.fx * w, (1 - e.fy) * h, quieto || e.edad > VIDA ? -1 : e.edad);
     g.uniform3f(u.uC1, ...e.colores[0]);
@@ -473,53 +477,90 @@ export function instalarLumen(): () => void {
   }
 
   /* ── Escucha: delegada en el documento, sirve para lo que se monte después ── */
-  const alPosar = (ev: Event) => {
-    if (gl || sinGl || !botonDe(ev.target)) return;
-    const ric = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 50));
-    ric(() => preparar());
+  const tactil = new Set<HTMLElement>();
+  const alEntrar = (ev: PointerEvent) => {
+    if (ev.pointerType === "touch") return;
+    const el = botonDe(ev.target);
+    if (el) encender(el, ev.clientX, ev.clientY);
+  };
+  const alSalir = (ev: PointerEvent) => {
+    if (ev.pointerType === "touch") return;
+    const el = (ev.target as Element | null)?.closest?.<HTMLElement>(BOTONES);
+    if (el && !el.contains(ev.relatedTarget as Node | null)) apagar(el);
   };
   const alPresionar = (ev: PointerEvent) => {
     if (ev.button !== 0) return;
     ptrX = ev.clientX;
     ptrY = ev.clientY;
     const el = botonDe(ev.target);
-    if (el) encender(el, ev.clientX, ev.clientY);
+    if (!el) return;
+    pulsar(el);
+    if (ev.pointerType === "touch") {
+      tactil.add(el);
+      encender(el, ev.clientX, ev.clientY);
+    }
+  };
+  const alSoltar = () => {
+    soltarPulsos();
+    tactil.forEach((el) => apagar(el));
+    tactil.clear();
   };
   const alMover = (ev: PointerEvent) => {
     ptrX = ev.clientX;
     ptrY = ev.clientY;
   };
+  /* Con Tab, la luz; con Enter o Espacio, el pulso */
+  const alEnfocar = (ev: FocusEvent) => {
+    const el = botonDe(ev.target);
+    if (el?.matches(":focus-visible")) encender(el, null, null);
+  };
+  const alDesenfocar = (ev: FocusEvent) => {
+    const el = botonDe(ev.target);
+    if (el && !el.matches(":hover")) apagar(el);
+  };
   const alTecla = (ev: KeyboardEvent) => {
     if (ev.repeat || (ev.key !== "Enter" && ev.key !== " ")) return;
     const el = botonDe(document.activeElement);
-    if (el) encender(el, null, null);
+    if (el) pulsar(el);
   };
   const alSoltarTecla = (ev: KeyboardEvent) => {
-    if (ev.key === "Enter" || ev.key === " ") apagarTodos();
+    if (ev.key === "Enter" || ev.key === " ") soltarPulsos();
+  };
+  const alIrse = () => {
+    apagar();
+    soltarPulsos();
   };
 
-  document.addEventListener("pointerover", alPosar, { passive: true });
-  document.addEventListener("focusin", alPosar);
+  document.addEventListener("pointerover", alEntrar, { passive: true });
+  document.addEventListener("pointerout", alSalir, { passive: true });
   document.addEventListener("pointerdown", alPresionar, { passive: true });
   document.addEventListener("pointermove", alMover, { passive: true });
-  document.addEventListener("pointerup", apagarTodos, { passive: true });
-  document.addEventListener("pointercancel", apagarTodos, { passive: true });
+  document.addEventListener("pointerup", alSoltar, { passive: true });
+  document.addEventListener("pointercancel", alSoltar, { passive: true });
+  document.addEventListener("focusin", alEnfocar);
+  document.addEventListener("focusout", alDesenfocar);
   document.addEventListener("keydown", alTecla);
   document.addEventListener("keyup", alSoltarTecla);
-  window.addEventListener("blur", apagarTodos);
+  window.addEventListener("blur", alIrse);
 
   return () => {
     instalado = false;
     cancelAnimationFrame(raf);
-    document.removeEventListener("pointerover", alPosar);
-    document.removeEventListener("focusin", alPosar);
+    document.removeEventListener("pointerover", alEntrar);
+    document.removeEventListener("pointerout", alSalir);
     document.removeEventListener("pointerdown", alPresionar);
     document.removeEventListener("pointermove", alMover);
-    document.removeEventListener("pointerup", apagarTodos);
-    document.removeEventListener("pointercancel", apagarTodos);
+    document.removeEventListener("pointerup", alSoltar);
+    document.removeEventListener("pointercancel", alSoltar);
+    document.removeEventListener("focusin", alEnfocar);
+    document.removeEventListener("focusout", alDesenfocar);
     document.removeEventListener("keydown", alTecla);
     document.removeEventListener("keyup", alSoltarTecla);
-    window.removeEventListener("blur", apagarTodos);
+    window.removeEventListener("blur", alIrse);
+    pulsos.forEach((t, el) => {
+      if (t) clearTimeout(t);
+      el.classList.remove("lumen-pulso");
+    });
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     lienzo?.remove();
   };
