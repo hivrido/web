@@ -426,6 +426,13 @@ body.live .main-header { opacity: 1; }
 .qlist .qitem[aria-current='true'] { color: #fff; transform: translateX(4px); }
 .qlist .qitem[aria-current='true'] span { color: #fff; }
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+/* El acento de la ficha al frente, como el relleno; va en el botón y no en
+   la raíz porque --ac lo reescribe el JS y un var() se resuelve donde se declara.
+   Crema y blanco alrededor: el relleno ya es del acento y sumarle solo ese
+   color no se vería. */
+.btn-bevel, .btn-glow { --lumen-1: #fff4dc; --lumen-2: var(--ac); --lumen-3: #ffffff; --lumen-ganancia: 1; }
+
 /* ── Botón relleno de la home ──
    El fondo toma el acento del proyecto activo en vez del violeta fijo: es el
    mismo botón, retintado por la ficha que está al frente. Píldora y no bisel:

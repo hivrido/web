@@ -450,6 +450,10 @@ html:has(.art-page) body {
    Botones
    ───────────────────────────────────────────────────────────────────────── */
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+/* En cada botón y no en .art-page: el artista pisa --art-acento en su ficha. */
+.art-page :is(button, a, [role="button"]) { --lumen-1: #ffffff; --lumen-2: var(--art-acento); --lumen-3: #fff4dc; --lumen-ganancia: 1; }
+
 /* ── El primario: la píldora de la portada ──
    Era un bisel con `clip-path`, forma que la home ya dejó atrás. Ahora es
    `.btn-bevel` calcado: relleno del acento, haz de luz recorriendo el trazo y
@@ -459,6 +463,7 @@ html:has(.art-page) body {
    sobre violeta; los acentos de los artistas son claros —lima, violeta, cian—
    y sobre ellos el blanco no se lee. El haz sí sigue siendo blanco: corre por
    fuera del borde, sobre el negro de la página, nunca sobre el relleno. */
+
 .art-btn {
   position: relative;
   display: inline-flex;

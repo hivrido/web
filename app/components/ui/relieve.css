@@ -29,6 +29,9 @@
     0 40px 70px -30px rgba(0, 0, 0, 0.9);
 }
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.luz-borde { --lumen-1: #ac4fc6; --lumen-2: #ffaa3b; --lumen-3: #fff4dc; }
+
 .luz-borde { position: relative; isolation: isolate; }
 .luz-borde::after {
   content: "";

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Medicion from "./components/analytics/Medicion";
+import Lumen from "./components/ui/Lumen";
 
 /* Cuenta de Google Ads. La etiqueta es global porque los botones de WhatsApp
    —que son la conversión— están en todas las rutas, no solo en la landing. */
@@ -79,6 +80,7 @@ export default function RootLayout({
     >
       <body style={{ overflowX: "hidden" }}>
         <Medicion id={GOOGLE_ADS_ID} />
+        <Lumen />
         {children}
         {/* Sin JavaScript el sitio se lee igual: todo el contenido viene en el
             HTML. Antes había acá un cartel a pantalla completa ("Este sitio

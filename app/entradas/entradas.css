@@ -237,6 +237,9 @@
   .ent-planes { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 }
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.ent-plan :is(button, a) { --lumen-1: var(--metal); --lumen-2: var(--metal-claro); --lumen-3: #fff4dc; }
+
 .ent-plan {
   --metal: #ffaa3b;
   --metal-claro: #ffd89a;

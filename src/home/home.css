@@ -68,6 +68,10 @@
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.hh-btn.is-oro, .hh-play { --lumen-1: #c9a84c; --lumen-2: #e8c97a; --lumen-3: #fff4dc; }
+.hh-cap-cta, .hh-colmena-cta { --lumen-1: #ff1b8d; --lumen-2: #7b00ff; --lumen-3: #ffd1ea; }
+
 /* ── BOTONES ── */
 .hh-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;

@@ -1998,6 +1998,9 @@ html.lenis { height: auto; }
 }
 
 /* ── WhatsApp floating button ── */
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.wa-btn { --lumen-1: #25d366; --lumen-2: #128c7e; --lumen-3: #dcf8c6; }
+
 .wa-btn {
   position: fixed;
   right: 24px;

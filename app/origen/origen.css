@@ -10,6 +10,9 @@
  * esta hoja se filtre a la página siguiente.
  */
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.og-page :is(button, a, [role="button"]) { --lumen-1: #ff1b8d; --lumen-2: #7c3aed; --lumen-3: #ffd1ea; }
+
 .og-page {
   --og-pink: #ff1b8d;
   --og-texto: rgba(255, 255, 255, 0.72);

@@ -112,6 +112,9 @@ html:has(.mp-app) body { overflow-y: visible; }
 
 .mp-app ::selection { background: var(--hp-accent); color: var(--hp-accent-ink); }
 
+/* Lumen (immersive/lumen.ts): los colores de la luz al presionar */
+.mp-app { --lumen-1: #8b5cf6; --lumen-2: #ffaa3b; --lumen-3: #fff4dc; }
+
 /* ── LUZ DE BORDE ──
    Un haz que recorre el contorno de los botones de reproducir: un degradado
    cónico que gira, recortado a un aro de 1.5 px. Va en el pseudo-elemento

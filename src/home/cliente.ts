@@ -9,6 +9,10 @@
  */
 
 import { deviceTier, lowBattery, reducedMotion, whenIdle } from "../../app/components/immersive/quality";
+import { instalarLumen } from "../../app/components/immersive/lumen";
+
+/* La luz de los botones al presionarlos: los de esta página y los del anillo */
+instalarLumen();
 
 const raiz = document.querySelector<HTMLElement>(".hh");
 const quieto = reducedMotion();
