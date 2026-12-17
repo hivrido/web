@@ -133,21 +133,32 @@ document.querySelectorAll<HTMLElement>(".hh-rayo").forEach((el) =>
 );
 
 /* ── La colmena del capítulo de agentes ──
-   El giro es CSS; acá, elegir un agente y llenar su ficha. */
-type Agente = { label: string; headline: string; desc: string; stat: string; statLabel: string; energy: number; connected: string[]; wa: string };
+   La onda es CSS; acá, elegir un agente, llenar su ficha y encender sus
+   vecinos. Hay dos panales (ancho y vertical) con los mismos agentes: todo
+   va por data-i, así que tocar en cualquiera de los dos es lo mismo. */
+type Agente = { id: number; label: string; headline: string; desc: string; stat: string; statLabel: string; energy: number; connected: string[]; wa: string };
 
 document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
   const datos = JSON.parse(caja.querySelector("[data-agentes]")?.textContent || "[]") as Agente[];
   const ficha = caja.querySelector<HTMLElement>("[data-ficha]")!;
   const nodos = [...caja.querySelectorAll<SVGGElement>(".hh-col-nodo")];
-  const enlaces = [...caja.querySelectorAll<SVGLineElement>(".hh-col-enlace")];
+  const puentes = [...caja.querySelectorAll<SVGGElement>(".hh-col-puente")];
+  const indice = (n: Element) => Number(n.getAttribute("data-i"));
+  const idDe = (i: number) => String(datos[i]?.id);
+  /* Puentes que tocan al agente i y agentes con los que trabaja. */
+  const marcar = (i: number, clase: string) => {
+    const id = idDe(i);
+    puentes.forEach((l) => l.classList.toggle(clase, i >= 0 && (l.dataset.a === id || l.dataset.b === id)));
+    const rel = i >= 0 ? datos[i].connected : [];
+    nodos.forEach((n) => n.classList.toggle(clase, rel.includes(datos[indice(n)].label)));
+  };
   const campo = (k: string) => ficha.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
   let sel = -1;
 
   const elegir = (i: number) => {
     sel = sel === i ? -1 : i;
-    nodos.forEach((n, j) => n.setAttribute("aria-pressed", String(j === sel)));
-    enlaces.forEach((l, j) => l.classList.toggle("is-sel", j === sel));
+    nodos.forEach((n) => n.setAttribute("aria-pressed", String(indice(n) === sel)));
+    marcar(sel, "is-sel");
     caja.classList.toggle("is-abierta", sel >= 0);
     ficha.hidden = sel < 0;
     if (sel < 0) return;
@@ -172,15 +183,16 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     }));
   };
 
-  nodos.forEach((n, i) => {
+  nodos.forEach((n) => {
+    const i = indice(n);
     n.addEventListener("click", () => elegir(i));
     n.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(i); }
     });
-    n.addEventListener("mouseenter", () => enlaces[i]?.classList.add("is-on"));
-    n.addEventListener("mouseleave", () => enlaces[i]?.classList.remove("is-on"));
+    n.addEventListener("mouseenter", () => marcar(i, "is-on"));
+    n.addEventListener("mouseleave", () => marcar(-1, "is-on"));
   });
-  ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos[0]?.focus({ preventScroll: true }); });
+  ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos.find((n) => n.getClientRects().length)?.focus({ preventScroll: true }); });
   new IntersectionObserver(([e]) => caja.classList.toggle("is-viendo", e.isIntersecting)).observe(caja);
 });
 

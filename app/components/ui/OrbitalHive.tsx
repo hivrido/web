@@ -8,9 +8,9 @@ import { AGENTES as agents } from "../../lib/agentes";
 
 const CX = 150;
 const CY = 150;
-const ORBIT_R = 106;
+const ORBIT_R = 116;
 const HUB_R = 30;
-const NODE_R = 22;
+const NODE_R = 18;
 const SPEED_DEG = 11;
 
 function hexPoints(cx: number, cy: number, r: number): string {
@@ -77,7 +77,7 @@ export default function OrbitalHive() {
     <div ref={wrapRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
       <svg
         viewBox="0 0 300 300"
-        style={{ width: "100%", maxWidth: "320px", overflow: "visible" }}
+        style={{ width: "100%", maxWidth: "380px", overflow: "visible" }}
         aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona"
         role="group"
       >

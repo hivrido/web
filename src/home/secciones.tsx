@@ -105,7 +105,7 @@ function Hero() {
       <div className="hh-hero-copy">
         <p className="hh-kicker">
           <span className="hh-kicker-dot" />
-          Inteligencia creativa · Buenos Aires
+          Inteligencia creativa
         </p>
         <h1 id="hh-titulo" className="hh-titulo">
           <span className="hh-sr">Hivrido, inteligencia creativa</span>
@@ -221,10 +221,12 @@ function Manifiesto() {
 }
 
 /* ── LA COLMENA (capítulo de agentes) ──
-   En lugar de foto, la órbita de agentes de /colmena-agentes dentro de su
-   recuadro: los agentes giran alrededor del núcleo y al tocar uno se abre su
-   ficha encima. El HTML sale escrito; el giro es CSS y la ficha la llena
-   src/home/cliente.ts con los datos que van en el <script> de abajo. */
+   Un panal que ocupa todo el recuadro: el núcleo AI en el centro, los
+   agentes que atraen a un lado y los que convierten al otro, y una onda que
+   cruza las celdas en ese sentido. Dos disposiciones del mismo panal: ancha
+   (escritorio y tablet) y vertical (celular); CSS muestra una. Al tocar un
+   agente se abre su ficha encima: la llena src/home/cliente.ts con los
+   datos que van en el <script> de abajo. */
 const COLMENA_ID = "docke";
 /* GROW DIGITAL: en lugar de foto, el celular que muestra los sistemas */
 const APP_ID = "nebula";
@@ -234,13 +236,103 @@ const BRAND_ID = "oraculo";
 const PLAY_ID = "monolito";
 /* PUBLICIDAD: la consola de campañas */
 const ADS_ID = "puny";
-const OC = 150, ORBITA = 106, NUCLEO = 30, NODO = 22;
+
+/** Distancia entre centros de celdas vecinas y radio de cada hexágono. */
+const PASO = 100, HEX = 52, FILA = (PASO * Math.sqrt(3)) / 2;
+const NUCLEO = -1;
+
+type Celdas = Record<number, [col: number, fila: number]>;
+interface Panal { w: number; h: number; cx: number; cy: number; celdas: Celdas; rotulos: [string, number, number, "start" | "middle" | "end"][]; eje: "x" | "y" }
+
+/* Cada agente, por su id en app/lib/agentes.ts. Columnas en pasos (medio
+   paso en las filas corridas), filas en alturas de panal. */
+const ANCHO: Panal = {
+  w: 520, h: 316, cx: 260, cy: 168, eje: "x",
+  celdas: {
+    1: [-1.5, -1], 6: [-0.5, -1], 8: [0.5, -1], 9: [1.5, -1],
+    0: [-2, 0], 2: [-1, 0], [NUCLEO]: [0, 0], 5: [1, 0], 11: [2, 0],
+    4: [-1.5, 1], 7: [-0.5, 1], 3: [0.5, 1], 10: [1.5, 1],
+  },
+  rotulos: [["Atraer", 60, 12, "start"], ["Convertir", 460, 12, "end"]],
+};
+const ALTO: Panal = {
+  w: 310, h: 504, cx: 155, cy: 252, eje: "y",
+  celdas: {
+    0: [-1, -2], 1: [0, -2], 4: [1, -2],
+    6: [-0.5, -1], 2: [0.5, -1],
+    7: [-1, 0], [NUCLEO]: [0, 0], 8: [1, 0],
+    5: [-0.5, 1], 3: [0.5, 1],
+    9: [-1, 2], 10: [0, 2], 11: [1, 2],
+  },
+  rotulos: [["Atraer", 155, 10, "middle"], ["Convertir", 155, 497, "middle"]],
+};
 
 function hexagono(cx: number, cy: number, r: number) {
   return Array.from({ length: 6 }, (_, i) => {
     const a = ((i * 60 - 90) * Math.PI) / 180;
     return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
   }).join(" ");
+}
+
+function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
+  const pos = Object.fromEntries(
+    Object.entries(p.celdas).map(([id, [c, f]]) => [id, { x: p.cx + c * PASO, y: p.cy + f * FILA }]),
+  ) as Record<number, { x: number; y: number }>;
+  const ids = Object.keys(pos).map(Number);
+  /* La onda avanza en el sentido del flujo: de 0 (primera celda) a 1. */
+  const eje = (id: number) => (p.eje === "x" ? pos[id].x : pos[id].y);
+  const min = Math.min(...ids.map(eje)), max = Math.max(...ids.map(eje));
+  const avance = (id: number) => ((eje(id) - min) / (max - min)).toFixed(3);
+  /* Los puentes entre celdas vecinas: el tramo del hueco y un poco más. */
+  const puentes: { a: number; b: number; x1: number; y1: number; x2: number; y2: number }[] = [];
+  ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => {
+    const [pa, pb] = eje(a) <= eje(b) ? [a, b] : [b, a];
+    const dx = pos[pb].x - pos[pa].x, dy = pos[pb].y - pos[pa].y;
+    const d = Math.hypot(dx, dy);
+    if (d > PASO * 1.05) return;
+    const t = (HEX * 0.5) / d;
+    puentes.push({ a: pa, b: pb, x1: pos[pa].x + dx * t, y1: pos[pa].y + dy * t, x2: pos[pb].x - dx * t, y2: pos[pb].y - dy * t });
+  }));
+  const n = pos[NUCLEO];
+  return (
+    <svg viewBox={`0 0 ${p.w} ${p.h}`} className={`hh-colmena-svg ${clase}`} role="group" aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona">
+      {p.rotulos.map(([t, x, y, ancla]) => (
+        <text key={t} x={x} y={y} className="hh-col-rotulo" textAnchor={ancla}>{t}</text>
+      ))}
+      {puentes.map((l) => {
+        const d = { x1: l.x1.toFixed(1), y1: l.y1.toFixed(1), x2: l.x2.toFixed(1), y2: l.y2.toFixed(1) };
+        return (
+          <g key={`${l.a}-${l.b}`} className="hh-col-puente" data-a={l.a} data-b={l.b} style={{ "--d": avance(l.a) } as Vars}>
+            <line {...d} />
+            <line {...d} pathLength={100} className="hh-col-pulso" />
+          </g>
+        );
+      })}
+      <g className="hh-col-nucleo" style={{ "--d": avance(NUCLEO) } as Vars} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
+        <polygon points={hexagono(0, 0, HEX * 1.16)} className="hh-col-nucleo-eco" />
+        <polygon points={hexagono(0, 0, HEX)} className="hh-col-nucleo-hex" filter="url(#hh-col-brillo)" />
+        <polygon points={hexagono(0, 0, HEX * 0.6)} className="hh-col-nucleo-in" />
+        <text y={-3} className="hh-col-nucleo-t" filter="url(#hh-col-brillo)">AI</text>
+        <text y={23} className="hh-col-nucleo-sub">PUNY</text>
+      </g>
+      {AGENTES.map((a, i) => {
+        const c = pos[a.id];
+        if (!c) return null;
+        return (
+          <g key={a.id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} style={{ "--d": avance(a.id) } as Vars}>
+            <g className="hh-col-nodo" role="button" tabIndex={0} data-lumen="off" aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
+              <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-hex" />
+              <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-onda" />
+              <polygon points={hexagono(0, 0, HEX * 0.8)} className="hh-col-nodo-eco" />
+              <circle cy={-17} r="3" className="hh-col-nodo-punto" />
+              <text y={9} className="hh-col-nodo-t">{a.label}</text>
+              <text y={24} className="hh-col-nodo-n">{String(i + 1).padStart(2, "0")}</text>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  );
 }
 
 function Colmena() {
@@ -250,54 +342,16 @@ function Colmena() {
   }));
   return (
     <div className="hh-cap-media hh-colmena" data-colmena>
-      <svg viewBox="0 0 300 300" className="hh-colmena-svg" role="group" aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona">
+      <svg className="hh-col-defs" aria-hidden="true" focusable="false">
         <defs>
           <filter id="hh-col-brillo" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="2.5" result="b" />
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
-          <radialGradient id="hh-col-fondo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(255,10,130,0.4)" />
-            <stop offset="55%" stopColor="rgba(123,0,255,0.12)" />
-            <stop offset="100%" stopColor="rgba(255,10,130,0)" />
-          </radialGradient>
         </defs>
-        <circle cx={OC} cy={OC} r={ORBITA + 32} className="hh-col-aro is-1" />
-        <circle cx={OC} cy={OC} r={ORBITA + 17} className="hh-col-aro is-2" />
-        <circle cx={OC} cy={OC} r={ORBITA} className="hh-col-aro is-orbita" />
-        <circle cx={OC} cy={OC} r={52} className="hh-col-aro is-1" />
-        <circle cx={OC} cy={OC} r={68} fill="url(#hh-col-fondo)" />
-        <g className="hh-col-radar">
-          <line x1={OC} y1={OC} x2={OC} y2={OC - ORBITA - 12} />
-          <circle cx={OC} cy={OC - ORBITA - 12} r="2" />
-        </g>
-        <g className="hh-col-giro">
-          {AGENTES.map((a, i) => {
-            const ang = (i / AGENTES.length) * Math.PI * 2 - Math.PI / 2;
-            const x = OC + ORBITA * Math.cos(ang), y = OC + ORBITA * Math.sin(ang);
-            return <line key={a.id} x1={OC} y1={OC} x2={x.toFixed(1)} y2={y.toFixed(1)} className="hh-col-enlace" data-i={i} />;
-          })}
-          {AGENTES.map((a, i) => {
-            const ang = (i / AGENTES.length) * Math.PI * 2 - Math.PI / 2;
-            const x = OC + ORBITA * Math.cos(ang), y = OC + ORBITA * Math.sin(ang);
-            return (
-              <g key={a.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-                <g className="hh-col-nodo" role="button" tabIndex={0} data-lumen="off" aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
-                  <circle r={NODO * 2.5} className="hh-col-nodo-aura" />
-                  <polygon points={hexagono(0, 0, NODO * 1.52)} className="hh-col-nodo-eco" />
-                  <polygon points={hexagono(0, 0, NODO)} className="hh-col-nodo-hex" />
-                  <circle r="3" className="hh-col-nodo-punto" />
-                  <text y={NODO + 13} className="hh-col-nodo-t">{a.label}</text>
-                </g>
-              </g>
-            );
-          })}
-        </g>
-        <polygon points={hexagono(OC, OC, NUCLEO * 1.48)} className="hh-col-nucleo-eco" />
-        <polygon points={hexagono(OC, OC, NUCLEO)} className="hh-col-nucleo" filter="url(#hh-col-brillo)" />
-        <polygon points={hexagono(OC, OC, NUCLEO * 0.54)} className="hh-col-nucleo-in" />
-        <text x={OC} y={OC + 0.5} className="hh-col-nucleo-t" filter="url(#hh-col-brillo)">AI</text>
       </svg>
+      <PanalSvg p={ANCHO} clase="is-ancho" />
+      <PanalSvg p={ALTO} clase="is-alto" />
       <p className="hh-colmena-pista">Tocá un agente para ver cómo funciona</p>
 
       <div className="hh-colmena-ficha" data-ficha hidden>
