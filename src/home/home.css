@@ -575,17 +575,6 @@
 .hh-pie-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(32px, 6vw, 80px); max-width: 1320px; margin: 0 auto; }
 .hh-pie-marca { display: grid; gap: 18px; align-content: start; }
 .hh-pie-marca p { max-width: 34ch; font-size: 14px; line-height: 1.65; color: var(--hh-gris); }
-/* La firma: se dibuja letra por letra al entrar (secciones.tsx, Firma). */
-.hh-firma { color: #e9e2ff; margin-top: 4px; }
-.hh-firma-svg { display: block; width: clamp(190px, 20vw, 270px); height: auto; overflow: visible; filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.35)); }
-.hh-firma-tinta { fill: currentColor; }
-.hh-firma-trazo { fill: none; stroke: currentColor; stroke-width: 0.6; stroke-linejoin: round; stroke-dasharray: 1 1; }
-.hh-firma-pluma { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .hh-rv .hh-firma :is(.hh-firma-trazo, .hh-firma-pluma) { stroke-dashoffset: 1; }
-  .hh-rv .hh-firma.is-in :is(.hh-firma-trazo, .hh-firma-pluma) { animation: hh-firma 1.5s ease-in-out forwards; animation-delay: calc(0.5s + var(--i) * 0.2s); }
-}
-@keyframes hh-firma { to { stroke-dashoffset: 0; } }
 .hh-pie-logo { display: inline-flex; }
 .hh-pie-mapa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .hh-pie-mapa > div { display: grid; gap: 10px; align-content: start; }
