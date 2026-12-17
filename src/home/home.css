@@ -553,14 +553,74 @@
 .hh-portal-boton:is(:hover, :focus-visible, .lumen-pulso) { scale: 1.04; box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.7) inset, 0 0 0 14px rgba(124, 58, 237, 0.08), 0 0 0 15px rgba(232, 201, 122, 0.35), 0 0 120px -6px rgba(124, 58, 237, 0.95); }
 .hh-portal-texto { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; }
 .hh-portal-texto text { font-family: var(--hh-disp); font-size: 11.5px; font-weight: 700; letter-spacing: 3.2px; fill: var(--hh-oro); }
+/* El núcleo: la textura del botón PLAY del encabezado, en violeta. Un disco
+   en relieve —canto apilado, luz arriba, sombra abajo— que se despega del
+   anillo; un haz recorre su borde y un brillo cruza la superficie. Con el
+   puntero se eleva y gira la flecha; al presionar se hunde. */
 .hh-portal-nucleo {
+  --canto: 0 1px 0 #6d28d9, 0 2px 0 #5b21b6, 0 3px 0 #52209f, 0 4px 0 #4c1d95, 0 5px 0 #3b1675, 0 6px 0 #33136a, 0 7px 0 #2e1065, 0 8px 0 #250c55;
+  /* El surco donde encastra en el anillo */
+  --surco: 0 0 0 7px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(167, 139, 250, 0.18);
+  position: relative; isolation: isolate;
   display: grid; place-items: center; width: 42%; aspect-ratio: 1; border-radius: 50%;
   color: #fff;
-  background: linear-gradient(140deg, #5b21b6, var(--hh-violeta) 50%, #9d5cf5);
-  box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.6) inset, 0 0 50px -4px var(--hh-violeta);
-  transition: transform 0.6s var(--hh-ease);
+  background:
+    radial-gradient(55% 34% at 42% 20%, rgba(255, 255, 255, 0.6), transparent 70%),
+    radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, 0.22), transparent 46%),
+    linear-gradient(140deg, #e9dcff 0%, #b794ff 26%, var(--hh-violeta) 60%, #4c1d95 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -14px 24px rgba(20, 4, 50, 0.7),
+    0 0 0 1px rgba(196, 181, 253, 0.6),
+    var(--canto), var(--surco),
+    0 20px 34px -10px rgba(0, 0, 0, 0.9),
+    0 0 50px -4px var(--hh-violeta);
+  transition: transform 0.45s var(--hh-ease), box-shadow 0.45s var(--hh-ease);
 }
-.hh-portal-boton:is(:hover, :focus-visible, .lumen-pulso) .hh-portal-nucleo { transform: rotate(45deg) scale(1.06); }
+.hh-portal-nucleo::before {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(transparent 0deg, transparent 220deg, rgba(196, 181, 253, 0.75) 300deg, #fff 342deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.hh-portal-nucleo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%) 130% 0 / 260% 100% no-repeat;
+  mix-blend-mode: overlay; pointer-events: none;
+}
+.hh-portal-nucleo svg { position: relative; z-index: 2; filter: drop-shadow(0 2px 1px rgba(30, 8, 70, 0.6)); transition: transform 0.6s var(--hh-ease); }
+.hh-portal-boton:is(:hover, :focus-visible, .lumen-pulso) .hh-portal-nucleo {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8px 18px rgba(30, 8, 70, 0.45),
+    0 0 0 1px #e9dcff,
+    var(--canto), 0 9px 0 #1f0a48, 0 10px 0 #1a0840, var(--surco),
+    0 28px 40px -12px rgba(0, 0, 0, 0.95),
+    0 0 70px -2px var(--hh-violeta);
+}
+.hh-portal-boton:is(:hover, :focus-visible, .lumen-pulso) .hh-portal-nucleo svg { transform: rotate(45deg); }
+/* Presionado: baja hasta casi tocar el anillo, el canto se esconde. */
+.hh-portal-boton:active .hh-portal-nucleo {
+  transform: translateY(4px) scale(0.98);
+  transition-duration: 0.08s;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -4px 12px rgba(30, 8, 70, 0.7),
+    inset 0 6px 14px rgba(30, 8, 70, 0.35),
+    0 0 0 1px rgba(196, 181, 253, 0.8),
+    0 1px 0 #4c1d95, 0 2px 0 #2e1065, var(--surco),
+    0 8px 16px -8px rgba(0, 0, 0, 0.9),
+    0 0 80px 0 var(--hh-violeta);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hh-portal-nucleo::before { animation: hh-gira 2.6s linear infinite; }
+  .hh-portal-nucleo::after { animation: hh-portal-brillo 3.6s var(--hh-ease) infinite; }
+}
+@keyframes hh-portal-brillo { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 .hh-portal-copy { display: grid; gap: 20px; }
 .hh-portal-copy .hh-ctas { margin-top: clamp(10px, 1.6vw, 20px); }
 @media (prefers-reduced-motion: no-preference) {
