@@ -299,9 +299,9 @@ function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => num
       pedido = true;
       import("../../app/components/ui/peek-blob").then(({ crearPeekBlob }) => {
         puny = crearPeekBlob(cv, {
-          color: "#9d4dff", eyeColor: "#ffffff", background: "#12060f", glow: "#4a0d47",
+          color: "#a855f7", eyeColor: "#ffffff", background: "#3b0f7a", glow: "#6d28d9",
           textColor: "#ffd1ea", wordmark: "PUNY", font: '"Orbitron", system-ui, sans-serif',
-          energy: 0.62, aberration: 1.1, floor: 0.3, zoom: 1.85, quieto: !mueve,
+          energy: 0.62, aberration: 1.1, floor: 0.3, zoom: 1.85, alzarOjos: 80, alcance: 1.5, quieto: !mueve,
         });
         if (!puny) return;
         caja.classList.add("is-puny");

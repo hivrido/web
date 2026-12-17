@@ -31,6 +31,10 @@ export interface OpcionesPeekBlob {
   floor: number;
   /** Acerca la cámara al personaje (1 = encuadre original, con aire a los lados). */
   zoom: number;
+  /** Sube los ojos y la cúpula, en unidades del cuadro (0 = asoman sobre el borde). */
+  alzarOjos: number;
+  /** Cuánto se desplazan los ojos al mirar (1 = original). */
+  alcance: number;
   /** Cuadro fijo, sin animación (movimiento reducido). */
   quieto: boolean;
 }
@@ -471,10 +475,11 @@ export function crearPeekBlob(canvas: HTMLCanvasElement, o: OpcionesPeekBlob): P
 
   const draw = (m: Motion, seconds: number) => {
     const s = lay.s, gx = m.gx, gy = m.gy, br = m.breath, dk = m.duck;
-    const bodyCx = G.bodyCx + gx * 9;
-    const bodyCy = G.bodyCy + gy * 4 + dk * 64;
+    const alza = o.alzarOjos, al = o.alcance;
+    const bodyCx = G.bodyCx + gx * 9 * al;
+    const bodyCy = G.bodyCy - alza * 0.6 + gy * 4 + dk * 64;
     const bodyB = G.bodyB * (1 + 0.016 * br);
-    const bodyTop = G.bodyTop - 3 * br + dk * 64;
+    const bodyTop = G.bodyTop - alza * 0.6 - 3 * br + dk * 64;
     const haloCx = G.haloCx + gx * 3;
     const haloTop = G.haloTop - 1.2 * br + dk * 12;
     /* Los ojos se estiran con la velocidad de la mirada. */
@@ -488,8 +493,8 @@ export function crearPeekBlob(canvas: HTMLCanvasElement, o: OpcionesPeekBlob): P
       const ax = E[2] * (1 - 0.1 * Math.max(0, side * gx));
       const ay = E[3] * (1 - 0.03 * gy);
       const pivot = 0.42 * ay;
-      const cx = midX + (E[0] - midX) * (1 - 0.07 * Math.abs(gx)) + gx * 30;
-      const cy = E[1] + gy * 20 - 1.6 * br + dk * 66 + pivot * (1 - open);
+      const cx = midX + (E[0] - midX) * (1 - 0.07 * Math.abs(gx)) + gx * 30 * al;
+      const cy = E[1] - alza + gy * 20 * al - 1.6 * br + dk * 66 + pivot * (1 - open);
       const i1 = 1 / (1 + st) - 1, i2 = 1 + st - 1;
       const nx = -dy, ny = dx;
       const s00 = 1 + i1 * dx * dx + i2 * nx * nx;
