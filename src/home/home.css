@@ -695,13 +695,29 @@
 }
 .hh-colmena::after { display: none; }
 .hh-col-defs { position: absolute; width: 0; height: 0; }
-.hh-colmena-svg { width: 100%; height: auto; overflow: visible; }
-.hh-colmena-svg.is-alto { display: none; width: min(100%, 400px); }
+.hh-col-escena { position: relative; width: 100%; }
+.hh-colmena-svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; }
+.hh-colmena-svg.is-alto { display: none; }
+/* PUNY: el lienzo calza justo en el hexágono del núcleo (coordenadas de
+   ANCHO y ALTO en secciones.tsx, en % de cada panal). */
+.hh-col-puny {
+  position: absolute; z-index: 0; display: block;
+  left: 41.34%; top: 36.71%; width: 17.32%; height: 32.91%;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  opacity: 0; transition: opacity 0.9s ease-out 0.3s;
+}
 @media (max-width: 560px) {
   .hh-colmena { aspect-ratio: auto; min-height: 0; }
+  .hh-col-escena { width: min(100%, 400px); }
   .hh-colmena-svg.is-ancho { display: none; }
   .hh-colmena-svg.is-alto { display: block; }
+  .hh-col-puny { left: 35.47%; top: 38.02%; width: 29.05%; height: 19.77%; }
 }
+/* Con PUNY vivo, el núcleo SVG queda solo como marco y ondas. */
+.hh-colmena.is-puny .hh-col-puny { opacity: 1; }
+.hh-colmena.is-puny :is(.hh-col-nucleo-in, .hh-col-nucleo-t, .hh-col-nucleo-sub) { display: none; }
+.hh-colmena.is-puny .hh-col-nucleo-hex { fill: none; }
+.hh-colmena.is-puny .hh-col-nucleo { pointer-events: auto; cursor: pointer; }
 .hh-col-rotulo { font: 700 9px var(--hh-disp); letter-spacing: 0.32em; text-transform: uppercase; fill: rgba(255, 10, 130, 0.7); dominant-baseline: middle; }
 
 /* Puentes: el tramo entre dos celdas vecinas; el pulso lo recorre con la onda. */
@@ -786,7 +802,7 @@
      hacia el puntero (--rx/--ry, cliente.ts). */
   .hh-col-nodo { transition: transform 0.35s var(--hh-ease); }
   .hh-col-nodo:is(:hover, :focus-visible) { transform: scale(1.07); }
-  .hh-colmena-svg { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--hh-ease); }
+  .hh-col-escena { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--hh-ease); }
 
   /* Despliegue: la primera vez que se ve, las celdas salen del núcleo. */
   .hh-col-despliegue { transition: transform 1.15s cubic-bezier(0.2, 0.9, 0.25, 1.12), opacity 0.5s ease-out; transition-delay: calc(var(--r) * 0.4s); }
@@ -837,6 +853,9 @@
   16%, 100% { stroke-dasharray: 0 100; stroke-dashoffset: -100; opacity: 0; }
 }
 @keyframes hh-col-late { 0%, 100% { fill: rgba(255, 10, 130, 0.22); } 5% { fill: rgba(255, 10, 130, 0.55); } 20% { fill: rgba(255, 10, 130, 0.22); } }
+/* Con PUNY, el latido del núcleo es su marco que se enciende. */
+.hh-colmena.is-puny .hh-col-nucleo-hex { animation-name: hh-col-marco; }
+@keyframes hh-col-marco { 0%, 100% { stroke: rgba(255, 10, 130, 0.85); stroke-width: 1.6; } 5% { stroke: #ffd1ea; stroke-width: 3; } 20% { stroke: rgba(255, 10, 130, 0.85); stroke-width: 1.6; } }
 @keyframes hh-col-choque {
   0% { transform: scale(1); opacity: 0; }
   1% { opacity: 0.9; }

@@ -333,7 +333,7 @@ function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
           </g>
         );
       })}
-      <g className="hh-col-nucleo" style={{ "--d": avance(NUCLEO) } as Vars} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
+      <g className="hh-col-nucleo" data-nucleo style={{ "--d": avance(NUCLEO) } as Vars} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
         <polygon points={hexagono(0, 0, HEX)} className="hh-col-choque" />
         <polygon points={hexagono(0, 0, HEX)} className="hh-col-choque is-2" />
         <polygon points={hexagono(0, 0, HEX * 1.16)} className="hh-col-nucleo-eco" />
@@ -395,8 +395,13 @@ function Colmena() {
           </linearGradient>
         </defs>
       </svg>
-      <PanalSvg p={ANCHO} clase="is-ancho" />
-      <PanalSvg p={ALTO} clase="is-alto" />
+      {/* PUNY vive en el núcleo: un lienzo detrás del hexágono central, que
+          le hace de marco. Lo monta cliente.ts; sin WebGL queda el "AI". */}
+      <div className="hh-col-escena">
+        <PanalSvg p={ANCHO} clase="is-ancho" />
+        <PanalSvg p={ALTO} clase="is-alto" />
+        <canvas className="hh-col-puny" aria-hidden="true" />
+      </div>
       <p className="hh-colmena-pista">Tocá un agente para ver cómo funciona</p>
 
       <div className="hh-colmena-ficha" data-ficha hidden>

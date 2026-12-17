@@ -154,6 +154,8 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
   };
   const campo = (k: string) => ficha.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
   let sel = -1;
+  /* El agente bajo el puntero: PUNY lo mira. */
+  let apuntado = -1;
 
   const elegir = (i: number) => {
     sel = sel === i ? -1 : i;
@@ -189,12 +191,13 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     n.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(i); }
     });
-    n.addEventListener("mouseenter", () => marcar(i, "is-on"));
-    n.addEventListener("mouseleave", () => marcar(-1, "is-on"));
+    n.addEventListener("mouseenter", () => { apuntado = i; marcar(i, "is-on"); });
+    n.addEventListener("mouseleave", () => { apuntado = -1; marcar(-1, "is-on"); });
   });
   ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos.find((n) => n.getClientRects().length)?.focus({ preventScroll: true }); });
   /* Despliegue: las celdas salen del núcleo la primera vez que se ve. */
   const mueve = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  montarPuny(caja, nodos, () => apuntado, mueve);
   if (mueve) caja.classList.add("is-lista");
   new IntersectionObserver(([e]) => {
     caja.classList.toggle("is-viendo", e.isIntersecting);
@@ -217,6 +220,102 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     caja.addEventListener("pointerleave", () => { caja.style.removeProperty("--rx"); caja.style.removeProperty("--ry"); });
   }
 });
+
+/* ── PUNY en el núcleo de la colmena ──
+   El motor (app/components/ui/peek-blob.ts) llega aparte, la primera vez que
+   la colmena se ve. La mirada no es libre: lee el reloj de la coreografía
+   CSS (la animación del haz) y en cada fase mira al agente que trabaja.
+   0–50 %: sigue al haz de celda en celda, y en el medio levanta la vista
+   (razona) y parpadea cuando el núcleo late. 57–84 %: sigue el eco que
+   vuelve. Resto: vigila por su cuenta. El agente bajo el puntero manda. */
+const CICLO = 6000;
+
+function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => number, mueve: boolean) {
+  const cv = caja.querySelector<HTMLCanvasElement>(".hh-col-puny");
+  if (!cv || deviceTier() === 0) return;
+  type Celda = { i: number; x: number; y: number; d: number };
+  let celdas: Celda[] = [];
+  let eje: "x" | "y" = "x";
+  let haz: Element | null = null;
+  let puny: import("../../app/components/ui/peek-blob").PeekBlob | null = null;
+  let visible = false, raf = 0, faseAntes = 0, vueltas = 0;
+
+  /* Dónde está cada agente visto desde PUNY, en tamaños de núcleo. */
+  const medir = () => {
+    const svg = [...caja.querySelectorAll<SVGSVGElement>(".hh-colmena-svg")].find((s) => s.getClientRects().length);
+    if (!svg) return;
+    eje = svg.classList.contains("is-alto") ? "y" : "x";
+    haz = svg.querySelector(".hh-col-haz");
+    const c = cv.getBoundingClientRect();
+    const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    celdas = nodos.filter((n) => svg.contains(n)).map((n) => {
+      const r = n.getBoundingClientRect();
+      return { i: Number(n.dataset.i), x: (r.left + r.width / 2 - cx) / c.width, y: (r.top + r.height / 2 - cy) / c.height, d: 0 };
+    });
+    const v = (k: Celda) => (eje === "x" ? k.x : k.y);
+    const min = Math.min(...celdas.map(v), 0), max = Math.max(...celdas.map(v), 0);
+    celdas.forEach((k) => { k.d = (v(k) - min) / (max - min); });
+  };
+  /* Mirada hacia una celda: satura suave, para que los extremos no lo bizqueen. */
+  const hacia = (k: Celda): [number, number] => {
+    const sx = k.x / 1.4, sy = k.y / 1.2;
+    return [sx / Math.sqrt(1 + sx * sx), sy / Math.sqrt(1 + sy * sy)];
+  };
+  /* La celda que se enciende en ese avance; entre las de una misma columna
+     alterna de una vuelta a otra. */
+  const enAvance = (d: number) => {
+    const cerca = [...celdas].sort((a, b) => Math.abs(a.d - d) - Math.abs(b.d - d));
+    const empate = cerca.filter((k) => Math.abs(k.d - cerca[0].d) < 0.02);
+    return empate[vueltas % empate.length];
+  };
+
+  const dirigir = () => {
+    raf = 0;
+    if (!puny || !visible) return;
+    const t = Number(haz?.getAnimations()[0]?.currentTime ?? 0);
+    const fase = (t % CICLO) / CICLO;
+    if (fase < faseAntes) vueltas++;
+    if (faseAntes < 0.25 && fase >= 0.25) { puny.parpadear(); }
+    faseAntes = fase;
+    const yo = apuntado();
+    const marcado = celdas.find((k) => k.i === yo);
+    let g: [number, number] | null = null;
+    if (marcado) g = hacia(marcado);
+    else if (fase >= 0.2 && fase < 0.3) g = [0, -0.75];
+    else if (fase < 0.5) g = hacia(enAvance(Math.min(1, fase / 0.5 + 0.06)));
+    else if (fase >= 0.57 && fase < 0.84) g = hacia(enAvance(1 - (fase - 0.57) / 0.267));
+    puny.mirar(g);
+    raf = requestAnimationFrame(dirigir);
+  };
+  const sync = () => {
+    puny?.setRunning(visible && !document.hidden);
+    if (visible && !raf && mueve) raf = requestAnimationFrame(dirigir);
+  };
+
+  let pedido = false;
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !pedido) {
+      pedido = true;
+      import("../../app/components/ui/peek-blob").then(({ crearPeekBlob }) => {
+        puny = crearPeekBlob(cv, {
+          color: "#9d4dff", eyeColor: "#ffffff", background: "#12060f", glow: "#4a0d47",
+          textColor: "#ffd1ea", wordmark: "PUNY", font: '"Orbitron", system-ui, sans-serif',
+          energy: 0.62, aberration: 1.1, floor: 0.3, zoom: 1.85, quieto: !mueve,
+        });
+        if (!puny) return;
+        caja.classList.add("is-puny");
+        medir();
+        setTimeout(medir, 2200); // ya desplegadas
+        new ResizeObserver(medir).observe(caja);
+        caja.querySelectorAll("[data-nucleo]").forEach((n) => n.addEventListener("click", () => puny?.agachar()));
+        sync();
+      });
+    }
+    sync();
+  }).observe(caja);
+  document.addEventListener("visibilitychange", sync);
+}
 
 /* ── H▷ y colmena en 3D ──
    Encima del SVG y del patrón CSS que ya se ven, mismo encuadre: el lienzo
