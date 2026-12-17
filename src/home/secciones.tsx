@@ -29,6 +29,7 @@ import { RYTMOS } from "../../app/lib/rytmos";
 import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
 import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
+import { FIRMA } from "./firma";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
 import PlayDemo from "./play-demo";
@@ -370,6 +371,28 @@ function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
   );
 }
 
+/* ── La firma del pie ──
+   Se dibuja sola al llegar: cada letra traza su contorno y la tinta se
+   revela detrás de la pluma (una máscara con el mismo trazo, más ancho),
+   una letra tras otra. Sin JavaScript o con movimiento reducido, firmada. */
+function Firma() {
+  /* Cada letra se define una vez y se usa tres veces: contorno, pluma y tinta. */
+  const usar = (clase: string) =>
+    FIRMA.trazos.map((_, i) => <use key={i} href={`#hh-firma-${i}`} className={clase} style={{ "--i": i } as Vars} />);
+  return (
+    <div className="hh-firma" data-rv>
+      <svg viewBox={FIRMA.viewBox} className="hh-firma-svg" role="img" aria-label={`Firma de ${FIRMA.texto}`}>
+        <defs>
+          {FIRMA.trazos.map((d, i) => <path key={i} id={`hh-firma-${i}`} d={d} pathLength={1} />)}
+          <mask id="hh-firma-pluma" maskUnits="userSpaceOnUse">{usar("hh-firma-pluma")}</mask>
+        </defs>
+        {usar("hh-firma-trazo")}
+        <g mask="url(#hh-firma-pluma)">{usar("hh-firma-tinta")}</g>
+      </svg>
+    </div>
+  );
+}
+
 function Colmena() {
   const datos = AGENTES.map((a) => ({
     ...a,
@@ -608,6 +631,7 @@ function Pie() {
             <LogoAnimated height={28} startOnView />
           </a>
           <p>Inteligencia creativa. Cine, marcas, software y agentes IA hechos en Argentina.</p>
+          <Firma />
         </div>
         <nav className="hh-pie-mapa" aria-label="Mapa del sitio">
           <div>
