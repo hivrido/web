@@ -35,6 +35,8 @@ export interface OpcionesPeekBlob {
   alzarOjos: number;
   /** Cuánto se desplazan los ojos al mirar (1 = original). */
   alcance: number;
+  /** Intensidad del filo rosado donde la cúpula toca el borde (1 = original, 0 = sin filo). */
+  borde: number;
   /** Cuadro fijo, sin animación (movimiento reducido). */
   quieto: boolean;
 }
@@ -528,7 +530,7 @@ export function crearPeekBlob(canvas: HTMLCanvasElement, o: OpcionesPeekBlob): P
     gl.uniform1f(U.uEyeIn, G.eyeIn);
     gl.uniform3fv(U.uCyan, cyan);
     gl.uniform3fv(U.uRimCol, rimCol);
-    gl.uniform4f(U.uRim, G.rimAmt, G.rimA0, G.rimA1, G.rimA2);
+    gl.uniform4f(U.uRim, G.rimAmt * o.borde, G.rimA0, G.rimA1, G.rimA2);
     gl.uniform2f(U.uRimY, G.rimY0, G.rimY1);
     gl.uniform1f(U.uEyeAA, Math.max(G.eyeSoft, 0.55 * k));
     gl.uniform4f(U.uText, text.x0, text.y0, text.w, text.h);

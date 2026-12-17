@@ -155,7 +155,7 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
   const campo = (k: string) => ficha.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
   let sel = -1;
   /* El agente bajo el puntero: PUNY lo mira. */
-  let apuntado = -1;
+  let apuntado = -1, apuntadoDesde = 0;
 
   const elegir = (i: number) => {
     sel = sel === i ? -1 : i;
@@ -191,13 +191,14 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     n.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(i); }
     });
-    n.addEventListener("mouseenter", () => { apuntado = i; marcar(i, "is-on"); });
+    n.addEventListener("mouseenter", () => { apuntado = i; apuntadoDesde = performance.now(); marcar(i, "is-on"); });
     n.addEventListener("mouseleave", () => { apuntado = -1; marcar(-1, "is-on"); });
   });
   ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos.find((n) => n.getClientRects().length)?.focus({ preventScroll: true }); });
   /* Despliegue: las celdas salen del núcleo la primera vez que se ve. */
   const mueve = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  montarPuny(caja, nodos, () => apuntado, mueve);
+  /* El agente bajo el puntero distrae a PUNY un momento; después vuelve a su trabajo. */
+  montarPuny(caja, nodos, () => (performance.now() - apuntadoDesde < 1400 ? apuntado : -1), mueve);
   if (mueve) caja.classList.add("is-lista");
   new IntersectionObserver(([e]) => {
     caja.classList.toggle("is-viendo", e.isIntersecting);
@@ -256,10 +257,13 @@ function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => num
     const min = Math.min(...celdas.map(v), 0), max = Math.max(...celdas.map(v), 0);
     celdas.forEach((k) => { k.d = (v(k) - min) / (max - min); });
   };
-  /* Mirada hacia una celda: satura suave, para que los extremos no lo bizqueen. */
+  /* Mirada hacia una celda: a lo largo del flujo, de -1 (primera) a 1
+     (última); de través, según su fila o columna. */
   const hacia = (k: Celda): [number, number] => {
-    const sx = k.x / 1.4, sy = k.y / 1.2;
-    return [sx / Math.sqrt(1 + sx * sx), sy / Math.sqrt(1 + sy * sy)];
+    const ancho = Math.max(...celdas.map((c) => Math.abs(eje === "x" ? c.y : c.x)), 1e-3);
+    const traves = ((eje === "x" ? k.y : k.x) / ancho) * 0.85;
+    const largo = k.d * 2 - 1;
+    return eje === "x" ? [largo, traves] : [traves, largo];
   };
   /* La celda que se enciende en ese avance; entre las de una misma columna
      alterna de una vuelta a otra. */
@@ -268,6 +272,13 @@ function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => num
     const empate = cerca.filter((k) => Math.abs(k.d - cerca[0].d) < 0.02);
     return empate[vueltas % empate.length];
   };
+  /* Siguiendo la información: a lo largo del flujo va pegado al haz (o al
+     eco), sin saltos; de través, mira la fila de la celda que se enciende. */
+  const siguiendo = (d: number): [number, number] => {
+    const [x, y] = hacia(enAvance(d));
+    const largo = d * 2 - 1;
+    return eje === "x" ? [largo, y] : [x, largo];
+  };
 
   const dirigir = () => {
     raf = 0;
@@ -275,15 +286,13 @@ function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => num
     const t = Number(haz?.getAnimations()[0]?.currentTime ?? 0);
     const fase = (t % CICLO) / CICLO;
     if (fase < faseAntes) vueltas++;
-    if (faseAntes < 0.25 && fase >= 0.25) { puny.parpadear(); }
+    if (faseAntes < 0.25 && fase >= 0.25) puny.parpadear();
     faseAntes = fase;
-    const yo = apuntado();
-    const marcado = celdas.find((k) => k.i === yo);
-    let g: [number, number] | null = null;
+    const marcado = celdas.find((k) => k.i === apuntado());
+    let g: [number, number] = [0, 0];
     if (marcado) g = hacia(marcado);
-    else if (fase >= 0.2 && fase < 0.3) g = [0, -0.75];
-    else if (fase < 0.5) g = hacia(enAvance(Math.min(1, fase / 0.5 + 0.06)));
-    else if (fase >= 0.57 && fase < 0.84) g = hacia(enAvance(1 - (fase - 0.57) / 0.267));
+    else if (fase < 0.5) g = siguiendo(fase / 0.5);
+    else if (fase >= 0.57 && fase < 0.84) g = siguiendo(1 - (fase - 0.57) / 0.267);
     puny.mirar(g);
     raf = requestAnimationFrame(dirigir);
   };
@@ -299,9 +308,9 @@ function montarPuny(caja: HTMLElement, nodos: SVGGElement[], apuntado: () => num
       pedido = true;
       import("../../app/components/ui/peek-blob").then(({ crearPeekBlob }) => {
         puny = crearPeekBlob(cv, {
-          color: "#a855f7", eyeColor: "#ffffff", background: "#3b0f7a", glow: "#6d28d9",
+          color: "#7c3aed", eyeColor: "#ffffff", background: "#7c3aed", glow: "#7c3aed", borde: 0,
           textColor: "#ffd1ea", wordmark: "PUNY", font: '"Orbitron", system-ui, sans-serif',
-          energy: 0.62, aberration: 1.1, floor: 0.3, zoom: 1.85, alzarOjos: 80, alcance: 1.5, quieto: !mueve,
+          energy: 0.62, aberration: 1.1, floor: 0.3, zoom: 1.85, alzarOjos: 80, alcance: 2.3, quieto: !mueve,
         });
         if (!puny) return;
         caja.classList.add("is-puny");
