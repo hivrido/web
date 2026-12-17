@@ -339,9 +339,16 @@ export function instalarLumen(): () => void {
     if (cv.width < w || cv.height < h || cv.width > w * 2 || cv.height > h * 2) {
       cv.width = Math.max(w, 32);
       cv.height = Math.max(h, 32);
-      cv.style.width = `${cv.width / dpr}px`;
-      cv.style.height = `${cv.height / dpr}px`;
     }
+    /* El tamaño CSS se ajusta siempre, no solo al reasignar el búfer: el
+       lienzo nace en 300×150 y, si el botón entra ahí, no se reasigna; sin
+       esto se mostraba a 300×150 px CSS y con densidad > 1 (tablets, móviles,
+       escala de Windows) la luz salía estirada y corrida. Lo mismo si cambia
+       la densidad (zoom) con el búfer intacto. */
+    const cw = `${cv.width / dpr}px`;
+    const ch = `${cv.height / dpr}px`;
+    if (cv.style.width !== cw) cv.style.width = cw;
+    if (cv.style.height !== ch) cv.style.height = ch;
     cv.style.transform = `translate(${l}px, ${t}px)`;
     return { l, t };
   }
