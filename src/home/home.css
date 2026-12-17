@@ -683,7 +683,7 @@
    (--d: 0 a 1, cuánto avanzó cada celda en ese sentido). La ficha de un
    agente se abre encima del recuadro. */
 .hh-colmena {
-  --cm: #ff0a82; --onda: 5.2s;
+  --cm: #ff0a82;
   display: grid; place-items: center; align-content: center; gap: 6px; padding: clamp(16px, 2.6vw, 30px);
   aspect-ratio: 16 / 11; min-height: 420px;
   background:
@@ -736,23 +736,113 @@
   color: rgba(240, 240, 240, 0.72); text-align: center; transition: opacity 0.3s;
 }
 .hh-colmena.is-abierta .hh-colmena-pista { opacity: 0; }
+/* Haz, rótulo de fase, traza y ondas de choque: quietos (o sin ver) salvo
+   que haya movimiento. */
+.hh-col-haz { opacity: 0; pointer-events: none; }
+.hh-col-haz line { stroke: rgba(255, 92, 174, 0.7); stroke-width: 1; }
+.hh-col-fase { font: 600 7.5px var(--hh-disp); letter-spacing: 0.22em; text-transform: uppercase; fill: rgba(240, 240, 240, 0.78); text-anchor: middle; dominant-baseline: middle; opacity: 0; }
+.hh-col-fase-0 { opacity: 1; }
+.hh-col-fase-signo { fill: var(--cm); }
+.hh-col-nodo-traza { fill: none; stroke: #ff8ac4; stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; pointer-events: none; filter: url(#hh-col-brillo); }
+.hh-col-choque { fill: none; stroke: rgba(255, 92, 174, 0.8); stroke-width: 1.2; opacity: 0; pointer-events: none; }
+
+/* La coreografía. Un ciclo de --onda (6 s) para todo el panal, con un solo
+   reloj: la celda en --d se enciende a --d × --vuelo. 0 → 50 %: el haz barre
+   y cada celda se eleva, traza su contorno y gira su núcleo 60°; al llegar al
+   centro, PUNY late y suelta dos ondas de choque. 57 → 85 %: el eco violeta
+   vuelve de Convertir a Atraer (aprende). Todas las animaciones arrancan
+   juntas y se pausan juntas fuera de pantalla, así que nunca se desfasan. */
+.hh-col-despliegue, .hh-col-celda, .hh-col-nodo { transform-box: view-box; transform-origin: 0 0; }
 @media (prefers-reduced-motion: no-preference) {
-  /* La onda: cada celda se enciende cuando le llega, en orden de --d. */
-  .hh-col-nodo-onda { animation: hh-col-onda var(--onda) ease-out infinite; animation-delay: calc(var(--d) * 1.8s); }
-  .hh-col-puente .hh-col-pulso { animation: hh-col-pulso var(--onda) ease-in-out infinite; animation-delay: calc(var(--d) * 1.8s + 0.12s); }
-  .hh-col-nucleo-hex { animation: hh-col-late var(--onda) ease-out infinite; animation-delay: calc(var(--d) * 1.8s); }
+  .hh-colmena { --onda: 6s; --vuelo: 3s; }
+  .hh-col-haz.is-x { animation: hh-col-haz-x var(--onda) linear infinite; }
+  .hh-col-haz.is-y { animation: hh-col-haz-y var(--onda) linear infinite; }
+  .hh-col-fase { animation: var(--onda) linear infinite; }
+  .hh-col-fase-0 { animation-name: hh-col-fase-0; }
+  .hh-col-fase-1 { animation-name: hh-col-fase-1; }
+  .hh-col-fase-2 { animation-name: hh-col-fase-2; }
+  .hh-col-fase-3 { animation-name: hh-col-fase-3; }
+  .hh-col-fase-signo { animation: hh-col-titila 0.5s steps(2) infinite; }
+
+  .hh-col-celda { animation: hh-col-eleva var(--onda) ease-out infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-nodo-onda { animation: hh-col-onda var(--onda) ease-out infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-nodo-traza { animation: hh-col-traza var(--onda) ease-out infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-nodo-punto { transform-box: fill-box; transform-origin: center; animation: hh-col-punto var(--onda) ease-out infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-nodo-eco {
+    transform-box: fill-box; transform-origin: center;
+    animation: hh-col-gira60 var(--onda) infinite, hh-col-aprende var(--onda) ease-out infinite;
+    animation-delay: calc(var(--d) * var(--vuelo)), calc(var(--onda) * 0.57 + (1 - var(--d)) * 1.6s);
+  }
+  .hh-col-puente .hh-col-pulso { animation: hh-col-pulso var(--onda) ease-in-out infinite; animation-delay: calc(var(--d) * var(--vuelo) + 0.15s); }
+  .hh-col-puente:is(.is-sel, .is-on) .hh-col-pulso { animation-duration: 1.1s; animation-delay: 0s; }
+
+  .hh-col-nucleo-hex { animation: hh-col-late var(--onda) ease-out infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-choque { transform-box: fill-box; transform-origin: center; animation: hh-col-choque var(--onda) cubic-bezier(0.2, 0.7, 0.3, 1) infinite; animation-delay: calc(var(--d) * var(--vuelo)); }
+  .hh-col-choque.is-2 { animation-delay: calc(var(--d) * var(--vuelo) + 0.22s); }
   .hh-col-nucleo-eco { animation: hh-gira 28s linear infinite; transform-box: fill-box; transform-origin: center; }
-  .hh-col-puente.is-sel .hh-col-pulso, .hh-col-puente.is-on .hh-col-pulso { animation-duration: 1.1s; animation-delay: 0s; }
+  .hh-col-nucleo-in { animation: hh-gira 14s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+
+  /* Al pasar el puntero la celda se adelanta; el panal entero se inclina
+     hacia el puntero (--rx/--ry, cliente.ts). */
+  .hh-col-nodo { transition: transform 0.35s var(--hh-ease); }
+  .hh-col-nodo:is(:hover, :focus-visible) { transform: scale(1.07); }
+  .hh-colmena-svg { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--hh-ease); }
+
+  /* Despliegue: la primera vez que se ve, las celdas salen del núcleo. */
+  .hh-col-despliegue { transition: transform 1.15s cubic-bezier(0.2, 0.9, 0.25, 1.12), opacity 0.5s ease-out; transition-delay: calc(var(--r) * 0.4s); }
+  .hh-colmena.is-lista:not(.is-desplegada) .hh-col-despliegue { transform: translate(var(--fx), var(--fy)) scale(0.15); opacity: 0; }
+  .hh-col-puente, .hh-col-rotulo, .hh-col-fases { transition: opacity 0.7s ease-out 1s; }
+  .hh-colmena.is-lista:not(.is-desplegada) :is(.hh-col-puente, .hh-col-rotulo, .hh-col-fases) { opacity: 0; transition-delay: 0s; }
+
   .hh-colmena:not(.is-viendo) * { animation-play-state: paused !important; }
 }
-@keyframes hh-col-onda { 0% { opacity: 0; } 5% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes hh-col-haz-x {
+  0% { transform: translateX(calc(var(--desde) * 1px)); opacity: 0; }
+  3%, 47% { opacity: 1; }
+  50% { transform: translateX(calc(var(--hasta) * 1px)); opacity: 0; }
+  100% { transform: translateX(calc(var(--hasta) * 1px)); opacity: 0; }
+}
+@keyframes hh-col-haz-y {
+  0% { transform: translateY(calc(var(--desde) * 1px)); opacity: 0; }
+  3%, 47% { opacity: 1; }
+  50% { transform: translateY(calc(var(--hasta) * 1px)); opacity: 0; }
+  100% { transform: translateY(calc(var(--hasta) * 1px)); opacity: 0; }
+}
+@keyframes hh-col-fase-0 { 0%, 21% { opacity: 1; } 23%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hh-col-fase-1 { 0%, 22% { opacity: 0; } 24%, 32% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes hh-col-fase-2 { 0%, 33% { opacity: 0; } 35%, 55% { opacity: 1; } 57%, 100% { opacity: 0; } }
+@keyframes hh-col-fase-3 { 0%, 56% { opacity: 0; } 58%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes hh-col-titila { 50% { opacity: 0; } }
+@keyframes hh-col-eleva {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  5% { transform: scale(1.085); }
+  18%, 100% { transform: scale(1); }
+}
+@keyframes hh-col-onda { 0% { opacity: 0; } 4% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes hh-col-traza {
+  0% { stroke-dashoffset: 100; opacity: 1; }
+  12% { stroke-dashoffset: 0; opacity: 1; }
+  26%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes hh-col-punto { 0%, 100% { transform: scale(1); } 4% { transform: scale(2.3); } 14% { transform: scale(1); } }
+@keyframes hh-col-gira60 {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.6, -0.4, 0.3, 1.5); }
+  9%, 100% { transform: rotate(60deg); }
+}
+@keyframes hh-col-aprende { 0%, 100% { stroke: rgba(255, 10, 130, 0.1); } 6% { stroke: rgba(167, 139, 250, 0.95); stroke-width: 1.2; } 24% { stroke: rgba(255, 10, 130, 0.1); } }
 @keyframes hh-col-pulso {
   0% { stroke-dasharray: 0 100; stroke-dashoffset: 0; opacity: 0; }
-  4% { opacity: 1; }
-  16% { stroke-dasharray: 26 100; stroke-dashoffset: -74; opacity: 1; }
-  22%, 100% { stroke-dasharray: 0 100; stroke-dashoffset: -100; opacity: 0; }
+  3% { opacity: 1; }
+  11% { stroke-dasharray: 30 100; stroke-dashoffset: -70; opacity: 1; }
+  16%, 100% { stroke-dasharray: 0 100; stroke-dashoffset: -100; opacity: 0; }
 }
-@keyframes hh-col-late { 0%, 100% { fill: rgba(255, 10, 130, 0.22); } 6% { fill: rgba(255, 10, 130, 0.48); } }
+@keyframes hh-col-late { 0%, 100% { fill: rgba(255, 10, 130, 0.22); } 5% { fill: rgba(255, 10, 130, 0.55); } 20% { fill: rgba(255, 10, 130, 0.22); } }
+@keyframes hh-col-choque {
+  0% { transform: scale(1); opacity: 0; }
+  1% { opacity: 0.9; }
+  16% { transform: scale(2.7); opacity: 0; }
+  100% { transform: scale(2.7); opacity: 0; }
+}
 
 /* La ficha del agente: encima del recuadro, con su vidrio. */
 .hh-colmena-ficha {

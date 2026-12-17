@@ -242,7 +242,10 @@ const PASO = 100, HEX = 52, FILA = (PASO * Math.sqrt(3)) / 2;
 const NUCLEO = -1;
 
 type Celdas = Record<number, [col: number, fila: number]>;
-interface Panal { w: number; h: number; cx: number; cy: number; celdas: Celdas; rotulos: [string, number, number, "start" | "middle" | "end"][]; eje: "x" | "y" }
+interface Panal { w: number; h: number; cx: number; cy: number; celdas: Celdas; rotulos: [string, number, number, "start" | "middle" | "end"][]; fase: [number, number]; eje: "x" | "y" }
+
+/* Lo que narra el panal en cada tramo del ciclo (home.css: hh-col-fase-N). */
+const FASES = ["Percibiendo señales", "Razonando · PUNY", "Ejecutando · 12 agentes", "Aprendiendo del resultado"];
 
 /* Cada agente, por su id en app/lib/agentes.ts. Columnas en pasos (medio
    paso en las filas corridas), filas en alturas de panal. */
@@ -253,10 +256,10 @@ const ANCHO: Panal = {
     0: [-2, 0], 2: [-1, 0], [NUCLEO]: [0, 0], 5: [1, 0], 11: [2, 0],
     4: [-1.5, 1], 7: [-0.5, 1], 3: [0.5, 1], 10: [1.5, 1],
   },
-  rotulos: [["Atraer", 60, 12, "start"], ["Convertir", 460, 12, "end"]],
+  rotulos: [["Atraer", 60, 12, "start"], ["Convertir", 460, 12, "end"]], fase: [260, 12],
 };
 const ALTO: Panal = {
-  w: 310, h: 504, cx: 155, cy: 252, eje: "y",
+  w: 310, h: 526, cx: 155, cy: 252, eje: "y",
   celdas: {
     0: [-1, -2], 1: [0, -2], 4: [1, -2],
     6: [-0.5, -1], 2: [0.5, -1],
@@ -264,7 +267,7 @@ const ALTO: Panal = {
     5: [-0.5, 1], 3: [0.5, 1],
     9: [-1, 2], 10: [0, 2], 11: [1, 2],
   },
-  rotulos: [["Atraer", 155, 10, "middle"], ["Convertir", 155, 497, "middle"]],
+  rotulos: [["Atraer", 155, 10, "middle"], ["Convertir", 155, 497, "middle"]], fase: [155, 519],
 };
 
 function hexagono(cx: number, cy: number, r: number) {
@@ -294,11 +297,33 @@ function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
     puentes.push({ a: pa, b: pb, x1: pos[pa].x + dx * t, y1: pos[pa].y + dy * t, x2: pos[pb].x - dx * t, y2: pos[pb].y - dy * t });
   }));
   const n = pos[NUCLEO];
+  /* El haz que barre el panal: pasa por cada celda justo cuando ella se
+     enciende (misma escala de tiempo que --d). */
+  const haz = p.eje === "x"
+    ? { rect: { x: -45, y: 0, width: 90, height: p.h }, linea: { x1: 0, y1: 0, x2: 0, y2: p.h } }
+    : { rect: { x: 0, y: -45, width: p.w, height: 90 }, linea: { x1: 0, y1: 0, x2: p.w, y2: 0 } };
   return (
-    <svg viewBox={`0 0 ${p.w} ${p.h}`} className={`hh-colmena-svg ${clase}`} role="group" aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona">
+    <svg
+      viewBox={`0 0 ${p.w} ${p.h}`}
+      className={`hh-colmena-svg ${clase}`}
+      style={{ "--desde": min, "--hasta": max } as Vars}
+      role="group"
+      aria-label="Colmena de agentes IA: elegí un agente para ver cómo funciona"
+    >
+      <g className={`hh-col-haz is-${p.eje}`} aria-hidden="true">
+        <rect {...haz.rect} fill={`url(#hh-col-haz-${p.eje})`} />
+        <line {...haz.linea} />
+      </g>
       {p.rotulos.map(([t, x, y, ancla]) => (
         <text key={t} x={x} y={y} className="hh-col-rotulo" textAnchor={ancla}>{t}</text>
       ))}
+      <g className="hh-col-fases" aria-hidden="true">
+        {FASES.map((f, i) => (
+          <text key={f} x={p.fase[0]} y={p.fase[1]} className={`hh-col-fase hh-col-fase-${i}`}>
+            <tspan className="hh-col-fase-signo">›</tspan> {f}
+          </text>
+        ))}
+      </g>
       {puentes.map((l) => {
         const d = { x1: l.x1.toFixed(1), y1: l.y1.toFixed(1), x2: l.x2.toFixed(1), y2: l.y2.toFixed(1) };
         return (
@@ -309,6 +334,8 @@ function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
         );
       })}
       <g className="hh-col-nucleo" style={{ "--d": avance(NUCLEO) } as Vars} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
+        <polygon points={hexagono(0, 0, HEX)} className="hh-col-choque" />
+        <polygon points={hexagono(0, 0, HEX)} className="hh-col-choque is-2" />
         <polygon points={hexagono(0, 0, HEX * 1.16)} className="hh-col-nucleo-eco" />
         <polygon points={hexagono(0, 0, HEX)} className="hh-col-nucleo-hex" filter="url(#hh-col-brillo)" />
         <polygon points={hexagono(0, 0, HEX * 0.6)} className="hh-col-nucleo-in" />
@@ -318,15 +345,23 @@ function PanalSvg({ p, clase }: { p: Panal; clase: string }) {
       {AGENTES.map((a, i) => {
         const c = pos[a.id];
         if (!c) return null;
+        /* Desde dónde llega al desplegarse (el núcleo) y en qué orden. */
+        const fx = n.x - c.x, fy = n.y - c.y;
+        const vars = { "--d": avance(a.id), "--fx": `${fx.toFixed(1)}px`, "--fy": `${fy.toFixed(1)}px`, "--r": (Math.hypot(fx, fy) / (PASO * 2.2)).toFixed(3) } as Vars;
         return (
-          <g key={a.id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} style={{ "--d": avance(a.id) } as Vars}>
-            <g className="hh-col-nodo" role="button" tabIndex={0} data-lumen="off" aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
-              <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-hex" />
-              <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-onda" />
-              <polygon points={hexagono(0, 0, HEX * 0.8)} className="hh-col-nodo-eco" />
-              <circle cy={-17} r="3" className="hh-col-nodo-punto" />
-              <text y={9} className="hh-col-nodo-t">{a.label}</text>
-              <text y={24} className="hh-col-nodo-n">{String(i + 1).padStart(2, "0")}</text>
+          <g key={a.id} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} style={vars}>
+            <g className="hh-col-despliegue">
+              <g className="hh-col-celda">
+                <g className="hh-col-nodo" role="button" tabIndex={0} data-lumen="off" aria-pressed="false" aria-label={`Agente de ${a.label}`} data-i={i}>
+                  <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-hex" />
+                  <polygon points={hexagono(0, 0, HEX)} className="hh-col-nodo-onda" />
+                  <polygon points={hexagono(0, 0, HEX)} pathLength={100} className="hh-col-nodo-traza" />
+                  <polygon points={hexagono(0, 0, HEX * 0.8)} className="hh-col-nodo-eco" />
+                  <circle cy={-17} r="3" className="hh-col-nodo-punto" />
+                  <text y={9} className="hh-col-nodo-t">{a.label}</text>
+                  <text y={24} className="hh-col-nodo-n">{String(i + 1).padStart(2, "0")}</text>
+                </g>
+              </g>
             </g>
           </g>
         );
@@ -348,6 +383,16 @@ function Colmena() {
             <feGaussianBlur stdDeviation="2.5" result="b" />
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
+          <linearGradient id="hh-col-haz-x" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#ff0a82" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#ff0a82" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#ff0a82" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="hh-col-haz-y" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#ff0a82" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#ff0a82" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#ff0a82" stopOpacity="0" />
+          </linearGradient>
         </defs>
       </svg>
       <PanalSvg p={ANCHO} clase="is-ancho" />

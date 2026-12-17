@@ -193,7 +193,29 @@ document.querySelectorAll<HTMLElement>("[data-colmena]").forEach((caja) => {
     n.addEventListener("mouseleave", () => marcar(-1, "is-on"));
   });
   ficha.querySelector("[data-cerrar]")?.addEventListener("click", () => { sel = -1; elegir(-1); nodos.find((n) => n.getClientRects().length)?.focus({ preventScroll: true }); });
-  new IntersectionObserver(([e]) => caja.classList.toggle("is-viendo", e.isIntersecting)).observe(caja);
+  /* Despliegue: las celdas salen del núcleo la primera vez que se ve. */
+  const mueve = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (mueve) caja.classList.add("is-lista");
+  new IntersectionObserver(([e]) => {
+    caja.classList.toggle("is-viendo", e.isIntersecting);
+    if (e.isIntersecting && e.intersectionRatio > 0.25) caja.classList.add("is-desplegada");
+  }, { threshold: [0, 0.3] }).observe(caja);
+
+  /* El panal se inclina hacia el puntero (solo mouse: en táctil no hay hover). */
+  if (mueve && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let cuadro = 0;
+    caja.addEventListener("pointermove", (e) => {
+      if (cuadro) return;
+      cuadro = requestAnimationFrame(() => {
+        cuadro = 0;
+        const r = caja.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        caja.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+        caja.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
+      });
+    });
+    caja.addEventListener("pointerleave", () => { caja.style.removeProperty("--rx"); caja.style.removeProperty("--ry"); });
+  }
 });
 
 /* ── H▷ y colmena en 3D ──
