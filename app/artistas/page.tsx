@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import PieHivrido from "../components/layout/PieHivrido";
 import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
@@ -285,7 +285,8 @@ export default function ArtistasPage() {
 
         <div style={{ height: "clamp(62px, 11vw, 120px)" }} />
 
-        <Footer />
+        {/* El mismo pie de la portada: HIVRIDO gigante y el haz que lo cruza */}
+        <PieHivrido ruta="/artistas/" />
       </main>
     </ClientShell>
   );

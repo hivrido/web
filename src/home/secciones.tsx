@@ -21,13 +21,13 @@
 import type { CSSProperties } from "react";
 import { CAPITULOS, ETIQUETAS, type Capitulo } from "./capitulos";
 import LogoAnimated from "../../app/components/ui/LogoAnimated";
+import PieHivrido from "../../app/components/layout/PieHivrido";
 import HMark from "../../app/components/immersive/HMark";
 import Hive from "../../app/components/immersive/Hive";
 import { CATALOG, SELECTION } from "../../app/lib/catalog";
 import { ARTISTAS } from "../../app/lib/artistas";
 import { RYTMOS } from "../../app/lib/rytmos";
-import { MAS_RUTAS, PUERTAS } from "../../app/lib/mapa";
-import { INSTAGRAM, MAIL, mail, mensajeGeneral, whatsapp } from "../../app/lib/contacto";
+import { whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
@@ -594,58 +594,6 @@ function Portal() {
   );
 }
 
-function Pie() {
-  const rutas = [...PUERTAS.filter((p) => p.href).map((p) => ({ label: p.label, href: p.href! })), ...MAS_RUTAS];
-  return (
-    <footer className="hh-pie" data-pie>
-      {/* El haz que cruza el pie y atraviesa las letras (cliente.ts lo mueve) */}
-      <div className="hh-pie-haz" aria-hidden="true">
-        <span className="hh-pie-filo" />
-      </div>
-      <div className="hh-pie-in">
-        <div className="hh-pie-marca">
-          <a href="#arriba" data-arriba aria-label="Hivrido, volver al anillo" className="hh-pie-logo">
-            <LogoAnimated height={28} startOnView />
-          </a>
-          <p>Inteligencia creativa. Cine, marcas, software y agentes IA hechos en Argentina.</p>
-        </div>
-        <nav className="hh-pie-mapa" aria-label="Mapa del sitio">
-          <div>
-            <span className="hh-pie-rot">Hivrido</span>
-            {rutas.map((r) => (
-              <a key={r.href} href={r.href}>{r.label}</a>
-            ))}
-          </div>
-          <div>
-            <span className="hh-pie-rot">Hivrido PLAY</span>
-            <a href="/play/">Catálogo</a>
-            <a href="/play/#series">Series</a>
-            <a href="/play/#peliculas">Películas</a>
-            <a href="/play/#proximamente">Próximamente</a>
-          </div>
-          <div>
-            <span className="hh-pie-rot">Contacto</span>
-            <a href={whatsapp(mensajeGeneral("/", "el pie"))} target="_blank" rel="noopener noreferrer" data-wa-origen="el pie">WhatsApp</a>
-            <a href={mail("Consulta desde hivrido.com")}>{MAIL}</a>
-            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
-          </div>
-        </nav>
-      </div>
-      <p className="hh-pie-agua" aria-hidden="true">
-        {Array.from("HIVRIDO").map((letra, i) => (
-          <span key={i} className="hh-pie-lw" style={{ "--i": i } as Vars}>
-            <span className="hh-pie-l">{letra}</span>
-          </span>
-        ))}
-      </p>
-      <div className="hh-pie-base">
-        <span>© 2026 Hivrido</span>
-        <a href="#arriba" data-arriba>Volver arriba ↑</a>
-      </div>
-    </footer>
-  );
-}
-
 /** Todo lo que va debajo del anillo, en orden. */
 export default function Secciones() {
   return (
@@ -662,7 +610,7 @@ export default function Secciones() {
           <Play />
           <Portal />
         </main>
-        <Pie />
+        <PieHivrido ruta="/" portada />
       </div>
     </>
   );
