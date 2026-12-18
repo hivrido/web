@@ -1,0 +1,185 @@
+/**
+ * Título de letras que se revelan (RevealText.tsx).
+ *
+ * Cada letra apila tres capas con el mismo glifo: la base (un degradado), la
+ * foto (oculta hasta el hover) y el barrido (un destello de color). La base
+ * va en el flujo y da la medida; las otras dos la calcan encima.
+ *
+ * Se tiñe desde afuera:
+ *   --rt-grad     degradado de la base; cada letra muestra su tajada
+ *   --rt-barrido  color del destello
+ *   --rt-halo     halo del destello
+ *   --rt-menor    color de las palabras chicas
+ *   --rt-size     tamaño de letra
+ */
+
+.rt {
+  --rt-paso: 70ms;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.06em;
+  font-family: var(--font-display);
+  font-size: var(--rt-size, min(140px, calc((min(100vw, 1180px) - 44px) / 6.8)));
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rt-linea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24em;
+}
+
+.rt-palabra {
+  display: inline-flex;
+}
+
+/* El nexo chico: Rubik, en minúscula y espaciado, como una etiqueta. */
+.rt-menor {
+  /* Pegado a la palabra que sigue: el nexo se lee con ella, no suelto. */
+  margin-right: -0.12em;
+  font-family: var(--font-body);
+  font-size: 0.24em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--rt-menor, #c4b5fd);
+}
+
+.rt-l {
+  position: relative;
+  display: inline-block;
+}
+
+.rt-base {
+  display: block;
+  /* Un solo degradado repartido entre todas las letras: cada una muestra
+     su tajada y el título se lee como una pieza, no como letras sueltas. */
+  background: var(--rt-grad, linear-gradient(100deg, #fff, #c4b5fd 30%, #7c3aed 65%, #ff1b8d));
+  background-size: calc(var(--n, 1) * 100%) 100%;
+  background-position: var(--tajada, 50%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: opacity 0.12s ease;
+}
+
+.rt-foto,
+.rt-barrido {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rt-foto {
+  background-size: cover;
+  background-position: 0% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  /* El contorno sostiene la forma de la letra cuando la foto es oscura. */
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+  filter: saturate(1.15) brightness(1.12);
+  opacity: 0;
+  transition:
+    opacity 0.12s ease,
+    background-position 3s ease-in-out;
+}
+
+/* La URL vive en `--foto` y recién se usa acá: hasta que el puntero entra al
+   título, el navegador no la pide. */
+.rt-fotos .rt-foto {
+  background-image: var(--foto);
+}
+
+@media (hover: hover) {
+  .rt-l:hover .rt-foto {
+    opacity: 1;
+    background-position: 10% center;
+  }
+  .rt-l:hover .rt-base {
+    opacity: 0;
+  }
+}
+
+.rt-l.is-tocada .rt-foto {
+  opacity: 1;
+  background-position: 10% center;
+}
+.rt-l.is-tocada .rt-base {
+  opacity: 0;
+}
+
+/* Destello claro con halo de color: un destello del mismo tono que el
+   degradado se pierde en el tramo donde coinciden. */
+.rt-barrido {
+  color: var(--rt-barrido, #fff);
+  text-shadow:
+    0 0 0.12em var(--rt-halo, #ff1b8d),
+    0 0 0.4em color-mix(in srgb, var(--rt-halo, #ff1b8d) 55%, transparent);
+  opacity: 0;
+}
+
+/* ── Entrada ──
+   El estado oculto existe solo bajo `.rt-armado`, que pone el JS: sin él, el
+   título está entero desde el primer cuadro. */
+.rt-armado .rt-l {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.rt-armado.rt-on .rt-l {
+  animation: rt-salto 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation-delay: calc(var(--i) * var(--rt-paso));
+}
+
+/* El barrido sale cuando la última letra ya asentó. */
+.rt-armado.rt-on .rt-barrido {
+  animation: rt-barre 0.5s ease-in-out both;
+  animation-delay: calc(var(--n) * var(--rt-paso) + 600ms + var(--i) * 55ms);
+}
+
+/* Un resorte poco amortiguado: pasa de largo, vuelve y asienta. */
+@keyframes rt-salto {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  65% {
+    transform: scale(0.94);
+  }
+  82% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rt-barre {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

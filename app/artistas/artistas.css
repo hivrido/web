@@ -2256,7 +2256,7 @@ html:has(.art-page) body {
   background: transparent;
 }
 
-.art-sumate h2 {
+.art-sumate h3 {
   margin: 0 0 12px;
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 3.4vw, 1.6rem);
@@ -2759,5 +2759,55 @@ html:has(.art-page) body {
 @media (prefers-reduced-motion: reduce) {
   .art-pendulo .pw-face-noche .pw-line {
     animation: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   «Roster de artistas»: el separador antes de las fichas
+
+   El título de letras que se revelan (RevealText) con los colores de la
+   sección: el degradado de todos los títulos de la página y el barrido en el
+   magenta de la casa. Cada letra guarda una foto de quien ya está.
+   ───────────────────────────────────────────────────────────────────────── */
+.art-roster-sec {
+  padding-top: clamp(56px, 10vw, 120px);
+}
+
+.art-rt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 24px);
+  margin: 0 0 clamp(40px, 7vw, 76px);
+  text-align: center;
+}
+
+.art-rt .rt {
+  --rt-grad: linear-gradient(100deg, #ffffff 0%, #c4b5fd 26%, #7c3aed 58%, var(--art-marca) 100%);
+  --rt-halo: var(--art-marca);
+  --rt-menor: var(--art-suave);
+}
+
+.art-rt-pista {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--art-tenue);
+}
+
+/* La pista dice lo que se puede hacer con lo que hay a mano. */
+.art-rt-dedo {
+  display: none;
+}
+
+@media (hover: none) {
+  .art-rt-mouse {
+    display: none;
+  }
+  .art-rt-dedo {
+    display: inline;
   }
 }

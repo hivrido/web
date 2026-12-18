@@ -11,6 +11,7 @@ import OficioIcono, { type Oficio } from "./OficioIcono";
 import Revelar from "./Revelar";
 import TelarTemporal from "../components/ui/TelarTemporal";
 import PendulumWipe from "../components/ui/PendulumWipe";
+import RevealText from "../components/ui/RevealText";
 import { datosOrbita } from "./orbita";
 import "./artistas.css";
 import { whatsapp } from "../lib/contacto";
@@ -52,6 +53,19 @@ const PENDULO = {
   noche: ["Músicos", "Actores", "Creadores", "Streamers", "Bailarines", "Artistas\nvisuales"],
   luz: ["Cantantes", "Actrices", "Youtubers", "Humoristas", "Modelos", "¿Y vos?"],
 };
+
+/**
+ * Las fotos que guardan las letras de «Roster de artistas»: una por letra,
+ * catorce, alternando a los dos artistas que tienen material publicado. Son
+ * las versiones chicas de la órbita (280×420): adentro de un trazo no se
+ * necesita más, y solo se piden cuando alguien pasa el puntero.
+ */
+const FOTOS_ROSTER = [
+  "amplax-post-1", "kareen-foto-1", "amplax-post-3", "kareen-foto-2",
+  "amplax-post-4", "kareen-foto-4", "amplax-post-5", "kareen-foto-6",
+  "amplax-post-7", "kareen-foto-7", "amplax-post-6-retrato", "kareen-foto-3-retrato",
+  "amplax-post-2-retrato", "kareen-foto-7-retrato",
+].map((f) => `/images/artistas/orbita/${f}.webp`);
 
 const OFICIOS: { titulo: string; texto: string; tags: string[]; icono: Oficio }[] = [
   {
@@ -215,7 +229,24 @@ export default function ArtistasPage() {
         </section>
 
 
-        <section className="art-wrap" aria-label="Artistas representados">
+        <section className="art-wrap art-roster-sec" aria-labelledby="roster-titulo">
+          {/* El separador entre lo que ponemos y a quiénes: el título se arma
+              letra por letra al llegar y cada letra guarda una foto del
+              roster. */}
+          <header className="art-rt">
+            <RevealText
+              id="roster-titulo"
+              lineas={["Roster", "de Artistas"]}
+              menores={["de"]}
+              fotos={FOTOS_ROSTER}
+              label="Roster de artistas"
+            />
+            <p className="art-rt-pista" aria-hidden="true">
+              <span className="art-rt-mouse">Pasá el cursor por las letras</span>
+              <span className="art-rt-dedo">Tocá una letra</span>
+            </p>
+          </header>
+
           <div className="art-roster">
             {ARTISTAS.map((a) => (
               <FichaViva
@@ -226,7 +257,7 @@ export default function ArtistasPage() {
                 style={estiloAcento(a)}
               >
                 <span className="art-ficha-alias">{a.alias}</span>
-                <h2 className="art-ficha-nombre" data-rv="titulo">{a.nombre}</h2>
+                <h3 className="art-ficha-nombre" data-rv="titulo">{a.nombre}</h3>
                 <p className="art-ficha-tagline">{a.tagline}</p>
 
                 <div className="art-ficha-pie">
@@ -249,7 +280,7 @@ export default function ArtistasPage() {
             ))}
 
             <div className="art-sumate" id="sumate" data-rv="carta">
-              <h2 data-rv="titulo">El roster está abierto</h2>
+              <h3 data-rv="titulo">El roster está abierto</h3>
               <p>
                 Trabajamos con pocos artistas a la vez porque cada uno lleva
                 dirección, producción y pauta propias. Si tenés una audiencia que
