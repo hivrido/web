@@ -11,6 +11,7 @@
 import SectionTitle from "../components/ui/SectionTitle";
 import ScrollReveal from "../components/ui/ScrollReveal";
 import Generaciones from "./Generaciones";
+import PendulumWipe from "../components/ui/PendulumWipe";
 import {
   CAJA,
   DATOS,
@@ -19,6 +20,7 @@ import {
   HISTORIA,
   MANIFIESTO,
   PARA_QUIEN,
+  PENDULO,
   PILARES,
   PROBLEMA,
   RECORRIDO,
@@ -123,6 +125,18 @@ export default function SeccionesOrigen() {
             </ul>
           </div>
         </div>
+      </section>
+
+      {/* ── Quiénes: el péndulo corta entre el problema y la solución ── */}
+      <section className="og-pendulo">
+        <PendulumWipe
+          noche={PENDULO.noche}
+          luz={PENDULO.luz}
+          eyebrow="Quiénes participan"
+          tagline="Tres días en Chapadmalal. Una sola generación."
+          label={PENDULO.label}
+          enlaces={{ "¿Y vos?": WA_ARTISTA }}
+        />
       </section>
 
       {/* ── La experiencia ── */}

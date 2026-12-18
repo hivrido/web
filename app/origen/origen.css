@@ -815,3 +815,27 @@
   .og-card:hover,
   .og-card-btn.lumen-pulso { transform: none; }
 }
+
+/* ── El péndulo entre el problema y la solución ──
+   La cara oscura es el fondo de la casa con el título en el degradado de
+   ORIGEN; la clara es --og-grad, violeta a magenta, con el texto en tinta. */
+.og-pendulo {
+  border-block: 1px solid var(--og-linea);
+}
+.og-pendulo .pw-root {
+  --pw-alto: clamp(460px, 72svh, 600px);
+  --pw-noche:
+    radial-gradient(90% 70% at 50% -10%, rgba(124, 58, 237, 0.2), transparent 62%),
+    radial-gradient(70% 60% at 50% 115%, rgba(255, 27, 141, 0.12), transparent 70%),
+    var(--bg);
+  --pw-luz:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.22), transparent 62%),
+    var(--og-grad);
+  --pw-tinta: #07060d;
+  --pw-titulo: linear-gradient(100deg, #fff 0%, #c4b5fd 35%, var(--violet) 65%, var(--og-pink) 100%);
+  --pw-acento: var(--og-pink);
+}
+.og-pendulo .pw-face-noche .pw-tagline { color: var(--og-texto); opacity: 1; }
+@media (min-width: 768px) {
+  .og-pendulo .pw-root { --pw-alto: clamp(500px, 82svh, 820px); }
+}

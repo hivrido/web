@@ -55,6 +55,16 @@ export const PROBLEMA: [string, string][] = [
 
 export const ROLES = ["Artistas", "Productores", "Filmmakers", "Diseñadores", "Fotógrafos", "Creativos"];
 
+/**
+ * El péndulo entre «El problema» y «La experiencia»: los mismos roles,
+ * alternados entre las dos caras, y la pregunta que convoca al final.
+ */
+export const PENDULO = {
+  noche: ROLES.filter((_, i) => i % 2 === 0),
+  luz: [...ROLES.filter((_, i) => i % 2 === 1), "¿Y vos?"],
+  label: `Quiénes participan en ORIGEN: ${ROLES.join(", ").toLowerCase()}.`,
+};
+
 export const PILARES = [
   { titulo: "Laboratorio creativo", texto: "Canciones, imágenes e ideas que nacen ahí mismo, entre todos." },
   { titulo: "Incubadora", texto: "Cada proyecto se trabaja con dirección y foco propios." },
