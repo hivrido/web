@@ -6,6 +6,7 @@ import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import WebDesign from "../components/sections/WebDesign";
+import GrowDigital from "./GrowDigital";
 import { whatsapp } from "../lib/contacto";
 
 /**
@@ -102,7 +103,9 @@ export default function DisenoWebPage() {
           </div>
         </section>
 
-        <WebDesign />
+        {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular
+            de GROW DIGITAL, el mismo que ilustra este servicio en la home. */}
+        <WebDesign despues={<GrowDigital />} />
         <Footer />
       </main>
     </ClientShell>

@@ -4,11 +4,8 @@
  * Landing de diseño y desarrollo web.
  *
  * Sigue el recorrido de la home —cinta, servicios, trabajos, testimonios,
- * cierre— y reusa sus mismos gestos: título que se descifra al pasar, columnas
- * de caracteres cayendo, inclinación 3D siguiendo el puntero y modal con el
- * detalle. No son copias: `useScramble` y `MatrixCol` son los módulos que
- * también usa la home, y las clases .svc-* son las mismas, así que cualquier
- * cambio de identidad llega a los dos lados.
+ * cierre—. Los servicios son piezas 3D (ServiciosVivos) que abren un modal
+ * con el detalle; las clases .svc-modal-* son las mismas de la home.
  *
  * El contenido viene de fuxxia. Cada servicio lleva en su encabezado el
  * término exacto por el que se puja, porque la coincidencia entre consulta,
@@ -18,12 +15,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useMotionValue, useTransform } from "framer-motion";
 import SectionTitle from "../ui/SectionTitle";
 import FeatureCarousel from "../ui/FeatureCarousel";
 import AIHiveSection from "./AIHiveSection";
-import MatrixCol from "../ui/MatrixCol";
-import { useScramble } from "../ui/useScramble";
+import ServiciosVivos from "./ServiciosVivos";
 import { useStaggerReveal } from "../../hooks/useStaggerReveal";
 import { whatsapp } from "../../lib/contacto";
 
@@ -70,6 +65,7 @@ export type LandingContent = {
   cta: { title: string; text: string; asunto: string; mail: string };
   /** Bloque de la colmena de agentes. Solo donde el servicio lo incluye. */
   hive?: boolean;
+
 };
 
 const TICKER = [
@@ -171,6 +167,9 @@ export const WEB_CONTENT: LandingContent = {
   trabajos: TRABAJOS,
   trabajosTitle: { eyebrow: "Trabajos", lines: ["Ya lo", "hicimos"] },
   trabajosCarrusel: true,
+  /* Quien busca "diseño web" no viene por agentes: en su lugar la página
+     monta el celular de GROW DIGITAL (prop `despues`). */
+  hive: false,
   testimonios: TESTIMONIOS,
   garantias: GARANTIAS,
   cta: {
@@ -181,158 +180,15 @@ export const WEB_CONTENT: LandingContent = {
   },
 };
 
-/* ── Fila de servicio: el mismo gesto que en la home ── */
-function ServicioItem({ sv, onClick }: { sv: Servicio; onClick: () => void }) {
-  const [hovered, setHovered] = useState(false);
-  const title = useScramble(sv.title);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const rotateX = useTransform(mouseY, [-30, 30], [3, -3]);
-  const rotateY = useTransform(mouseX, [-200, 200], [-4, 4]);
-
-  const onEnter = () => { setHovered(true); title.start(); };
-  const onLeave = () => {
-    setHovered(false);
-    title.stop();
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-  const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left - rect.width / 2);
-    mouseY.set(e.clientY - rect.top - rect.height / 2);
-  };
-
-  return (
-    <motion.div
-      className="svc-item"
-      role="button"
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      onMouseMove={onMouseMove}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "80px 1fr auto",
-        alignItems: "center",
-        gap: "40px",
-        padding: "32px 0",
-        position: "relative",
-        color: "var(--text)",
-        rotateX,
-        rotateY,
-        transformPerspective: 1200,
-        background: hovered
-          ? `linear-gradient(135deg, ${COLORS.primary}15, ${COLORS.secondary}15)`
-          : "transparent",
-        borderBottom: "2px solid",
-        borderImage: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.secondary}) 1`,
-        transition: "background 0.3s ease, box-shadow 0.3s ease",
-        boxShadow: hovered
-          ? `0 0 40px ${COLORS.primary}80, 0 0 60px ${COLORS.secondary}50, inset 0 0 40px ${COLORS.primary}15`
-          : `0 0 20px ${COLORS.primary}40, 0 0 10px ${COLORS.secondary}20`,
-        cursor: "pointer",
-      }}
-    >
-      <MatrixCol active={hovered} delay={0} right={148} />
-      <MatrixCol active={hovered} delay={2} right={162} />
-      <MatrixCol active={hovered} delay={4} right={176} />
-
-      <span
-        className="svc-num"
-        style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "0.65rem",
-          /* El violeta pleno no llega a 4,5:1 sobre negro en un texto de 10 px. */
-          color: "#A78BFA",
-          letterSpacing: "0.2em",
-          position: "relative",
-          zIndex: 1,
-          textShadow: hovered
-            ? `0 0 12px ${COLORS.primary}, 0 0 8px ${COLORS.secondary}`
-            : `0 0 6px ${COLORS.primary}80`,
-        }}
-      >
-        {sv.num}
-      </span>
-
-      <div className="svc-content" style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", width: "100%" }}>
-        <h3
-          className="svc-title"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(1.1rem, 2.5vw, 1.6rem)",
-            fontWeight: 700,
-            transition: "color 0.3s",
-            color: hovered ? "#FFFFFF" : COLORS.primary,
-            margin: 0,
-            textAlign: hovered ? "left" : "center",
-            width: "100%",
-          }}
-        >
-          {title.display}
-        </h3>
-
-        {hovered && (
-          <div className="svc-tags" style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px", animation: "fadeIn 0.3s ease" }}>
-            {sv.tags.map((t) => (
-              <span
-                key={t}
-                className="svc-tag"
-                style={{
-                  fontSize: "0.6rem",
-                  fontFamily: "var(--font-display)",
-                  padding: "4px 10px",
-                  border: `1px solid ${COLORS.secondary}80`,
-                  background: `${COLORS.secondary}20`,
-                  color: COLORS.secondary,
-                  letterSpacing: "0.1em",
-                  boxShadow: `0 0 12px ${COLORS.secondary}60`,
-                }}
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <p className="svc-desc" style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.6)", lineHeight: 1.6, maxWidth: "500px" }}>
-          {sv.desc}
-        </p>
-      </div>
-
-      <span
-        className="svc-arrow"
-        style={{
-          fontFamily: "var(--font-display)",
-          fontSize: "0.7rem",
-          color: COLORS.secondary,
-          letterSpacing: "0.1em",
-          position: "relative",
-          zIndex: 1,
-          textShadow: hovered
-            ? `0 0 15px ${COLORS.secondary}, 0 0 10px ${COLORS.primary}`
-            : "0 0 6px rgba(255,27,141,0.5)",
-        }}
-      >
-        Ver detalle →
-      </span>
-    </motion.div>
-  );
-}
-
-export default function WebDesign({ content = WEB_CONTENT }: { content?: LandingContent }) {
+/** `despues`: bloque propio entre los servicios y los trabajos. Diseño web
+ *  pone ahí el celular de GROW DIGITAL que en la home ilustra el servicio. */
+export default function WebDesign({ content = WEB_CONTENT, despues }: { content?: LandingContent; despues?: React.ReactNode }) {
   const [active, setActive] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  const listaRef = useRef<HTMLDivElement>(null);
   const trabajosRef = useRef<HTMLDivElement>(null);
   const testimoniosRef = useRef<HTMLDivElement>(null);
 
-  useStaggerReveal(listaRef, { selector: ".svc-item", stagger: 0.09 });
   useStaggerReveal(trabajosRef, { selector: ".web-work", stagger: 0.07 });
   useStaggerReveal(testimoniosRef, { selector: ".web-quote", stagger: 0.08 });
 
@@ -463,17 +319,15 @@ export default function WebDesign({ content = WEB_CONTENT }: { content?: Landing
 
           {content.lead ? <p className="web-lead">{content.lead}</p> : null}
 
-          <div className="svc-list" ref={listaRef}>
-            {content.servicios.map((sv, i) => (
-              <ServicioItem key={sv.num} sv={sv} onClick={() => setActive(i)} />
-            ))}
-          </div>
+          <ServiciosVivos servicios={content.servicios} onAbrir={setActive} />
         </div>
       </section>
 
       {/* ── Colmena de agentes ── el mismo bloque que la home, acá desarrolla
            el servicio que la lista acaba de nombrar ── */}
       {content.hive !== false && <AIHiveSection ctaHref={`#${content.id}`} />}
+
+      {despues}
 
       {/* ── Trabajos ── */}
       {content.trabajos?.length ? (
