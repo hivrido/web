@@ -10,6 +10,7 @@ import OrbitaRoster from "./OrbitaRoster";
 import OficioIcono, { type Oficio } from "./OficioIcono";
 import Revelar from "./Revelar";
 import TelarTemporal from "../components/ui/TelarTemporal";
+import PendulumWipe from "../components/ui/PendulumWipe";
 import { datosOrbita } from "./orbita";
 import "./artistas.css";
 import { whatsapp } from "../lib/contacto";
@@ -41,6 +42,17 @@ const WA =
  * La lista cierra abierta a propósito: los oficios no son cuatro, y una
  * grilla que finge cubrirlos todos miente igual que una que deja gente afuera.
  */
+/**
+ * Las dos caras del péndulo que separa los oficios del roster. Una o dos
+ * palabras por frase: el corte se aprecia cuando el título es de afiche. Son
+ * los oficios que el bloque de arriba declara; las listas no necesitan el
+ * mismo largo porque cada cara rota por su cuenta.
+ */
+const PENDULO = {
+  noche: ["Músicos", "Actores", "Creadores", "Streamers", "Bailarines", "Artistas\nvisuales"],
+  luz: ["Cantantes", "Actrices", "Youtubers", "Humoristas", "Modelos", "¿Y vos?"],
+};
+
 const OFICIOS: { titulo: string; texto: string; tags: string[]; icono: Oficio }[] = [
   {
     titulo: "Músicos y cantantes",
@@ -185,6 +197,16 @@ export default function ArtistasPage() {
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="art-pendulo">
+          <PendulumWipe
+            noche={PENDULO.noche}
+            luz={PENDULO.luz}
+            eyebrow="A quiénes representamos"
+            tagline="Distintos oficios, la misma casa. Estos son los que ya la tienen."
+            label="A quiénes representamos: músicos, cantantes, actores, actrices, creadores, youtubers, streamers, bailarines, humoristas, modelos y artistas visuales."
+          />
         </section>
 
         <section className="art-wrap" aria-label="Artistas representados">

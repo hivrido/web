@@ -2703,3 +2703,61 @@ html:has(.art-page) body {
   .orb-frente-nombre { font-size: 46px; }
   .orb-frente-alias { font-size: 18px; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   El péndulo entre los oficios y el roster
+
+   Una banda a todo el ancho que corta la página en dos: arriba qué ponemos,
+   abajo a quiénes. La cara oscura es el vacío de la sección con el título en
+   el degradado del sitio; la clara es la marca —magenta a violeta— con el
+   texto en tinta. Es el único fondo grande en color de la página, y va acá
+   porque es la casa la que habla, no un artista.
+   ───────────────────────────────────────────────────────────────────────── */
+.art-pendulo {
+  margin: clamp(40px, 7vw, 88px) 0 clamp(46px, 8vw, 96px);
+  border-block: 1px solid var(--art-linea);
+}
+
+.art-pendulo .pw-root {
+  /* En el celular la frase la limita el ancho, no el alto: más banda es
+     solo aire vacío. */
+  --pw-alto: clamp(460px, 72svh, 600px);
+  --pw-noche:
+    radial-gradient(90% 70% at 50% -10%, var(--art-marca-suave), transparent 62%),
+    radial-gradient(70% 60% at 50% 115%, rgba(124, 58, 237, 0.16), transparent 70%),
+    var(--art-void);
+  --pw-luz:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.22), transparent 62%),
+    linear-gradient(115deg, var(--art-marca) 0%, #b42ad4 52%, #7c3aed 100%);
+  --pw-tinta: #07060d;
+  --pw-titulo: linear-gradient(100deg, #ffffff 0%, #c4b5fd 26%, #7c3aed 52%, var(--art-marca) 78%, #ffffff 100%);
+  --pw-acento: var(--art-marca);
+}
+
+@media (min-width: 768px) {
+  .art-pendulo .pw-root {
+    --pw-alto: clamp(500px, 82svh, 820px);
+  }
+}
+
+/* El barrido del título, el mismo de todos los títulos de la página. */
+.art-pendulo .pw-face-noche .pw-line {
+  animation:
+    pw-rise 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    epicSheen 7s ease-in-out infinite;
+}
+
+.art-pendulo .pw-face-noche .pw-eyebrow {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--art-marca) 45%, transparent);
+}
+
+.art-pendulo .pw-face-noche .pw-tagline {
+  color: var(--art-suave);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-pendulo .pw-face-noche .pw-line {
+    animation: none;
+  }
+}

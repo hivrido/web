@@ -1,0 +1,263 @@
+/**
+ * Péndulo con barrido (PendulumWipe.tsx).
+ *
+ * Dos caras opacas apiladas: «luz» abajo y «noche» arriba, recortada por el
+ * polígono que deja el cordón. Las dos tienen el mismo contenido en el mismo
+ * lugar, así el corte se lee como una inversión de la banda y no como dos
+ * capas. Los colores salen de variables para que cada página los tiña:
+ *
+ *   --pw-noche   fondo de la cara oscura
+ *   --pw-luz     fondo de la cara clara (admite degradado)
+ *   --pw-tinta   texto sobre la cara clara
+ *   --pw-titulo  relleno del título en la cara oscura (admite degradado)
+ *   --pw-acento  etiqueta de la cara oscura
+ *   --pw-alto    alto de la banda
+ */
+
+.pw-root {
+  --pw-g: clamp(16px, 3.4vw, 48px);
+  position: relative;
+  width: 100%;
+  height: var(--pw-alto, clamp(520px, 86svh, 860px));
+  overflow: hidden;
+  isolation: isolate;
+  /* El polígono se reescribe en cada cuadro: contenerlo evita que el
+     navegador recalcule el resto de la página por su culpa. */
+  contain: layout paint;
+  background: var(--pw-noche, #05040b);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pw-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pw-face-luz {
+  z-index: 0;
+  background: var(--pw-luz, #ece7dd);
+  color: var(--pw-tinta, #0a0a0a);
+}
+
+.pw-face-noche {
+  z-index: 2;
+  background: var(--pw-noche, #05040b);
+  color: #f2f0f7;
+  will-change: clip-path;
+}
+
+/* Etiqueta de prospecto: misma línea y espaciado que el resto del sitio. */
+.pw-eyebrow {
+  position: absolute;
+  left: var(--pw-g);
+  top: var(--pw-g);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  animation: pw-fade 0.8s ease both;
+}
+
+.pw-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+}
+
+.pw-face-noche .pw-eyebrow {
+  color: var(--pw-acento, #a78bfa);
+}
+
+.pw-head {
+  position: absolute;
+  left: var(--pw-g);
+  right: var(--pw-g);
+  top: 42%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 11vw;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* La entrada corre en las líneas y nunca en el título: su estado final no
+   puede pisar el translateY(-50%) que lo centra. */
+.pw-line {
+  display: block;
+  animation: pw-rise 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.pw-face-noche .pw-line {
+  background: var(--pw-titulo, currentColor);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.pw-face-luz .pw-line {
+  color: var(--pw-tinta, #0a0a0a);
+}
+
+.pw-foot {
+  position: absolute;
+  left: var(--pw-g);
+  right: var(--pw-g);
+  bottom: var(--pw-g);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  animation: pw-fade 0.8s ease 0.3s both;
+}
+
+.pw-tagline {
+  max-width: 34em;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0.82;
+}
+
+.pw-flecha {
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+  animation: pw-bajar 2.4s ease-in-out infinite;
+}
+
+/* La sombra que el cordón arroja sobre la cara clara, del lado de la luz. */
+.pw-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 72px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.07) 40%, transparent);
+}
+
+.pw-rope {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pw-charmbox {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  filter: drop-shadow(9px 14px 9px rgba(0, 0, 0, 0.4)) drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.28));
+  will-change: transform;
+}
+
+.pw-charm {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  /* Solo el dije toma el gesto: el resto de la banda deja desplazar. */
+  touch-action: none;
+  transform-origin: 50% 1%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pw-charm:active {
+  cursor: grabbing;
+}
+
+.pw-charm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pw-charm:focus-visible {
+  outline: 2px solid var(--pw-acento, #a78bfa);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+@keyframes pw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(38%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pw-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pw-bajar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@media (min-width: 768px) {
+  .pw-tagline {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-line,
+  .pw-eyebrow,
+  .pw-foot,
+  .pw-flecha {
+    animation: none;
+  }
+}
