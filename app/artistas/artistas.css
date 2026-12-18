@@ -1605,7 +1605,10 @@ html:has(.art-page) body {
   position: relative;
   height: 100%;
   box-sizing: border-box;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* Al encenderse la pieza se acerca (`--lev` va de 0 a 1 con inercia): no
+     sube, sale de la pantalla hacia quien la mira. */
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateZ(calc(var(--lev, 0) * 22px));
   transform-style: preserve-3d;
   padding: clamp(26px, 4vw, 40px) clamp(22px, 3.4vw, 36px);
   border-radius: 16px;
@@ -1627,8 +1630,93 @@ html:has(.art-page) body {
   box-shadow:
     var(--art-relieve-alto),
     0 0 46px -18px var(--art-acento),
+    /* La sombra en el piso se corre al revés del giro y se aleja cuanto
+       más se acerca la pieza. */
+    calc(var(--px, 0) * -26px) calc(30px - var(--py, 0) * 18px) 60px -24px rgba(0, 0, 0, 0.92),
     calc(var(--px, 0) * -18px) calc(18px + var(--py, 0) * -14px) 50px -22px color-mix(in srgb, var(--art-acento) 55%, transparent);
+  will-change: transform;
 }
+
+/* ── El canto ──
+   Láminas apiladas hacia atrás, cada una más hundida y más oscura. De frente
+   la cara las tapa; al inclinarse asoman como el grosor de una pieza maciza,
+   con el filo del acento en cada una. */
+.art-oficio-canto {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.art-oficio-canto > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0a0912;
+  border: 1px solid color-mix(in srgb, var(--art-acento) 40%, #05040a);
+  opacity: calc(1 - var(--k) * 0.09);
+  transform: translateZ(calc(var(--k) * -2.4px));
+}
+/* La última lámina apoya: el halo del acento hacia atrás. */
+.art-oficio-canto > span:last-child {
+  box-shadow: 0 0 40px -12px color-mix(in srgb, var(--art-acento) 45%, transparent);
+}
+
+/* ── El circuito impreso (OficioCarta.tsx lo traza a la medida) ──
+   Un plano propio 8 px delante de la cara: con la tarjeta inclinada las
+   pistas se corren respecto del fondo y se leen en relieve. La sombra es el
+   mismo trazado corrido y oscuro, como el cobre levantado de la placa. En
+   reposo queda tenue; cerca del puntero se enciende. */
+.art-oficio-circuito {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  translate: 0 0 8px;
+  pointer-events: none;
+  fill: none;
+  opacity: 0.75;
+  -webkit-mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.3) 78%);
+  mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.3) 78%);
+  transition: opacity 0.45s ease;
+}
+.art-oficio:hover .art-oficio-circuito,
+.art-oficio.is-activa .art-oficio-circuito { opacity: 1; }
+.art-oficio-circuito .c-sombra {
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 2.4;
+  translate: 0.8px 1.4px;
+}
+.art-oficio-circuito .c-pista {
+  stroke: color-mix(in srgb, var(--art-acento) 62%, #fff 6%);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.art-oficio-circuito .c-via {
+  fill: #0b0a12;
+  stroke: color-mix(in srgb, var(--art-acento) 70%, #fff);
+  stroke-width: 1.1;
+}
+/* Los pulsos: tramos cortos de luz que corren por las pistas hacia adentro.
+   Un solo trazado con `pathLength` 100: cuatro pulsos repartidos entre
+   todas las pistas, sin un nodo por pista. */
+.art-oficio-circuito .c-pulso {
+  stroke: color-mix(in srgb, #fff 70%, var(--art-acento));
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 2.5 22.5;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.art-oficio:hover .c-pulso,
+.art-oficio.is-activa .c-pulso { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .art-oficio:hover .c-pulso,
+  .art-oficio.is-activa .c-pulso { animation: ofiPulsoPista 2.4s linear infinite; }
+}
+@keyframes ofiPulsoPista { to { stroke-dashoffset: -25; } }
 
 /* ── La luz que recorre el borde ──
    Dos cometas sobre un aro de 1 px: uno fuerte —magenta, lila, blanco— y
@@ -1723,6 +1811,28 @@ html:has(.art-page) body {
 }
 .art-oficio:hover .art-oficio-hud,
 .art-oficio.is-activa .art-oficio-hud { opacity: 0.9; scale: 1; inset: 8px; }
+
+/* La lectura de la mira: el módulo y dónde está el puntero, en vivo.
+   Los números son contadores de CSS alimentados por `--cx`/`--cy`, que
+   OficioCarta.tsx escribe como enteros: no se toca el DOM en cada cuadro. */
+.art-oficio-lectura {
+  position: absolute;
+  top: 7px;
+  right: 22px;
+  counter-reset: cx var(--cx, 50) cy var(--cy, 50);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--art-acento) 55%, #fff);
+  text-shadow: 0 0 8px var(--art-acento);
+}
+.art-oficio-lectura::after {
+  content: "  X" counter(cx, decimal-leading-zero) " Y" counter(cy, decimal-leading-zero);
+  white-space: pre;
+  opacity: 0.75;
+}
 
 /* ── La grilla holográfica: aparece solo alrededor del puntero ── */
 .art-oficio-grilla {
@@ -1952,6 +2062,36 @@ html:has(.art-page) body {
 .art-oficio:hover .art-oficio-luz,
 .art-oficio.is-activa .art-oficio-luz { opacity: 1; }
 
+/* El foil: una franja iridiscente —acento, lila y un hilo de oro— que se
+   desliza por la cara según hacia dónde gira la pieza, como el holograma de
+   una credencial. Suma luz, no la tapa. */
+.art-oficio-foil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    115deg,
+    transparent 26%,
+    color-mix(in srgb, var(--art-acento) 26%, transparent) 40%,
+    rgba(196, 181, 253, 0.2) 47%,
+    rgba(212, 175, 90, 0.16) 52%,
+    color-mix(in srgb, var(--art-acento) 18%, transparent) 58%,
+    transparent 72%
+  );
+  background-size: 260% 260%;
+  background-position: calc(50% + var(--px, 0) * 48%) calc(50% + var(--py, 0) * 48%);
+  /* El bisel: el filo del lado hacia el que se inclina toma la luz. Va acá
+     y no en la tarjeta porque la veladura del fondo taparía una sombra
+     interior pintada debajo. */
+  box-shadow: inset calc(var(--px, 0) * -12px) calc(var(--py, 0) * -12px) 22px -14px rgba(255, 255, 255, 0.34);
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.art-oficio:hover .art-oficio-foil,
+.art-oficio.is-activa .art-oficio-foil { opacity: 1; }
+
 /* Capas a distinta profundidad: con la tarjeta inclinada se despegan, y al
    encenderse se separan un poco más. */
 .art-oficio > h3 { translate: 0 0 30px; transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
@@ -2109,6 +2249,16 @@ html:has(.art-page) body {
 @keyframes rvVisor {
   from { opacity: 0; transform: scale(0.6) rotate(-20deg); }
   to { opacity: 1; transform: none; }
+}
+
+/* Fuera de pantalla, la tarjeta y todo lo que lleva adentro se detienen
+   donde estaban (OficioCarta.tsx pone la clase). Al volver siguen desde ahí,
+   sin salto. */
+.art-oficio.is-dormida,
+.art-oficio.is-dormida::after,
+.art-oficio.is-dormida *,
+.art-oficio.is-dormida *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
