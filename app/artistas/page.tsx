@@ -229,10 +229,12 @@ export default function ArtistasPage() {
           </header>
 
           <div className="art-roster">
-            {ARTISTAS.map((a) => (
+            {ARTISTAS.map((a, i) => (
               <FichaViva
                 key={a.slug}
                 href={`/artistas/${a.slug}`}
+                indice={i}
+                sello={a.emblema.leyenda}
                 /* El acento propio del artista tiñe su fila del índice: dos
                    fichas seguidas no se leen como la misma plantilla. */
                 style={estiloAcento(a)}

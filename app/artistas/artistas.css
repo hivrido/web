@@ -2288,7 +2288,11 @@ html:has(.art-page) body {
      frente. */
   --rx: 0deg;
   --ry: 0deg;
-  --lift: 0px;
+  --px: 0;
+  --py: 0;
+  --brillo: 0;
+  /* El diámetro del sello: grande en escritorio, chico en el teléfono. */
+  --sello: 150px;
   /* El neón de las tarjetas del anillo: un filo del acento pegado al
      contorno interior, el acento que sangra apenas hacia adentro y el halo
      que se escapa por fuera. En reposo encendido a media luz, como las que
@@ -2319,7 +2323,10 @@ html:has(.art-page) body {
     radial-gradient(120% 140% at 12% 0%, var(--art-acento-suave) 0%, transparent 58%),
     var(--art-cara),
     var(--art-base);
-  box-shadow: var(--art-relieve), var(--neon);
+  /* La sombra se corre al revés de la inclinación: la luz no se mueve, la
+     pieza sí, y su sombra en el piso lo delata. */
+  box-shadow: var(--art-relieve), var(--neon),
+    calc(var(--px) * -28px) calc(30px - var(--py) * 16px) 64px -24px rgba(0, 0, 0, 0.9);
   /* preserve-3d deja que la tipografía se separe de la cara en Z: al
      inclinarse, el nombre se corre más que el fondo y la pieza tiene grosor. */
   transform-style: preserve-3d;
@@ -2327,23 +2334,24 @@ html:has(.art-page) body {
      la grilla, el punto de fuga quedaba en el centro de toda la lista y las
      capas en Z de las fichas lejanas se corrían hacia afuera —el nombre se
      montaba sobre el alias—. Así cada una se mira desde su propio centro. */
-  transform: perspective(1400px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
-  /* La vuelta a reposo es lenta, como el anillo cuando suelta el foco. */
-  transition: border-color 0.35s ease, box-shadow 0.45s ease,
-              transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Al activarse la pieza se acerca (`--brillo` va de 0 a 1 con inercia):
+     no sube, sale de la pantalla hacia quien la mira. */
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry))
+    translateZ(calc(var(--brillo) * 26px));
+  /* El giro no lleva transición: lo persigue FichaViva.tsx cuadro a cuadro,
+     y una transición encima le sumaría un segundo retraso. */
+  transition: border-color 0.35s ease, box-shadow 0.45s ease;
   /* La flotación va en `translate`, que se compone con `transform` sin
      pisarlo: el giro del cursor y la respiración corren a la vez. */
   animation: art-ficha-flota 7s ease-in-out infinite;
 }
 
-.art-ficha:hover {
-  --lift: -6px;
+.art-ficha:hover,
+.art-ficha.is-activa {
   border-color: color-mix(in srgb, var(--art-acento) 45%, transparent);
   box-shadow: var(--art-relieve-alto), var(--neon-alto),
-              0 34px 70px -30px var(--art-acento);
-  /* Mientras el cursor está encima el giro lo sigue de cerca. */
-  transition: border-color 0.35s ease, box-shadow 0.45s ease,
-              transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    calc(var(--px) * -40px) calc(44px - var(--py) * 22px) 80px -26px rgba(0, 0, 0, 0.95),
+    0 34px 70px -30px var(--art-acento);
 }
 
 /* Desfasadas, las fichas no suben y bajan en bloque: se leen como piezas
@@ -2406,10 +2414,6 @@ html:has(.art-page) body {
   pointer-events: none;
 }
 
-.art-ficha:hover::after {
-  opacity: 1;
-}
-
 /* El cometa del borde. Gira el ángulo del degradado, no el elemento: rotar
    la tarjeta la sacaría de su sitio y arrastraría la máscara con ella. La
    máscara es de dos capas restadas —borde menos contenido— porque el recorte
@@ -2437,16 +2441,213 @@ html:has(.art-page) body {
   pointer-events: none;
 }
 
+.art-ficha:hover::after,
+.art-ficha.is-activa::after {
+  opacity: 1;
+}
+
+/* Las capas de adelante. La profundidad va en `translate` y no en
+   `transform`: el título tiene su propia animación de entrada sobre
+   `transform` (rvTitulo), que al terminar lo deja en `none` y se comía el
+   Z. Con `translate` las dos cosas se suman.
+
+   Cada capa a otra distancia: el nombre es la que más se despega y la que
+   da la medida del relieve; el alias y el pie quedan a medio camino. */
 .art-ficha > * {
   position: relative;
   z-index: 1;
-  transform: translateZ(18px);
+  translate: 0 0 30px;
 }
 
-/* El nombre va más adelante que el resto: es la capa que más se desplaza
-   al girar, y la que da la medida del grosor. */
-.art-ficha > .art-ficha-nombre {
-  transform: translateZ(38px);
+.art-ficha > .art-ficha-alias { translate: 0 0 48px; }
+.art-ficha > .art-ficha-nombre { translate: 0 0 86px; }
+.art-ficha > .art-ficha-tagline { translate: 0 0 40px; }
+.art-ficha > .art-ficha-pie { translate: 0 0 60px; }
+
+/* ── El canto ──────────────────────────────────────────────────────────
+   Láminas apiladas hacia atrás, cada una un poco más hundida y más oscura.
+   De frente no se ven —la cara las tapa—; al inclinarse asoman por el borde
+   como el grosor de una pieza maciza, con el filo del acento en cada una. */
+.art-ficha > .art-ficha-canto {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  translate: none;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.art-ficha-canto > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0a0912;
+  border: 1px solid color-mix(in srgb, var(--art-acento) 42%, #05040a);
+  opacity: calc(1 - var(--k) * 0.07);
+  transform: translateZ(calc(var(--k) * -2.4px));
+}
+
+/* La última lámina apoya: lleva el halo del acento hacia atrás. */
+.art-ficha-canto > span:last-child {
+  box-shadow: 0 0 46px -10px color-mix(in srgb, var(--art-acento) 45%, transparent);
+}
+
+/* ── Lo pegado a la cara ──────────────────────────────────────────────
+   El número grande del fondo y el brillo holográfico. Van en su propio
+   recorte porque la ficha no puede llevar overflow:hidden sin aplanar sus
+   capas 3D. */
+.art-ficha > .art-ficha-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  translate: 0 0 4px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* El número va contra el movimiento: cuando la pieza gira para un lado, él
+   se corre al otro, como algo grabado más adentro que la cara. */
+.art-ficha-num {
+  position: absolute;
+  right: 4%;
+  bottom: -0.2em;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 24vw, 16rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--art-acento) 34%, transparent);
+  opacity: 0.55;
+  translate: calc(var(--px) * -18px) calc(var(--py) * -12px);
+  transition: opacity 0.5s ease;
+}
+
+.art-ficha:hover .art-ficha-num,
+.art-ficha.is-activa .art-ficha-num {
+  opacity: 1;
+}
+
+/* El holograma: una franja de luz con el acento que se desliza por la cara
+   según hacia dónde gira la pieza, como el foil de una carta. */
+.art-ficha-holo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 22%,
+    color-mix(in srgb, var(--art-acento) 22%, transparent) 38%,
+    rgba(255, 255, 255, 0.13) 47%,
+    color-mix(in srgb, var(--art-acento) 16%, transparent) 56%,
+    transparent 72%
+  );
+  background-size: 260% 260%;
+  background-position:
+    calc(50% + var(--px) * 46%)
+    calc(50% + var(--py) * 46%);
+  opacity: calc(0.25 + var(--brillo) * 0.75);
+}
+
+/* ── El sello ─────────────────────────────────────────────────────────
+   La cifra del artista acuñada en una moneda que gira sola, delante de todo.
+   Tiene canto de verdad: ocho discos apilados entre las dos caras, así que
+   de perfil se ve el grosor y no una lámina que desaparece. */
+.art-ficha > .art-ficha-sello {
+  position: absolute;
+  top: 50%;
+  right: clamp(28px, 5vw, 64px);
+  z-index: 2;
+  width: var(--sello);
+  height: var(--sello);
+  margin-top: calc(var(--sello) / -2);
+  translate: calc(var(--px) * 14px) calc(var(--py) * 10px) 120px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.art-sello-giro {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateY(-24deg);
+  animation: art-sello-gira 10s linear infinite;
+}
+
+/* Desfasadas: si todas las monedas giran a la par se leen como un solo
+   objeto repetido, no como nueve. */
+.art-roster .art-ficha:nth-child(3n + 2) .art-sello-giro { animation-delay: -3.3s; }
+.art-roster .art-ficha:nth-child(3n + 3) .art-sello-giro { animation-delay: -6.6s; }
+
+@keyframes art-sello-gira {
+  from { transform: rotateX(14deg) rotateY(0deg); }
+  to   { transform: rotateX(14deg) rotateY(360deg); }
+}
+
+.art-sello-capa {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--art-acento) 52%, #0b0a12);
+  transform: translateZ(calc((var(--k) - 3.5) * 1.7px));
+}
+
+.art-sello-cara {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 14%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.6), transparent 42%),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--art-acento) 80%, #fff) 0%,
+      var(--art-acento) 55%,
+      color-mix(in srgb, var(--art-acento) 55%, #000) 100%
+    );
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--art-acento) 55%, #000),
+    inset 0 0 0 8px color-mix(in srgb, #fff 22%, transparent),
+    0 0 44px -4px var(--art-acento);
+  font-family: var(--font-display);
+  font-size: calc(var(--sello) * 0.15);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #0b0a12;
+  backface-visibility: hidden;
+  transform: translateZ(7px);
+}
+
+.art-sello-dorso {
+  transform: rotateY(180deg) translateZ(7px);
+}
+
+/* En escritorio el texto deja lugar al sello; en el teléfono el sello se
+   achica y sube a la esquina, al lado del alias. */
+@media (min-width: 761px) {
+  .art-ficha {
+    padding-right: calc(var(--sello) + clamp(56px, 9vw, 110px));
+  }
+}
+
+@media (max-width: 760px) {
+  .art-ficha {
+    --sello: 70px;
+  }
+  .art-ficha > .art-ficha-sello {
+    top: 20px;
+    right: 18px;
+    margin-top: 0;
+  }
+  .art-ficha > .art-ficha-alias,
+  .art-ficha > .art-ficha-nombre {
+    padding-right: calc(var(--sello) + 6px);
+  }
 }
 
 .art-ficha-alias {
@@ -2642,6 +2843,7 @@ html:has(.art-page) body {
   .art-ficha { animation: none; }
   .art-ficha,
   .art-ficha:hover { transform: none; }
+  .art-sello-giro { animation: none; }
 
   /* El degradado se planta en el tramo donde se lee mejor, como en la
      portada: sin barrido, pero sin perder el color del título. */
