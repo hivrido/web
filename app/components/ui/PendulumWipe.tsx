@@ -187,6 +187,13 @@ export type PendulumWipeProps = {
   tagline?: string;
   /** Lo que lee un lector de pantalla en lugar de las frases que rotan. */
   label: string;
+  /**
+   * Frases que son enlace, con su destino. Mientras una está a la vista, el
+   * título se toca: el recorte del cordón recorta también los clics, así que
+   * solo responde la parte que se ve. Las caras están fuera del árbol de
+   * accesibilidad: el mismo destino tiene que estar en un botón de la página.
+   */
+  enlaces?: Record<string, string>;
   /** Seguir oscilando sin nadie tocando. */
   autoplay?: boolean;
   className?: string;
@@ -248,12 +255,12 @@ export default function PendulumWipe({
   eyebrow,
   tagline,
   label,
+  enlaces,
   autoplay = true,
   className,
 }: PendulumWipeProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const faceRRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLParagraphElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const ropeRef = useRef<SVGLineElement>(null);
   const ropeShRef = useRef<SVGLineElement>(null);
@@ -300,7 +307,7 @@ export default function PendulumWipe({
   // Cada frase a su tamaño, con la fuente real ya cargada.
   useLayoutEffect(() => {
     const el = rootRef.current;
-    const head = headRef.current;
+    const head = el?.querySelector<HTMLElement>(".pw-head");
     if (!el || !head) return;
     let alive = true;
     const ctx = document.createElement("canvas").getContext("2d");
@@ -527,6 +534,9 @@ export default function PendulumWipe({
     if (!d || d.id !== e.pointerId) return;
     st.drag = null;
     st.lastUser = performance.now();
+    // En táctil, un pulso corto confirma que el dije se soltó (donde el
+    // navegador lo permite: Safari en iPhone no vibra y no pasa nada).
+    if (e.pointerType !== "mouse") navigator.vibrate?.(d.moved < 6 ? 8 : 16);
     if (d.moved < 6) {
       // Un toque es un tirón, en el sentido en que ya iba.
       kick(tugDir(), 0.75);
@@ -575,6 +585,22 @@ export default function PendulumWipe({
     const fs = fit ? fit[side][idx] : 0;
     // La primera frase entra escalonada; las siguientes se cargan tapadas y no esperan.
     const delay = faces.L === 0 && faces.R === 0 ? 0.45 : 0;
+    const href = enlaces?.[list[idx]];
+    const ls = lines(list[idx]);
+    const contenido = ls.map((l, i) => (
+      <span key={`${idx}-${i}`} className="pw-line" style={{ animationDelay: `${(delay + i * 0.09).toFixed(2)}s` }}>
+        {l}
+        {href && i === ls.length - 1 && (
+          <svg className="pw-ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M8 7h9v9" />
+          </svg>
+        )}
+      </span>
+    ));
+    const headStyle: CSSProperties = {
+      fontSize: fs ? `${fs.toFixed(1)}px` : undefined,
+      visibility: fit ? "visible" : "hidden",
+    };
     return (
       <div
         ref={side === "R" ? faceRRef : undefined}
@@ -582,17 +608,15 @@ export default function PendulumWipe({
         aria-hidden="true"
       >
         {eyebrow && <span className="pw-eyebrow">{eyebrow}</span>}
-        <p
-          ref={side === "R" ? headRef : undefined}
-          className="pw-head"
-          style={{ fontSize: fs ? `${fs.toFixed(1)}px` : undefined, visibility: fit ? "visible" : "hidden" }}
-        >
-          {lines(list[idx]).map((l, i) => (
-            <span key={`${idx}-${i}`} className="pw-line" style={{ animationDelay: `${(delay + i * 0.09).toFixed(2)}s` }}>
-              {l}
-            </span>
-          ))}
-        </p>
+        {href ? (
+          <a className="pw-head pw-head-link" href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} style={headStyle}>
+            {contenido}
+          </a>
+        ) : (
+          <p className="pw-head" style={headStyle}>
+            {contenido}
+          </p>
+        )}
         {tagline && (
           <span className="pw-foot">
             <span className="pw-tagline">{tagline}</span>

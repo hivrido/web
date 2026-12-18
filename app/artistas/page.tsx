@@ -206,6 +206,9 @@ export default function ArtistasPage() {
             eyebrow="A quiénes representamos"
             tagline="Distintos oficios, la misma casa. Estos son los que ya la tienen."
             label="A quiénes representamos: músicos, cantantes, actores, actrices, creadores, youtubers, streamers, bailarines, humoristas, modelos y artistas visuales."
+            /* La pregunta del final es la convocatoria: el mismo WhatsApp que
+               «Proponer tu proyecto», que es la vía por teclado. */
+            enlaces={{ "¿Y vos?": WA }}
           />
         </section>
 

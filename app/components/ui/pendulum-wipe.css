@@ -261,3 +261,46 @@
     animation: none;
   }
 }
+
+/* ── Frase con enlace ──
+   El título deja de ser transparente al puntero solo cuando es enlace. La
+   flecha avisa en táctil, donde no hay hover que lo sugiera. */
+.pw-head-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+
+.pw-ir {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.14em;
+  vertical-align: 0.42em;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@media (hover: hover) {
+  .pw-head-link:hover .pw-ir {
+    transform: translate(0.08em, -0.08em);
+  }
+}
+
+/* `scale` y no `transform`: el título ya usa transform para centrarse y
+   las líneas lo tienen tomado por la animación de entrada. */
+.pw-head-link {
+  transition: scale 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.pw-head-link:active {
+  scale: 0.98;
+}
+
+/* En la cara noche el texto es un degradado recortado y su color es
+   transparente: la flecha no puede heredarlo. */
+.pw-face-noche .pw-ir {
+  color: var(--pw-acento, #a78bfa);
+}
