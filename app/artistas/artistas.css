@@ -1597,6 +1597,10 @@ html:has(.art-page) body {
   perspective: 1100px;
 }
 
+/* La inclinación la persigue OficioCarta.tsx cuadro a cuadro, con inercia:
+   por eso `transform` no lleva transición (una encima de la otra se
+   arrastran). El vaivén de reposo va en `rotate`/`translate`, que componen
+   con `transform` sin pisarlo. */
 .art-oficio {
   position: relative;
   height: 100%;
@@ -1613,14 +1617,187 @@ html:has(.art-page) body {
     var(--art-cara),
     var(--art-base);
   box-shadow: var(--art-relieve);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: border-color 0.35s ease, box-shadow 0.45s ease;
 }
 
-.art-oficio:hover {
+.art-oficio:hover,
+.art-oficio.is-activa {
   border-top-color: rgba(255, 255, 255, 0.28);
   border-color: color-mix(in srgb, var(--art-acento) 38%, transparent);
-  box-shadow: var(--art-relieve-alto), 0 0 46px -18px var(--art-acento);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.12s linear;
+  box-shadow:
+    var(--art-relieve-alto),
+    0 0 46px -18px var(--art-acento),
+    calc(var(--px, 0) * -18px) calc(18px + var(--py, 0) * -14px) 50px -22px color-mix(in srgb, var(--art-acento) 55%, transparent);
+}
+
+/* ── La luz que recorre el borde ──
+   Dos cometas sobre un aro de 1 px: uno fuerte —magenta, lila, blanco— y
+   otro tenue en la mitad opuesta, para que el contorno nunca quede apagado
+   del todo. Cada tarjeta arranca desfasada (`--ofi-delay`). */
+@property --ofi-giro {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ofiGiroBorde { to { --ofi-giro: 360deg; } }
+
+.art-oficio::before,
+.art-oficio::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.art-oficio::after {
+  padding: 1.5px;
+  inset: -1.5px;
+  background: conic-gradient(from var(--ofi-giro),
+    transparent 0deg,
+    color-mix(in srgb, var(--art-acento) 38%, transparent) 60deg,
+    transparent 120deg,
+    transparent 210deg,
+    var(--art-acento) 290deg,
+    #c4b5fd 332deg,
+    #fff 350deg,
+    transparent 360deg);
+  opacity: 0.85;
+  transition: opacity 0.4s ease, padding 0.4s ease;
+}
+/* El filo que se enciende del lado del puntero */
+.art-oficio::before {
+  padding: 1.5px;
+  inset: -1.5px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), #fff, var(--art-acento) 30%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.art-oficio:hover::after,
+.art-oficio.is-activa::after { opacity: 1; padding: 2px; }
+.art-oficio:hover::before,
+.art-oficio.is-activa::before { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art-oficio::after { animation: ofiGiroBorde 4.2s linear var(--ofi-delay, 0s) infinite; }
+  /* En reposo la pieza respira en el espacio; con el puntero encima se
+     queda quieta para que la inclinación sea solo suya. */
+  .art-oficio { animation: ofiFlota 9s ease-in-out var(--ofi-fase, 0s) infinite; }
+  .art-oficio:hover,
+  .art-oficio.is-activa { animation-play-state: paused; }
+}
+@keyframes ofiFlota {
+  0%, 100% { translate: 0 0; rotate: y -1.6deg; }
+  25% { translate: 0 -5px; rotate: x 1.2deg; }
+  50% { translate: 0 -2px; rotate: y 1.6deg; }
+  75% { translate: 0 -6px; rotate: x -1deg; }
+}
+
+/* ── La mira: cuatro esquinas delante de la cara ──
+   Flota 44 px por delante: con la tarjeta inclinada se despega de verdad. */
+.art-oficio-hud {
+  --hud: color-mix(in srgb, var(--art-acento) 80%, #fff);
+  position: absolute;
+  inset: 12px;
+  border-radius: 10px;
+  translate: 0 0 44px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--hud), var(--hud)) top left / 14px 1.5px,
+    linear-gradient(var(--hud), var(--hud)) top left / 1.5px 14px,
+    linear-gradient(var(--hud), var(--hud)) top right / 14px 1.5px,
+    linear-gradient(var(--hud), var(--hud)) top right / 1.5px 14px,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 14px 1.5px,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 1.5px 14px,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 14px 1.5px,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 1.5px 14px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px var(--art-acento));
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 0.35s ease, scale 0.6s cubic-bezier(0.2, 0.9, 0.2, 1), inset 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.art-oficio:hover .art-oficio-hud,
+.art-oficio.is-activa .art-oficio-hud { opacity: 0.9; scale: 1; inset: 8px; }
+
+/* ── La grilla holográfica: aparece solo alrededor del puntero ── */
+.art-oficio-grilla {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--art-acento) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--art-acento) 30%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -10px);
+  -webkit-mask-image: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
+  mask-image: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.art-oficio:hover .art-oficio-grilla,
+.art-oficio.is-activa .art-oficio-grilla { opacity: 1; }
+
+/* ── El escáner: una franja que barre la cara mientras está encendida ── */
+.art-oficio-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--art-acento) 14%, transparent) 70%, color-mix(in srgb, #fff 55%, var(--art-acento)) 98%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  opacity: 0;
+  translate: 0 -100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art-oficio:hover .art-oficio-scan,
+  .art-oficio.is-activa .art-oficio-scan { animation: ofiScan 2.6s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+}
+@keyframes ofiScan {
+  0% { translate: 0 -100%; opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { translate: 0 280%; opacity: 0; }
+}
+
+/* ── La onda que suelta un toque o un clic ── */
+.art-oficio-onda {
+  position: absolute;
+  left: var(--ox, 50%);
+  top: var(--oy, 50%);
+  width: 16px;
+  aspect-ratio: 1;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, #fff 40%, var(--art-acento));
+  box-shadow: 0 0 22px var(--art-acento), inset 0 0 14px var(--art-acento);
+  opacity: 0;
+}
+.art-oficio-onda.is-viva { animation: ofiOnda 0.95s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes ofiOnda {
+  0% { opacity: 1; scale: 0.2; }
+  100% { opacity: 0; scale: 48; border-width: 0.2px; }
+}
+
+/* ── El cifrado (OficioCarta.tsx) ──
+   La letra real no se mueve —queda transparente— y el glifo de turno se
+   pinta encima: el renglón no cambia de ancho mientras se descifra. */
+.ofi-w { white-space: nowrap; }
+.ofi-c { position: relative; }
+.ofi-c.is-cifra { color: transparent; }
+.ofi-c.is-cifra::after {
+  content: attr(data-g);
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  color: color-mix(in srgb, #fff 30%, var(--art-acento));
+  text-shadow: 0 0 10px var(--art-acento);
 }
 
 /* El número es marca de agua, no dato: grande, arriba a la derecha y casi
@@ -1636,9 +1813,13 @@ html:has(.art-page) body {
   letter-spacing: -0.05em;
   color: var(--art-acento);
   opacity: 0.11;
+  translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 8px);
   pointer-events: none;
   user-select: none;
+  transition: opacity 0.4s ease;
 }
+.art-oficio:hover .art-oficio-num,
+.art-oficio.is-activa .art-oficio-num { opacity: 0.24; }
 
 .art-oficio h3 {
   position: relative;
@@ -1719,13 +1900,24 @@ html:has(.art-page) body {
   animation: ofiDestello 4.8s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * 0.35s + 1.2s);
 }
-.art-oficio:hover .art-oficio-tags span {
+.art-oficio:hover .art-oficio-tags span,
+.art-oficio.is-activa .art-oficio-tags span {
   translate: 0 -2px 36px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -2px 0 rgba(0, 0, 0, 0.45),
     0 10px 20px -10px rgba(0, 0, 0, 0.95),
     0 0 24px -6px var(--art-acento);
+}
+/* Cada etiqueta responde sola: la que está bajo el puntero sale al frente. */
+.art-oficio .art-oficio-tags span:hover {
+  translate: 0 -5px 56px;
+  border-color: color-mix(in srgb, var(--art-acento) 80%, #fff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 16px 26px -12px rgba(0, 0, 0, 0.95),
+    0 0 30px -4px var(--art-acento);
 }
 @keyframes ofiDestello {
   0%, 62% { transform: translateX(-120%); }
@@ -1737,22 +1929,37 @@ html:has(.art-page) body {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  isolation: isolate;
   border-radius: inherit;
   pointer-events: none;
 }
+/* La veladura (::after, z 0) apaga el dibujo y el número para que se lea el
+   texto; la grilla, el escáner y la onda van por encima de ella. */
+.art-oficio-grilla,
+.art-oficio-scan,
+.art-oficio-onda { z-index: 1; }
 .art-oficio-luz {
   position: absolute;
   inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--art-acento) 16%, transparent), transparent 60%);
+  background:
+    /* el reflejo, blanco y chico, como luz sobre vidrio */
+    radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.09), transparent 65%),
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--art-acento) 16%, transparent), transparent 60%);
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
-.art-oficio:hover .art-oficio-luz { opacity: 1; }
+.art-oficio:hover .art-oficio-luz,
+.art-oficio.is-activa .art-oficio-luz { opacity: 1; }
 
-/* Capas a distinta profundidad: con la tarjeta inclinada se despegan */
-.art-oficio > h3 { translate: 0 0 30px; }
-.art-oficio > p { translate: 0 0 14px; }
+/* Capas a distinta profundidad: con la tarjeta inclinada se despegan, y al
+   encenderse se separan un poco más. */
+.art-oficio > h3 { translate: 0 0 30px; transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.art-oficio > p { translate: 0 0 14px; transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.art-oficio:hover > h3,
+.art-oficio.is-activa > h3 { translate: 0 0 52px; }
+.art-oficio:hover > p,
+.art-oficio.is-activa > p { translate: 0 0 24px; }
 
 /* El dibujo es el fondo de la tarjeta, como en las fichas del anillo de la
    home: grande, a la derecha y apagado detrás del texto. Una veladura desde
@@ -1763,7 +1970,8 @@ html:has(.art-page) body {
   right: -8%;
   height: 92%;
   aspect-ratio: 1;
-  translate: 0 -50%;
+  /* Paralaje: el dibujo va en contra del puntero */
+  translate: calc(var(--px, 0) * -18px) calc(-50% + var(--py, 0) * -14px);
   display: grid;
   place-items: center;
   color: var(--art-acento);
@@ -1780,10 +1988,12 @@ html:has(.art-page) body {
 .art-oficio-fondo::after {
   content: "";
   position: absolute;
+  z-index: 0;
   inset: 0;
   background: linear-gradient(90deg, rgba(9, 8, 16, 0.86) 0%, rgba(9, 8, 16, 0.62) 48%, transparent 82%);
 }
-.art-oficio:hover .art-oficio-visual { opacity: 0.72; scale: 1.05; }
+.art-oficio:hover .art-oficio-visual,
+.art-oficio.is-activa .art-oficio-visual { opacity: 0.72; scale: 1.08; }
 .ofi-svg {
   position: relative;
   width: 100%;
@@ -1903,6 +2113,8 @@ html:has(.art-page) body {
 
 @media (prefers-reduced-motion: reduce) {
   .art-oficio { transform: none; }
+  .art-oficio > h3,
+  .art-oficio > p { transition: none; }
   .art-oficio-tags span::after,
   .ofi-svg *,
   .ofi-avion { animation: none !important; }

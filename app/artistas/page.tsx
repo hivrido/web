@@ -7,7 +7,7 @@ import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
 import OrbitaRoster from "./OrbitaRoster";
-import OficioIcono, { type Oficio } from "./OficioIcono";
+import OficioCarta, { type DatosOficio } from "./OficioCarta";
 import Revelar from "./Revelar";
 import TelarTemporal from "../components/ui/TelarTemporal";
 import PendulumWipe from "../components/ui/PendulumWipe";
@@ -67,7 +67,7 @@ const FOTOS_ROSTER = [
   "amplax-post-2-retrato", "kareen-foto-7-retrato",
 ].map((f) => `/images/artistas/orbita/${f}.webp`);
 
-const OFICIOS: { titulo: string; texto: string; tags: string[]; icono: Oficio }[] = [
+const OFICIOS: DatosOficio[] = [
   {
     titulo: "Músicos y cantantes",
     icono: "musica",
@@ -202,26 +202,7 @@ export default function ArtistasPage() {
                   data-rv="carta"
                   style={{ "--rv-d": `${(i % 2) * 140}ms` } as CSSProperties}
                 >
-                  <div className="art-oficio" data-relieve>
-                    {/* El fondo recorta lo que sobresale; la tarjeta no puede
-                        llevar overflow:hidden porque aplanaría sus capas 3D. */}
-                    <span className="art-oficio-fondo" aria-hidden>
-                      <span className="art-oficio-visual">
-                        <OficioIcono tipo={o.icono} />
-                      </span>
-                      <span className="art-oficio-luz" />
-                      <span className="art-oficio-num">{String(i + 1).padStart(2, "0")}</span>
-                    </span>
-                    <h3 data-rv="titulo">{o.titulo}</h3>
-                    <p>{o.texto}</p>
-                    <span className="art-oficio-tags">
-                      {o.tags.map((t, j) => (
-                        <span key={t} style={{ "--i": j } as CSSProperties}>
-                          {t}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
+                  <OficioCarta oficio={o} indice={i} />
                 </article>
               ))}
             </div>
