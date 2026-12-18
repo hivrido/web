@@ -6,9 +6,10 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 /**
  * La ficha del roster como una pieza con cuerpo.
  *
- * No es una tarjeta plana que se tuerce: tiene grosor. Detrás de la cara van
- * apiladas las láminas del canto (`.art-ficha-canto`), así que al inclinarse
- * se ve el borde de la pieza, teñido del acento del artista. Delante, las
+ * No es una tarjeta plana que se tuerce: tiene grosor. El canto es el de
+ * f2incorporate y del disco del portal de la home —sombras sólidas apiladas
+ * hacia abajo, del acento del artista a casi negro (`--canto` en
+ * artistas.css)—: se eleva con el puntero y se hunde al presionar. Delante, las
  * capas de tipografía se despegan a distinta profundidad y el sello —la cifra
  * del artista acuñada en una moneda que gira— flota más adelante que todo.
  *
@@ -34,8 +35,6 @@ const GIRO_Y = 15;
 const GIRO_SCROLL = 7;
 /** Cuánto se acerca el valor pintado al buscado en cada cuadro (0–1). */
 const SEGUIMIENTO = 0.11;
-/** Láminas del canto: cada una es un milímetro más de grosor. */
-const LAMINAS = 9;
 
 type Props = {
   href: string;
@@ -192,13 +191,6 @@ export default function FichaViva({ href, style, indice, sello, children }: Prop
 
   return (
     <Link ref={ref} href={href} className="art-ficha" style={style}>
-      {/* El grosor: láminas apiladas detrás de la cara. */}
-      <span className="art-ficha-canto" aria-hidden>
-        {Array.from({ length: LAMINAS }, (_, k) => (
-          <span key={k} style={{ "--k": k + 1 } as CSSProperties} />
-        ))}
-      </span>
-
       {/* Lo que va pegado a la cara y no sobresale: el número de fondo y el
           brillo holográfico. Recortado aparte porque la ficha no puede
           llevar overflow:hidden sin aplanar sus capas. */}

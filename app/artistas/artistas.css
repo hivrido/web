@@ -1601,6 +1601,60 @@ html:has(.art-page) body {
    por eso `transform` no lleva transición (una encima de la otra se
    arrastran). El vaivén de reposo va en `rotate`/`translate`, que componen
    con `transform` sin pisarlo. */
+/* ── El canto: el relieve de f2incorporate y del disco del portal de la home ──
+   Sombras sólidas apiladas hacia abajo, cada una un píxel más abajo y más
+   oscura, del acento a casi negro: la pieza tiene grosor sin depender de la
+   perspectiva. En reposo, 8 px; con el puntero la pieza se eleva y el canto
+   crece a 11; al presionar baja hasta casi apoyarse y queda en 2.
+
+   Se declara en cada pieza y no en la página porque `color-mix` con
+   `--art-acento` se resuelve donde se escribe: así cada ficha toma el acento
+   de su artista. */
+.art-oficio,
+.art-ficha {
+  --canto:
+    0 1px 0 color-mix(in srgb, var(--art-acento) 72%, #07050c),
+    0 2px 0 color-mix(in srgb, var(--art-acento) 62%, #07050c),
+    0 3px 0 color-mix(in srgb, var(--art-acento) 54%, #07050c),
+    0 4px 0 color-mix(in srgb, var(--art-acento) 46%, #07050c),
+    0 5px 0 color-mix(in srgb, var(--art-acento) 38%, #07050c),
+    0 6px 0 color-mix(in srgb, var(--art-acento) 31%, #07050c),
+    0 7px 0 color-mix(in srgb, var(--art-acento) 25%, #07050c),
+    0 8px 0 color-mix(in srgb, var(--art-acento) 19%, #07050c);
+  --canto-alto:
+    var(--canto),
+    0 9px 0 color-mix(in srgb, var(--art-acento) 14%, #07050c),
+    0 10px 0 color-mix(in srgb, var(--art-acento) 10%, #07050c),
+    0 11px 0 color-mix(in srgb, var(--art-acento) 7%, #07050c);
+  --canto-bajo:
+    0 1px 0 color-mix(in srgb, var(--art-acento) 60%, #07050c),
+    0 2px 0 color-mix(in srgb, var(--art-acento) 30%, #07050c);
+  top: 0;
+}
+
+/* Elevarse: la pieza sube lo que crece el canto, así el borde de abajo
+   queda apoyado en el mismo lugar. Hundirse: baja hasta casi apoyarse. Solo
+   con puntero: en táctil `:active` se dispara al empezar a desplazar con el
+   dedo y las fichas se hundirían mientras se hace scroll. */
+@media (hover: hover) and (pointer: fine) {
+  .art-oficio:hover,
+  .art-ficha:hover { top: -3px; }
+  .art-oficio:active,
+  .art-ficha:active {
+    top: 6px;
+    transition-duration: 0.08s;
+  }
+  /* La clase doble le gana a los `:hover` que se declaran más abajo. */
+  .art-oficio.art-oficio:active {
+    box-shadow: var(--art-relieve), var(--canto-bajo), 0 0 46px -18px var(--art-acento),
+      0 12px 26px -16px rgba(0, 0, 0, 0.9);
+  }
+  .art-ficha.art-ficha:active {
+    box-shadow: var(--art-relieve-alto), var(--neon-alto), var(--canto-bajo),
+      0 12px 26px -16px rgba(0, 0, 0, 0.9);
+  }
+}
+
 .art-oficio {
   position: relative;
   height: 100%;
@@ -1619,8 +1673,8 @@ html:has(.art-page) body {
     radial-gradient(120% 130% at 100% 0%, var(--art-acento-suave) 0%, transparent 56%),
     var(--art-cara),
     var(--art-base);
-  box-shadow: var(--art-relieve);
-  transition: border-color 0.35s ease, box-shadow 0.45s ease;
+  box-shadow: var(--art-relieve), var(--canto);
+  transition: border-color 0.35s ease, box-shadow 0.45s ease, top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .art-oficio:hover,
@@ -1629,37 +1683,13 @@ html:has(.art-page) body {
   border-color: color-mix(in srgb, var(--art-acento) 38%, transparent);
   box-shadow:
     var(--art-relieve-alto),
+    var(--canto-alto),
     0 0 46px -18px var(--art-acento),
     /* La sombra en el piso se corre al revés del giro y se aleja cuanto
        más se acerca la pieza. */
     calc(var(--px, 0) * -26px) calc(30px - var(--py, 0) * 18px) 60px -24px rgba(0, 0, 0, 0.92),
     calc(var(--px, 0) * -18px) calc(18px + var(--py, 0) * -14px) 50px -22px color-mix(in srgb, var(--art-acento) 55%, transparent);
   will-change: transform;
-}
-
-/* ── El canto ──
-   Láminas apiladas hacia atrás, cada una más hundida y más oscura. De frente
-   la cara las tapa; al inclinarse asoman como el grosor de una pieza maciza,
-   con el filo del acento en cada una. */
-.art-oficio-canto {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.art-oficio-canto > span {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #0a0912;
-  border: 1px solid color-mix(in srgb, var(--art-acento) 40%, #05040a);
-  opacity: calc(1 - var(--k) * 0.09);
-  transform: translateZ(calc(var(--k) * -2.4px));
-}
-/* La última lámina apoya: el halo del acento hacia atrás. */
-.art-oficio-canto > span:last-child {
-  box-shadow: 0 0 40px -12px color-mix(in srgb, var(--art-acento) 45%, transparent);
 }
 
 /* ── El circuito impreso (OficioCarta.tsx lo traza a la medida) ──
@@ -2325,7 +2355,7 @@ html:has(.art-page) body {
     var(--art-base);
   /* La sombra se corre al revés de la inclinación: la luz no se mueve, la
      pieza sí, y su sombra en el piso lo delata. */
-  box-shadow: var(--art-relieve), var(--neon),
+  box-shadow: var(--art-relieve), var(--neon), var(--canto),
     calc(var(--px) * -28px) calc(30px - var(--py) * 16px) 64px -24px rgba(0, 0, 0, 0.9);
   /* preserve-3d deja que la tipografía se separe de la cara en Z: al
      inclinarse, el nombre se corre más que el fondo y la pieza tiene grosor. */
@@ -2340,7 +2370,7 @@ html:has(.art-page) body {
     translateZ(calc(var(--brillo) * 26px));
   /* El giro no lleva transición: lo persigue FichaViva.tsx cuadro a cuadro,
      y una transición encima le sumaría un segundo retraso. */
-  transition: border-color 0.35s ease, box-shadow 0.45s ease;
+  transition: border-color 0.35s ease, box-shadow 0.45s ease, top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   /* La flotación va en `translate`, que se compone con `transform` sin
      pisarlo: el giro del cursor y la respiración corren a la vez. */
   animation: art-ficha-flota 7s ease-in-out infinite;
@@ -2349,7 +2379,7 @@ html:has(.art-page) body {
 .art-ficha:hover,
 .art-ficha.is-activa {
   border-color: color-mix(in srgb, var(--art-acento) 45%, transparent);
-  box-shadow: var(--art-relieve-alto), var(--neon-alto),
+  box-shadow: var(--art-relieve-alto), var(--neon-alto), var(--canto-alto),
     calc(var(--px) * -40px) calc(44px - var(--py) * 22px) 80px -26px rgba(0, 0, 0, 0.95),
     0 34px 70px -30px var(--art-acento);
 }
@@ -2463,35 +2493,6 @@ html:has(.art-page) body {
 .art-ficha > .art-ficha-nombre { translate: 0 0 86px; }
 .art-ficha > .art-ficha-tagline { translate: 0 0 40px; }
 .art-ficha > .art-ficha-pie { translate: 0 0 60px; }
-
-/* ── El canto ──────────────────────────────────────────────────────────
-   Láminas apiladas hacia atrás, cada una un poco más hundida y más oscura.
-   De frente no se ven —la cara las tapa—; al inclinarse asoman por el borde
-   como el grosor de una pieza maciza, con el filo del acento en cada una. */
-.art-ficha > .art-ficha-canto {
-  position: absolute;
-  inset: -1px;
-  z-index: 0;
-  translate: none;
-  border-radius: inherit;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.art-ficha-canto > span {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #0a0912;
-  border: 1px solid color-mix(in srgb, var(--art-acento) 42%, #05040a);
-  opacity: calc(1 - var(--k) * 0.07);
-  transform: translateZ(calc(var(--k) * -2.4px));
-}
-
-/* La última lámina apoya: lleva el halo del acento hacia atrás. */
-.art-ficha-canto > span:last-child {
-  box-shadow: 0 0 46px -10px color-mix(in srgb, var(--art-acento) 45%, transparent);
-}
 
 /* ── Lo pegado a la cara ──────────────────────────────────────────────
    El número grande del fondo y el brillo holográfico. Van en su propio

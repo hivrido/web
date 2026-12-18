@@ -7,8 +7,9 @@ import OficioIcono, { type Oficio } from "./OficioIcono";
  * Una tarjeta del bloque «Cada oficio pide otra cosa».
  *
  * Es una pieza maciza, no una lámina que se tuerce:
- * - El canto: láminas apiladas detrás de la cara (`.art-oficio-canto`). De
- *   frente no se ven; al inclinarse asoma el grosor, filoteado del acento.
+ * - El canto: el de f2incorporate y del disco del portal de la home, sombras
+ *   sólidas apiladas hacia abajo del acento a casi negro (`--canto` en
+ *   artistas.css). Se eleva con el puntero y se hunde al presionar.
  * - El circuito: pistas impresas que corren desde el borde hacia adentro,
  *   con sus vías, en un plano propio entre la cara y el texto. Se trazan a la
  *   medida de cada tarjeta y con su propia semilla, así ninguna repite el
@@ -49,8 +50,6 @@ const GIRO_Y = 14;
 const GIRO_SCROLL = 6;
 /** Cuánto se acerca el valor pintado al buscado en cada cuadro (0–1). */
 const SEGUIMIENTO = 0.12;
-/** Láminas del canto: cada una suma 2,4 px de grosor. */
-const LAMINAS = 6;
 
 /**
  * Las pistas del circuito, a la medida de la tarjeta.
@@ -356,13 +355,6 @@ export default function OficioCarta({ oficio, indice }: { oficio: DatosOficio; i
       className="art-oficio"
       style={{ "--ofi-delay": `${-indice * 1.3}s`, "--ofi-fase": `${-indice * 1.7}s` } as CSSProperties}
     >
-      {/* El grosor: láminas apiladas detrás de la cara. */}
-      <span className="art-oficio-canto" aria-hidden>
-        {Array.from({ length: LAMINAS }, (_, k) => (
-          <span key={k} style={{ "--k": k + 1 } as CSSProperties} />
-        ))}
-      </span>
-
       {/* El fondo recorta lo que sobresale; la tarjeta no puede llevar
           overflow:hidden porque aplanaría sus capas 3D. */}
       <span className="art-oficio-fondo" aria-hidden>
