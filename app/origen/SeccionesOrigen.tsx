@@ -29,6 +29,7 @@ import {
   TICKER,
   VALORES,
   WA_ARTISTA,
+  WA_CREATIVO,
 } from "./contenido";
 
 const Flecha = () => (
@@ -135,7 +136,9 @@ export default function SeccionesOrigen() {
           eyebrow="Quiénes participan"
           tagline="Tres días en Chapadmalal. Una sola generación."
           label={PENDULO.label}
-          enlaces={{ "¿Y vos?": WA_ARTISTA }}
+          /* «¿Y vos?» le habla a quien se lee del otro lado: con «Artistas»
+             va el mensaje de artista; con un oficio técnico, el de creativo. */
+          enlaces={{ "¿Y vos?": { segun: { Artistas: WA_ARTISTA }, resto: WA_CREATIVO } }}
         />
       </section>
 

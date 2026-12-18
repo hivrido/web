@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent as RPointerEvent } from "react";
+import { medir } from "../../lib/medir";
 import "./pendulum-wipe.css";
 
 /**
@@ -176,6 +177,14 @@ const HEAD_Y = 0.42;
 
 type Fit = { L: number[]; R: number[]; w: number; h: number };
 
+/**
+ * A dónde lleva una frase enlace: un destino fijo, o uno que depende de la
+ * frase que se lee en la otra cara en ese momento (`segun`), con `resto`
+ * para cualquier otra. Es dato y no función para que lo pueda declarar un
+ * componente de servidor.
+ */
+export type DestinoPendulo = string | { segun: Record<string, string>; resto: string };
+
 export type PendulumWipeProps = {
   /** Frases de la cara noche (derecha del cordón). `\n` corta la línea. */
   noche: string[];
@@ -193,7 +202,7 @@ export type PendulumWipeProps = {
    * solo responde la parte que se ve. Las caras están fuera del árbol de
    * accesibilidad: el mismo destino tiene que estar en un botón de la página.
    */
-  enlaces?: Record<string, string>;
+  enlaces?: Record<string, DestinoPendulo>;
   /** Seguir oscilando sin nadie tocando. */
   autoplay?: boolean;
   className?: string;
@@ -288,6 +297,7 @@ export default function PendulumWipe({
     nL: luz.length,
     nR: noche.length,
     hover: null as null | [number, number, number],
+    medido: false,
   });
   useEffect(() => {
     live.current.autoplay = autoplay;
@@ -499,6 +509,12 @@ export default function PendulumWipe({
     st.s.w1 += dir * amount;
     st.lastUser = performance.now();
   };
+  // Una sola vez por visita: alcanza para saber si la banda engancha.
+  const marcarInteraccion = (via: string) => {
+    if (live.current.medido) return;
+    live.current.medido = true;
+    medir("pendulo_interaccion", { via });
+  };
   const tugDir = () => {
     const s = live.current.s;
     return s.w1 !== 0 ? Math.sign(s.w1) : -Math.sign(s.a1 || 1);
@@ -508,6 +524,7 @@ export default function PendulumWipe({
     const st = live.current;
     if (!st.w) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    marcarInteraccion(e.pointerType === "mouse" ? "mouse" : "tactil");
     const { p } = geo(st.w, st.h, st.reduced);
     const q = local(e);
     const a = angleFrom(p, q);
@@ -572,9 +589,11 @@ export default function PendulumWipe({
   const onCharmKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
+      marcarInteraccion("teclado");
       kick(e.key === "ArrowLeft" ? -1 : 1, 0.6);
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      marcarInteraccion("teclado");
       kick(tugDir(), 0.75);
     }
   };
@@ -585,7 +604,10 @@ export default function PendulumWipe({
     const fs = fit ? fit[side][idx] : 0;
     // La primera frase entra escalonada; las siguientes se cargan tapadas y no esperan.
     const delay = faces.L === 0 && faces.R === 0 ? 0.45 : 0;
-    const href = enlaces?.[list[idx]];
+    const otra = side === "L" ? noche : luz;
+    const junto = otra[faces[side === "L" ? "R" : "L"] % otra.length];
+    const destino = enlaces?.[list[idx]];
+    const href = typeof destino === "object" ? (destino.segun[junto] ?? destino.resto) : destino;
     const ls = lines(list[idx]);
     const contenido = ls.map((l, i) => (
       <span key={`${idx}-${i}`} className="pw-line" style={{ animationDelay: `${(delay + i * 0.09).toFixed(2)}s` }}>
@@ -609,7 +631,20 @@ export default function PendulumWipe({
       >
         {eyebrow && <span className="pw-eyebrow">{eyebrow}</span>}
         {href ? (
-          <a className="pw-head pw-head-link" href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} style={headStyle}>
+          <a
+            className="pw-head pw-head-link"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+            style={headStyle}
+            /* WhatsAppConversion mide el clic como contacto con este lugar, y
+               data-medir suma qué frase y qué rol se leían al tocarlo. */
+            data-wa-origen="pendulo"
+            data-medir="pendulo_enlace"
+            data-medir-frase={list[idx].replace("\n", " ")}
+            data-medir-junto={junto.replace("\n", " ")}
+          >
             {contenido}
           </a>
         ) : (
