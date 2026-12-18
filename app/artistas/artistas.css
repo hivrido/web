@@ -355,6 +355,38 @@ html:has(.art-page) body {
   }
 }
 
+/* La cápsula 3D de Amplax pide más aire que un emblema CSS: el escenario es
+   cuadrado y la pastilla va inclinada, así que la columna crece y el lienzo
+   puede asomar por los costados sin empujar al nombre. */
+.art-capsula3d { display: none; }
+
+@media (min-width: 900px) {
+  .art-hero-grid:has(.art-capsula3d) {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .art-capsula3d {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+
+  .art-capsula3d-escena {
+    width: 440px;
+    max-width: 120%;
+    aspect-ratio: 1;
+    margin: -40px -20px -56px;
+  }
+
+  .art-capsula3d-leyenda {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: var(--art-acento);
+  }
+}
+
 .art-hero-alias {
   margin: 0 0 14px;
   font-family: var(--font-display);

@@ -14,6 +14,7 @@ import {
 import RedIcono, { NOMBRE_RED } from "../RedIcono";
 import PlayerLite from "../PlayerLite";
 import FondoVivo from "../FondoVivo";
+import CapsulaViva from "../CapsulaViva";
 import Franja from "../Franja";
 import Reproductor from "../Reproductor";
 import Cifra from "../Cifra";
@@ -213,15 +214,21 @@ export default async function FichaArtistaPage({
                   lo anuncia porque no dice nada que el texto no diga mejor.
                   La figura la elige el dato y la leyenda entra por variable,
                   así un artista nuevo trae la suya sin tocar el CSS. */}
-              <div
-                className={`art-emblema art-emblema--${a.emblema.forma}`}
-                style={
-                  {
-                    "--art-leyenda": `"${a.emblema.leyenda}"`,
-                  } as React.CSSProperties
-                }
-                aria-hidden
-              />
+              {a.emblema.forma === "capsula" ? (
+                /* La cápsula es la única que pasa a 3D: es el emblema y el
+                   argumento de Amplax a la vez. */
+                <CapsulaViva nombre={a.nombre} leyenda={a.emblema.leyenda} />
+              ) : (
+                <div
+                  className={`art-emblema art-emblema--${a.emblema.forma}`}
+                  style={
+                    {
+                      "--art-leyenda": `"${a.emblema.leyenda}"`,
+                    } as React.CSSProperties
+                  }
+                  aria-hidden
+                />
+              )}
             </div>
           </div>
         </section>
