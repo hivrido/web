@@ -619,9 +619,12 @@ export default function PendulumWipe({
         )}
       </span>
     ));
+    // Antes de medir, un tamaño estimado por cantidad de letras (Orbitron
+    // ocupa ~0,93 em por letra en mayúscula): el título se ve desde el HTML,
+    // sin esperar a JavaScript, y la medición después solo lo afina.
+    const letras = Math.max(...ls.map((l) => l.length));
     const headStyle: CSSProperties = {
-      fontSize: fs ? `${fs.toFixed(1)}px` : undefined,
-      visibility: fit ? "visible" : "hidden",
+      fontSize: fs ? `${fs.toFixed(1)}px` : `min(11vw, calc((100vw - 48px) / ${(letras * 0.93).toFixed(2)}))`,
     };
     return (
       <div

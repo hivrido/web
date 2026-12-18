@@ -43,7 +43,7 @@ const WA =
  * grilla que finge cubrirlos todos miente igual que una que deja gente afuera.
  */
 /**
- * Las dos caras del péndulo que separa los oficios del roster. Una o dos
+ * Las dos caras del péndulo que abre la página. Una o dos
  * palabras por frase: el corte se aprecia cuando el título es de afiche. Son
  * los oficios que el bloque de arriba declara; las listas no necesitan el
  * mismo largo porque cada cara rota por su cuenta.
@@ -129,6 +129,21 @@ export default function ArtistasPage() {
         <FondoVivo />
         <Revelar />
 
+        {/* La portada: el péndulo barre los oficios y de ahí para abajo va
+            el resto —la tesis, los oficios en detalle y el roster—. */}
+        <section className="art-pendulo">
+          <PendulumWipe
+            noche={PENDULO.noche}
+            luz={PENDULO.luz}
+            eyebrow="A quiénes representamos"
+            tagline="Distintos oficios, la misma casa."
+            label="A quiénes representamos: músicos, cantantes, actores, actrices, creadores, youtubers, streamers, bailarines, humoristas, modelos y artistas visuales."
+            /* La pregunta del final es la convocatoria: el mismo WhatsApp que
+               «Proponer tu proyecto», que es la vía por teclado. */
+            enlaces={{ "¿Y vos?": WA }}
+          />
+        </section>
+
         <section className="art-index-hero">
           {/* Los hilos de luz detrás del título: el puntero los aparta */}
           <TelarTemporal />
@@ -199,18 +214,6 @@ export default function ArtistasPage() {
           </div>
         </section>
 
-        <section className="art-pendulo">
-          <PendulumWipe
-            noche={PENDULO.noche}
-            luz={PENDULO.luz}
-            eyebrow="A quiénes representamos"
-            tagline="Distintos oficios, la misma casa. Estos son los que ya la tienen."
-            label="A quiénes representamos: músicos, cantantes, actores, actrices, creadores, youtubers, streamers, bailarines, humoristas, modelos y artistas visuales."
-            /* La pregunta del final es la convocatoria: el mismo WhatsApp que
-               «Proponer tu proyecto», que es la vía por teclado. */
-            enlaces={{ "¿Y vos?": WA }}
-          />
-        </section>
 
         <section className="art-wrap" aria-label="Artistas representados">
           <div className="art-roster">

@@ -2705,23 +2705,22 @@ html:has(.art-page) body {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   El péndulo entre los oficios y el roster
+   El péndulo, portada de la página
 
-   Una banda a todo el ancho que corta la página en dos: arriba qué ponemos,
-   abajo a quiénes. La cara oscura es el vacío de la sección con el título en
+   Una banda a todo el ancho, pegada debajo del header: lo primero que se ve
+   es a quiénes representamos, y de ahí para abajo va el resto. La cara oscura es el vacío de la sección con el título en
    el degradado del sitio; la clara es la marca —magenta a violeta— con el
    texto en tinta. Es el único fondo grande en color de la página, y va acá
    porque es la casa la que habla, no un artista.
    ───────────────────────────────────────────────────────────────────────── */
 .art-pendulo {
-  margin: clamp(40px, 7vw, 88px) 0 clamp(46px, 8vw, 96px);
-  border-block: 1px solid var(--art-linea);
+  border-bottom: 1px solid var(--art-linea);
 }
 
 .art-pendulo .pw-root {
   /* En el celular la frase la limita el ancho, no el alto: más banda es
-     solo aire vacío. */
-  --pw-alto: clamp(460px, 72svh, 600px);
+     solo aire vacío, y dejar asomar lo que sigue invita a bajar. */
+  --pw-alto: clamp(460px, calc(86svh - var(--header-h)), 640px);
   --pw-noche:
     radial-gradient(90% 70% at 50% -10%, var(--art-marca-suave), transparent 62%),
     radial-gradient(70% 60% at 50% 115%, rgba(124, 58, 237, 0.16), transparent 70%),
@@ -2736,7 +2735,8 @@ html:has(.art-page) body {
 
 @media (min-width: 768px) {
   .art-pendulo .pw-root {
-    --pw-alto: clamp(500px, 82svh, 820px);
+    /* La pantalla entera menos el header. */
+    --pw-alto: clamp(520px, calc(100svh - var(--header-h)), 900px);
   }
 }
 
