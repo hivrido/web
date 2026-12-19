@@ -1,7 +1,7 @@
-/* ── Testimonios en el globo, dentro de GROW DIGITAL ──────────────────────
-   Los tokens que el componente (ui/testimonial-globe) lee, con la paleta de
-   la sección: escenario violeta oscuro, tarjeta de vidrio y anillos violeta,
-   magenta y lila. */
+/* ── Testimonios en el globo, antes del pie ─────────────────────────────
+   Los tokens que lee el componente (ui/testimonial-globe), con la paleta de
+   GROW DIGITAL: escenario violeta oscuro, tarjeta de vidrio y anillos
+   violeta, magenta y lila. También entra en home.css (portada estática). */
 .tg-casa {
   --background: #0c0816;
   --foreground: #f0ecf8;
@@ -17,28 +17,28 @@
   --chart-4: #d4af5a;
   --chart-5: #00e5ff;
   --tg-glow: #b026ff;
-  margin-top: clamp(56px, 7vw, 96px);
-  background: transparent;
+  padding-block: clamp(48px, 7vw, 96px);
+  background:
+    radial-gradient(40% 60% at 24% 50%, rgba(176, 38, 255, 0.16), transparent 72%),
+    linear-gradient(180deg, #08060e, #0d0817 50%, #08060e);
+  border-top: 1px solid rgba(176, 38, 255, 0.18);
 }
 
-.tg-casa [data-tg-eyebrow] { color: #c38bff; letter-spacing: 0.3em; }
-.tg-casa [data-tg-heading] {
+.tg-casa .tg-eyebrow { color: #c38bff; letter-spacing: 0.3em; }
+.tg-casa .tg-heading {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: -0.01em;
 }
-.tg-casa [data-quote-card] ,
-.tg-casa [data-quote-leaving] {
+.tg-casa .tg-card {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 24px 60px -24px rgba(176, 38, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-.tg-casa [data-iniciales] {
+.tg-casa .tg-ini {
   font-family: var(--font-display);
   letter-spacing: 0.04em;
   background: radial-gradient(circle at 35% 30%, #2a1748, #140c24);
 }
-/* La sección centra su texto: la tarjeta lo vuelve a la izquierda. */
-.tg-casa figure { text-align: left; }
-.tg-casa blockquote p { color: #ddd6ec; }
+.tg-casa .tg-quote { color: #ddd6ec; }

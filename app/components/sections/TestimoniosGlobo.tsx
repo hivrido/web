@@ -1,14 +1,16 @@
 "use client";
 
-import TestimonialGlobe, { type GlobeTestimonial } from "../components/ui/testimonial-globe";
-import "./testimonios.css";
+import TestimonialGlobe, { type GlobeTestimonial } from "../ui/testimonial-globe";
+import "./testimonios-globo.css";
 
 /**
- * Los testimonios de diseño web, cada uno sobre la ciudad del cliente.
- * Las citas son las de la sección "Lo que dicen" (WebDesign.tsx); sin fotos
- * de los clientes, el pin muestra sus iniciales.
+ * Los testimonios, cada uno sobre la ciudad del cliente: la sección que
+ * cierra antes del pie la home y las páginas de servicios. Las citas son
+ * las de "Lo que dicen" (WebDesign.tsx); sin fotos de los clientes, el pin
+ * muestra sus iniciales. En la portada estática lo monta src/home/cliente.ts
+ * cuando el visitante se acerca (src/home/testimonios-isla.tsx).
  */
-const RESENAS: GlobeTestimonial[] = [
+export const RESENAS: GlobeTestimonial[] = [
   {
     id: "maioli",
     quote:

@@ -37,9 +37,11 @@ const NAV_ITEMS = [
  *   o el ancla no lleva a ninguna parte: #sec1 solo existe en el home.
  */
 /** `conMail={false}`: el menú ofrece solo WhatsApp, sin el correo.
- *  `conPlay`: el header de la home —la píldora dorada de PLAY en lugar del
- *  Instagram— y el menú con sus etiquetas en blanco, alineado a la izquierda. */
-export default function Header({ base = "", logoDelay, conMail = true, conPlay = false }: { base?: string; logoDelay?: number; conMail?: boolean; conPlay?: boolean }) {
+ *  `conPlay` (por defecto): el header de la home —la píldora dorada de PLAY
+ *  en lugar del Instagram— y el menú con sus etiquetas en blanco, alineado a
+ *  la izquierda. Todas las secciones lo llevan; `conPlay={false}` deja el
+ *  header viejo, con Instagram. */
+export default function Header({ base = "", logoDelay, conMail = true, conPlay = true }: { base?: string; logoDelay?: number; conMail?: boolean; conPlay?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const linkTo = (href: string) => (href.startsWith("#") ? `${base}${href}` : href);

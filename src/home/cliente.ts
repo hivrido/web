@@ -411,3 +411,14 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" });
 });
+
+/* El globo de testimonios, la única isla de React: llega renderizado y se
+   monta interactivo (React y cobe en un archivo aparte) al acercarse. */
+document.querySelectorAll<HTMLElement>("[data-testimonios]").forEach((caja) => {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    import("./testimonios-isla").then(({ montarTestimonios }) => montarTestimonios(caja));
+  }, { rootMargin: "600px 0px" });
+  io.observe(caja);
+});

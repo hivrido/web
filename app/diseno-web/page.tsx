@@ -6,6 +6,7 @@ import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
 import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign from "../components/sections/WebDesign";
+import TestimoniosGlobo from "../components/sections/TestimoniosGlobo";
 import GrowDigital from "./GrowDigital";
 import { whatsapp } from "../lib/contacto";
 
@@ -61,7 +62,7 @@ export default function DisenoWebPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} conMail={false} conPlay />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -108,6 +109,7 @@ export default function DisenoWebPage() {
         <WebDesign destacado={<GrowDigital />} conMail={false} conTestimonios={false} />
         {/* El pie de la portada: HIVRIDO gigante y el haz que lo cruza. Sin el
             correo: esta página se contacta solo por WhatsApp. */}
+        <TestimoniosGlobo />
         <PieHivrido ruta="/diseno-web/" conMail={false} />
       </main>
     </ClientShell>

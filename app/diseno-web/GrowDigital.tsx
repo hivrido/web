@@ -1,7 +1,6 @@
 import AppDemo from "../../src/home/app-demo";
 import ObservaDemo from "./ObservaDemo";
 import CatalogoRubros from "./CatalogoRubros";
-import TestimoniosGlobo from "./TestimoniosGlobo";
 import { RESERVAS } from "./EscenaReservas";
 import { RUBROS } from "./reservas";
 import { whatsapp } from "../lib/contacto";
@@ -68,9 +67,6 @@ export default function GrowDigital() {
         </div>
         <CatalogoRubros />
       </div>
-
-      {/* Los clientes, cada uno sobre su ciudad */}
-      <TestimoniosGlobo />
     </section>
   );
 }

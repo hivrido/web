@@ -22,6 +22,7 @@ import type { CSSProperties } from "react";
 import { CAPITULOS, ETIQUETAS, type Capitulo } from "./capitulos";
 import LogoAnimated from "../../app/components/ui/LogoAnimated";
 import PieHivrido from "../../app/components/layout/PieHivrido";
+import TestimoniosGlobo from "../../app/components/sections/TestimoniosGlobo";
 import HMark from "../../app/components/immersive/HMark";
 import Hive from "../../app/components/immersive/Hive";
 import { CATALOG, SELECTION } from "../../app/lib/catalog";
@@ -609,6 +610,10 @@ export default function Secciones() {
           <Universo />
           <Play />
           <Portal />
+          {/* Llega renderizado; cliente.ts lo monta interactivo al acercarse */}
+          <div className="hh-testimonios" data-testimonios>
+            <TestimoniosGlobo />
+          </div>
         </main>
         <PieHivrido ruta="/" portada />
       </div>

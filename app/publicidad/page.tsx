@@ -6,6 +6,7 @@ import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import WebDesign, { type LandingContent } from "../components/sections/WebDesign";
+import TestimoniosGlobo from "../components/sections/TestimoniosGlobo";
 import { whatsapp } from "../lib/contacto";
 
 /**
@@ -201,7 +202,8 @@ export default function PublicidadPage() {
           </div>
         </section>
 
-        <WebDesign content={CONTENT} />
+        <WebDesign content={CONTENT} conTestimonios={false} />
+        <TestimoniosGlobo />
         <Footer />
       </main>
     </ClientShell>

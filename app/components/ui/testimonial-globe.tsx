@@ -5,10 +5,11 @@
  * en un globo WebGL (cobe). El globo gira solo, se arrastra, y la tarjeta
  * sigue al pin que queda al frente; una línea lo une con la tarjeta.
  *
- * Los colores salen de tokens: --background/--foreground/--card/--border/
- * --muted y --chart-1…5 (los anillos de los pines). Fuera de un tema shadcn
- * los declara quien lo usa —en Hivrido, `.tg-casa` en testimonial-globe.css—.
- * `--tg-glow` tiñe el halo del globo. Sin `image`, el pin muestra las
+ * Sin Tailwind: el estilo vive en testimonial-globe.css (clases `tg-*`),
+ * así anda también en la portada estática, que no carga Tailwind. Los
+ * colores salen de tokens que declara quien lo usa: --background,
+ * --foreground, --card, --border, --muted, --muted-foreground, --chart-1…5
+ * (los anillos de los pines) y --tg-glow (el halo del globo). Sin `image`, el pin muestra las
  * iniciales: no se ponen caras de stock a clientes reales.
  */
 
@@ -16,6 +17,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 import createGlobe from "cobe";
 import type { Globe } from "cobe";
+import "./testimonial-globe.css";
 
 type Vec3 = [number, number, number];
 type GlState = "pending" | "ready" | "unavailable";
@@ -86,8 +88,8 @@ const DEFAULT_LABELS: TestimonialGlobeLabels = {
   pin: "Ver la reseña de",
 };
 
-const RING = { 1: "ring-chart-1", 2: "ring-chart-2", 3: "ring-chart-3", 4: "ring-chart-4", 5: "ring-chart-5" } as const;
-const PING = { 1: "border-chart-1", 2: "border-chart-2", 3: "border-chart-3", 4: "border-chart-4", 5: "border-chart-5" } as const;
+
+
 
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -274,7 +276,7 @@ function QuoteMark({ className }: { className?: string }) {
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="tg-chev" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d={direction === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
     </svg>
   );
@@ -289,7 +291,7 @@ function Portrait({ src, name, className }: { src?: string; name: string; classN
   }
   if (!src || failed) {
     return (
-      <span data-iniciales className={cx("grid place-items-center bg-muted font-semibold text-foreground", className)}>
+      <span data-iniciales className={cx("tg-ini", className)}>
         {initials(name)}
       </span>
     );
@@ -300,7 +302,7 @@ function Portrait({ src, name, className }: { src?: string; name: string; classN
       alt=""
       draggable={false}
       decoding="async"
-      className={cx("object-cover", className)}
+      className={cx("tg-img", className)}
       onError={() => setFailed(true)}
     />
   );
@@ -327,48 +329,37 @@ const QuoteCard = React.memo(function QuoteCard({ item, index, tone, roomy, mode
       data-index={mode === "current" ? index : undefined}
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
-      className={cx(
-        "relative col-start-1 row-start-1 m-0 flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground",
-        roomy ? "p-6" : "px-4 py-3.5",
-        mode === "sizer" && "invisible",
-        mode === "leaving" && "pointer-events-none",
-      )}
+      className={cx("tg-card", roomy && "tg-roomy", mode === "sizer" && "tg-sizer", mode === "leaving" && "tg-leaving")}
+      data-tone={tone}
     >
-      <div className={cx("relative flex items-center gap-3", roomy ? "h-7 pr-32" : "h-6 pr-28")}>
-        <QuoteMark className={cx("shrink-0 text-chart-1", roomy ? "size-7" : "size-6")} />
+      <div className="tg-card-top">
+        <QuoteMark className="tg-qmark" />
         {rating !== null && (
-          <span role="img" aria-label={`${rating} de 5 estrellas`} className="flex items-center gap-0.5">
+          <span role="img" aria-label={`${rating} de 5 estrellas`} className="tg-stars">
             {[0, 1, 2, 3, 4].map((k) => (
-              <StarIcon key={k} className={cx("size-3.5", k < rating ? "text-chart-4" : "text-muted-foreground/30")} />
+              <StarIcon key={k} className={cx("tg-star", k < rating && "on")} />
             ))}
           </span>
         )}
       </div>
       <blockquote
-        className={cx(
-          "relative m-0 text-pretty text-foreground",
-          roomy ? "mt-3 text-[17px] leading-7" : "mt-2 text-[15px] leading-[22px]",
-        )}
+        className="tg-quote"
       >
-        <p className="m-0">{item.quote}</p>
+        <p>{item.quote}</p>
       </blockquote>
-      <figcaption className={cx("relative mt-auto flex items-center gap-3", roomy ? "pt-5" : "pt-3")}>
+      <figcaption className="tg-cap">
         <span
-          className={cx(
-            "relative block shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-offset-2 ring-offset-card",
-            RING[tone],
-            roomy ? "size-11 text-sm" : "size-9 text-xs",
-          )}
+          className="tg-avatar"
         >
-          {mode !== "sizer" && <Portrait src={item.image} name={item.name} className="size-full" />}
+          {mode !== "sizer" && <Portrait src={item.image} name={item.name} />}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{item.name}</span>
-          {meta && <span className="block truncate text-xs text-muted-foreground">{meta}</span>}
+        <span className="tg-who">
+          <span className="tg-name">{item.name}</span>
+          {meta && <span className="tg-meta">{meta}</span>}
         </span>
-        <span className="shrink-0 text-right text-xs leading-tight text-muted-foreground">
-          <span className="block">{item.city}</span>
-          {item.country && <span className="mt-0.5 block font-mono text-[11px] uppercase tracking-wider">{item.country}</span>}
+        <span className="tg-place">
+          <span>{item.city}</span>
+          {item.country && <span className="tg-country">{item.country}</span>}
         </span>
       </figcaption>
     </figure>
@@ -423,7 +414,8 @@ const Pin = React.memo(function Pin({
       aria-label={label}
       aria-current={featured ? "true" : undefined}
       aria-pressed={pressed}
-      className="group/pin absolute left-0 top-0 rounded-full opacity-0 outline-none will-change-transform"
+      className="tg-pin"
+      data-tone={tone}
       style={{ width: size, height: size }}
       onPointerEnter={(event) => onEnter(index, event)}
       onPointerLeave={(event) => onLeave(index, event)}
@@ -434,23 +426,14 @@ const Pin = React.memo(function Pin({
       <span
         aria-hidden="true"
         data-ping
-        className={cx(
-          "pointer-events-none absolute inset-0 rounded-full border-2 animate-ping [animation-duration:3s] motion-reduce:hidden",
-          PING[tone],
-          featured || approaching ? "opacity-80" : "opacity-25",
-        )}
+        className={cx("tg-ping", (featured || approaching) && "on")}
         style={{ animationDelay: `${(index % 5) * 0.6}s` }}
       />
       <span
         data-pin-face
-        className={cx(
-          "relative block size-full overflow-hidden rounded-full bg-muted text-[13px] shadow-md ring-offset-2 ring-offset-background transition-[scale,box-shadow] duration-200 ease-out motion-reduce:transition-none",
-          "group-focus-visible/pin:outline-2 group-focus-visible/pin:outline-offset-[5px] group-focus-visible/pin:outline-foreground",
-          RING[tone],
-          featured ? "scale-[1.35] ring-[3px]" : "ring-2",
-        )}
+        className="tg-pin-face"
       >
-        <Portrait src={item.image} name={item.name} className="block size-full" />
+        <Portrait src={item.image} name={item.name} />
       </span>
     </button>
   );
@@ -1128,13 +1111,7 @@ export function TestimonialGlobe({
   const countries = new Set(items.map((item) => item.country ?? item.city)).size;
   const shownItem = cards.shown === null ? undefined : items[cards.shown];
   const leavingItem = cards.leaving === null ? undefined : items[cards.leaving];
-  const headingSize = wide
-    ? width >= 1024
-      ? "text-4xl leading-[1.1]"
-      : "text-[1.75rem] leading-[1.15]"
-    : width >= 420
-      ? "text-[1.65rem] leading-[1.15]"
-      : "text-2xl leading-tight";
+  
 
   return (
     <section
@@ -1142,12 +1119,13 @@ export function TestimonialGlobe({
       ref={setRoot}
       data-slot="testimonial-globe"
       data-layout={wide ? "wide" : "stacked"}
+      data-roomy={roomy ? "" : undefined}
       data-active={featured ?? ""}
       data-paused={pinned ? "true" : "false"}
       data-autoplay={running ? "running" : "held"}
       data-gl={glState}
       aria-labelledby={rest["aria-labelledby"] ?? (heading ? headingId : undefined)}
-      className={cx("relative isolate w-full overflow-hidden bg-background text-foreground", className)}
+      className={cx("tg", className)}
       onFocus={(event) => {
         onFocus?.(event);
         if ((event.target as HTMLElement).matches(":focus-visible")) setKeyboard(true);
@@ -1160,16 +1138,16 @@ export function TestimonialGlobe({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
+        className="tg-aura"
         style={{
           background: wide
-            ? "radial-gradient(42% 60% at 28% 50%, color-mix(in oklab, var(--tg-glow, var(--color-foreground)) 10%, transparent), transparent 72%)"
-            : "radial-gradient(70% 38% at 50% 48%, color-mix(in oklab, var(--tg-glow, var(--color-foreground)) 10%, transparent), transparent 72%)",
+            ? "radial-gradient(42% 60% at 28% 50%, color-mix(in oklab, var(--tg-glow) 10%, transparent), transparent 72%)"
+            : "radial-gradient(70% 38% at 50% 48%, color-mix(in oklab, var(--tg-glow) 10%, transparent), transparent 72%)",
         }}
       />
       <div
         ref={stageRef}
-        className={cx("relative mx-auto w-full", wide ? "grid items-center gap-y-6 py-10" : "flex flex-col items-center gap-4 py-5")}
+        className="tg-stage"
         style={{
           maxWidth: MAX_CONTENT,
           paddingInline: pad,
@@ -1179,42 +1157,39 @@ export function TestimonialGlobe({
         }}
       >
         <header
-          className={cx(
-            "flex min-w-0 flex-col",
-            wide ? "col-start-2 row-start-1 items-start self-end text-left" : "w-full items-center text-center",
-          )}
+          className="tg-head"
         >
           {eyebrow && (
-            <p data-tg-eyebrow className="m-0 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">{eyebrow}</p>
+            <p className="tg-eyebrow">{eyebrow}</p>
           )}
           {heading && (
-            <h2 id={headingId} data-tg-heading className={cx("m-0 mt-2 text-balance font-semibold tracking-tight text-foreground", headingSize)}>
+            <h2 id={headingId} className="tg-heading">
               {heading}
             </h2>
           )}
-          {caption && <p className="m-0 mt-3 max-w-prose text-pretty text-sm text-muted-foreground">{caption}</p>}
-          <div className={cx("flex flex-wrap items-center gap-x-5 gap-y-2", wide ? "mt-5 justify-start" : "mt-3 justify-center")}>
-            <dl className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <div className="flex items-baseline gap-1">
-                <dt className="order-2">{count === 1 ? "reseña" : "reseñas"}</dt>
-                <dd className="order-1 m-0 font-semibold tabular-nums text-foreground">{count}</dd>
+          {caption && <p className="tg-caption">{caption}</p>}
+          <div className="tg-stats">
+            <dl>
+              <div>
+                <dt>{count === 1 ? "reseña" : "reseñas"}</dt>
+                <dd>{count}</dd>
               </div>
               {avg !== null && (
                 <>
-                  <span aria-hidden="true" className="h-3 w-px bg-border" />
-                  <div className="flex items-baseline gap-1">
-                    <dt className="order-2">de promedio</dt>
-                    <dd className="order-1 m-0 inline-flex items-center gap-1 font-semibold tabular-nums text-foreground">
-                      <StarIcon className="size-3.5 self-center text-chart-4" />
+                  <span aria-hidden="true" className="tg-sep" />
+                  <div>
+                    <dt>de promedio</dt>
+                    <dd>
+                      <StarIcon className="tg-star on" />
                       {avg}
                     </dd>
                   </div>
                 </>
               )}
-              <span aria-hidden="true" className="h-3 w-px bg-border" />
-              <div className="flex items-baseline gap-1">
-                <dt className="order-2">{countries === 1 ? "país" : "países"}</dt>
-                <dd className="order-1 m-0 font-semibold tabular-nums text-foreground">{countries}</dd>
+              <span aria-hidden="true" className="tg-sep" />
+              <div>
+                <dt>{countries === 1 ? "país" : "países"}</dt>
+                <dd>{countries}</dd>
               </div>
             </dl>
             {action}
@@ -1224,7 +1199,7 @@ export function TestimonialGlobe({
         <div
           ref={globeBoxRef}
           data-globe-box
-          className={cx("relative shrink-0 touch-pan-y select-none", wide && "col-start-1 row-span-2 row-start-1 self-center")}
+          className="tg-globe"
           style={{ width: diameter, height: diameter }}
           onPointerDown={(event) => {
             if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
@@ -1275,11 +1250,11 @@ export function TestimonialGlobe({
             if (event.pointerId === live.current.pointerId) endDrag();
           }}
         >
-          <div aria-hidden="true" className={cx("pointer-events-none absolute inset-0", !isDark && "opacity-25")}>
+          <div aria-hidden="true" className={cx("tg-stars-bg", !isDark && "tg-light")}>
             {STARS.map((star) => (
               <span
                 key={star.id}
-                className="absolute rounded-full bg-foreground/50 animate-pulse motion-reduce:animate-none"
+                className="tg-sky"
                 style={{
                   left: `${star.left}%`,
                   top: `${star.top}%`,
@@ -1296,13 +1271,13 @@ export function TestimonialGlobe({
             <div
               aria-hidden="true"
               data-globe-fallback
-              className="pointer-events-none absolute inset-[10%] overflow-hidden rounded-full border border-border"
+              className="tg-fallback"
               style={{
                 background:
-                  "radial-gradient(circle at 36% 30%, color-mix(in oklab, var(--color-foreground) 12%, transparent), color-mix(in oklab, var(--color-foreground) 3%, transparent) 72%)",
+                  "radial-gradient(circle at 36% 30%, color-mix(in oklab, var(--foreground) 12%, transparent), color-mix(in oklab, var(--foreground) 3%, transparent) 72%)",
               }}
             >
-              <svg viewBox="0 0 100 100" className="size-full text-foreground/15" fill="none" stroke="currentColor" strokeWidth="0.6">
+              <svg viewBox="0 0 100 100" className="tg-fallback-svg" fill="none" stroke="currentColor" strokeWidth="0.6">
                 <ellipse cx="50" cy="50" rx="50" ry="14" />
                 <ellipse cx="50" cy="50" rx="50" ry="32" />
                 <line x1="0" y1="50" x2="100" y2="50" />
@@ -1317,13 +1292,10 @@ export function TestimonialGlobe({
             ref={canvasHostRef}
             data-globe
             aria-hidden="true"
-            className={cx(
-              "absolute inset-0 cursor-grab transition-opacity duration-150 active:cursor-grabbing motion-reduce:transition-none",
-              ready ? "opacity-100" : "opacity-0",
-            )}
+            className={cx("tg-canvas", ready && "on")}
           />
 
-          <div className="pointer-events-none absolute inset-0">
+          <div className="tg-pins">
             {items.map((item, i) => (
               <Pin
                 key={item.id}
@@ -1348,7 +1320,7 @@ export function TestimonialGlobe({
         </div>
 
         <div
-          className={cx("relative w-full min-w-0", wide ? "col-start-2 row-start-2 self-start" : "max-w-md")}
+          className="tg-cardbox"
           onPointerEnter={(event) => {
             if (event.pointerType !== "touch") setCardHover(true);
           }}
@@ -1358,14 +1330,14 @@ export function TestimonialGlobe({
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-8 -bottom-4 -z-10 h-10 rounded-[100%] bg-black opacity-70 blur-2xl"
+            className="tg-shadow"
           />
           <div
             ref={regionRef}
             data-quote-region
             aria-live={running ? "off" : "polite"}
             aria-atomic="true"
-            className="grid touch-pan-y"
+            className="tg-region"
             onPointerDown={(event) => {
               if (event.pointerType === "mouse") return;
               swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -1409,22 +1381,22 @@ export function TestimonialGlobe({
             )}
           </div>
           {count > 1 && (
-            <div className={cx("absolute z-10 flex items-center gap-0.5", roomy ? "right-4 top-5" : "right-3 top-2.5")}>
+            <div className="tg-nav">
               <button
                 type="button"
                 aria-label={text.previous}
-                className="grid size-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="tg-arrow"
                 onClick={() => step(-1)}
               >
                 <Chevron direction="left" />
               </button>
-              <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">
+              <span className="tg-count">
                 {featured === null ? "–" : featured + 1} / {count}
               </span>
               <button
                 type="button"
                 aria-label={text.next}
-                className="grid size-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="tg-arrow"
                 onClick={() => step(1)}
               >
                 <Chevron direction="right" />
@@ -1434,8 +1406,8 @@ export function TestimonialGlobe({
         </div>
 
         {wide && (
-          <svg aria-hidden="true" data-leader className="pointer-events-none absolute left-0 top-0 z-[95] size-px overflow-visible text-foreground">
-            <g ref={leaderRef} className="opacity-0 transition-opacity duration-200 motion-reduce:transition-none">
+          <svg aria-hidden="true" data-leader className="tg-leader">
+            <g ref={leaderRef} className="tg-leader-g">
               <line
                 ref={lineRef}
                 x1="0"
@@ -1447,8 +1419,8 @@ export function TestimonialGlobe({
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
-              <circle ref={startDotRef} r="2.5" className="fill-foreground/60" />
-              <circle ref={endDotRef} r="3.5" className="fill-background stroke-foreground/50" strokeWidth="1.2" />
+              <circle ref={startDotRef} r="2.5" className="tg-dot-a" />
+              <circle ref={endDotRef} r="3.5" className="tg-dot-b" strokeWidth="1.2" />
             </g>
           </svg>
         )}
