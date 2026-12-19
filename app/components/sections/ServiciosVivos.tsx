@@ -42,7 +42,12 @@ function Pieza({ sv, indice, onAbrir }: { sv: Servicio; indice: number; onAbrir:
 
       <div className="svx-cab">
         <span className="svx-num">{sv.num}</span>
-        <span className="svx-cifra" data-cifra={sv.stat[0]} aria-hidden>
+        <span
+          className="svx-cifra"
+          data-cifra={sv.stat[0]}
+          style={{ "--n": sv.stat[0].length } as CSSProperties}
+          aria-hidden
+        >
           {sv.stat[0]}
         </span>
       </div>

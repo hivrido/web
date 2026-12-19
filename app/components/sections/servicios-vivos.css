@@ -160,6 +160,8 @@
   justify-content: space-between;
   gap: 16px;
   transform: translateZ(34px);
+  /* Contenedor: la cifra mide su tamaño contra el ancho real de la pieza */
+  container-type: inline-size;
 }
 .svx-num {
   padding: 6px 12px;
@@ -174,13 +176,18 @@
 }
 
 /* La cifra: holográfica, extruida en capas. El destello que la cruza es una
-   capa más de su propio fondo, así queda recortado a las letras. */
+   capa más de su propio fondo, así queda recortado a las letras.
+   Su tamaño se ajusta al largo (`--n`, caracteres) contra el ancho que deja
+   el número de la pieza: "16 px" va grande, "PDF + fuentes" achica para no
+   salirse. Por debajo del piso, parte en dos líneas antes que desbordar. */
 .svx-cifra {
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 3.4vw, 3rem);
+  font-size: max(1.2rem, min(clamp(2.2rem, 3.4vw, 3rem), calc((100cqi - 80px) / (var(--n, 4) * 0.72))));
   font-weight: 900;
   line-height: 1.05;
-  white-space: nowrap;
+  text-align: right;
+  text-wrap: balance;
   background:
     linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.95) 50%, transparent 65%) -200% 0 / 250% 100% no-repeat,
     linear-gradient(180deg, #ffffff 10%, #e1c8ff 45%, var(--svx-m));

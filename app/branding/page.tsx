@@ -4,9 +4,10 @@ import HMark from "../components/immersive/HMark";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign, { type LandingContent } from "../components/sections/WebDesign";
 import { whatsapp } from "../lib/contacto";
+import MarcaNova from "./MarcaNova";
 
 /**
  * Página de destino para branding e identidad de marca.
@@ -172,7 +173,7 @@ export default function BrandingPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} conPlay />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -214,8 +215,11 @@ export default function BrandingPage() {
           </div>
         </section>
 
-        <WebDesign content={CONTENT} />
-        <Footer />
+        {/* Debajo de la cinta, el capítulo BRANDING de la home: la mesa de
+            diseño donde se construye una marca, con el texto de su ficha. */}
+        <WebDesign content={CONTENT} destacado={<MarcaNova />} conMail={false} />
+        {/* El pie de la portada, sin correo: se contacta solo por WhatsApp. */}
+        <PieHivrido ruta="/branding/" conMail={false} />
       </main>
     </ClientShell>
   );
