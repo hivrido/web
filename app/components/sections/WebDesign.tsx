@@ -91,7 +91,7 @@ const servicios: Servicio[] = [
   },
   {
     num: "02",
-    title: "Desarrollo de apps",
+    title: "Desarrollo apps",
     tags: ["Android", "iOS", "Web", "Python"],
     desc: "Aplicaciones para Android, iOS y web: nativas en Swift y Kotlin o multiplataforma, con backend en Python y arquitectura de microservicios. El mismo tipo de stack con el que operan Uber, Netflix o Spotify, a la medida de tu negocio.",
     headline: "Tecnología a tu escala.",
@@ -127,12 +127,12 @@ const servicios: Servicio[] = [
   },
   {
     num: "06",
-    title: "Colmena de agentes IA",
-    tags: ["Multi-agente", "Autónomo", "CRM", "24/7"],
-    desc: "Agentes que analizan, crean, optimizan y ejecutan a escala. Responden consultas, califican interesados y hacen seguimiento sin intervención humana.",
-    headline: "Tu negocio en piloto automático.",
-    body: "Es PUNY, el motor que corre dentro de Hivrido, adaptado a tu negocio. Sistemas multi-agente conectados a tu CRM, tus campañas y tus canales de comunicación, trabajando mientras dormís.",
-    stat: ["Auto", "Ejecución sin intervención manual"],
+    title: "Sistema de reservas y turnos",
+    tags: ["Booking System", "Turnos", "Agenda", "Filas"],
+    desc: "Booking system, agenda de turnos y gestión de filas en un solo sistema: tus clientes reservan online a cualquier hora y vos administrás todo desde un panel.",
+    headline: "Que reserven solos.",
+    body: "Desarrollamos el sistema completo de reservas a la medida de tu negocio: Booking System (reservas online), Appointment Scheduling Software (programación y administración de turnos), Reservation Management System (gestión de reservas), Online Booking Platform (tu propia plataforma de reservas), Queue Management System (gestión de filas y turnos en el local) y Calendar Scheduling System (agenda y calendario sincronizados). Con recordatorios automáticos, cobro de seña y estadísticas de ocupación.",
+    stat: ["Turnos", "Reservas online, agenda y filas en un solo sistema"],
   },
 ];
 
