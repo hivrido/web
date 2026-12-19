@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Servicio } from "./WebDesign";
 import { useInclinacion } from "../../hooks/useInclinacion";
+import "../ui/boton-flujo.css";
 import "./servicios-vivos.css";
 
 /**
@@ -31,7 +32,7 @@ function Pieza({ sv, indice, onAbrir }: { sv: Servicio; indice: number; onAbrir:
   return (
     <article
       ref={ref}
-      className="svx-pieza"
+      className="svx-pieza boton-flujo-padre"
       style={{ "--haz-delay": `${-indice * 0.6}s` } as CSSProperties}
       onClick={onAbrir}
     >
@@ -57,7 +58,7 @@ function Pieza({ sv, indice, onAbrir }: { sv: Servicio; indice: number; onAbrir:
 
       <button
         type="button"
-        className="svx-ver"
+        className="svx-ver boton-flujo"
         data-lumen="off"
         onClick={(e) => { e.stopPropagation(); onAbrir(); }}
         aria-label={`Ver detalle de ${sv.title}`}

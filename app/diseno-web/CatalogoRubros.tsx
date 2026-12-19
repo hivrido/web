@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useInclinacion } from "../hooks/useInclinacion";
 import { whatsapp } from "../lib/contacto";
 import { RUBROS, type Icono, type Rubro } from "./reservas";
+import "../components/ui/boton-flujo.css";
 import "./catalogo.css";
 
 /**
@@ -47,7 +48,7 @@ function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLEleme
     <button
       ref={ref}
       type="button"
-      className="cr-pieza"
+      className="cr-pieza boton-flujo-padre"
       data-lumen="off"
       style={{ "--haz-delay": `${-i * 0.55}s` } as CSSProperties}
       onClick={(e) => onAbrir(e.currentTarget)}
@@ -62,7 +63,7 @@ function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLEleme
       <span className="cr-nombre">{r.rubro}</span>
       <span className="cr-pie">
         <span className="cr-cuenta">{r.sistemas.length} sistemas</span>
-        <span className="cr-ver" aria-hidden>
+        <span className="cr-ver boton-flujo" aria-hidden>
           Ver
           <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
         </span>

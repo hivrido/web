@@ -165,19 +165,8 @@
   border: 1px solid color-mix(in srgb, var(--cr-m) 40%, transparent);
   background: color-mix(in srgb, var(--cr-m) 10%, transparent);
 }
-.cr-ver {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--cr-m);
-}
-.cr-ver svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-.cr-pieza:hover .cr-ver svg { transform: translateX(5px); }
+/* Ver: el botón de flujo (components/ui/boton-flujo.css) */
+.cr-ver { flex-shrink: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .cr-pieza::after { animation: cr-haz 4s linear infinite; animation-delay: var(--haz-delay, 0s); }

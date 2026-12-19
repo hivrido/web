@@ -229,27 +229,13 @@
   background: color-mix(in srgb, var(--svx-m) 9%, transparent);
 }
 
+/* Ver detalle: el botón de flujo (components/ui/boton-flujo.css) */
 .svx-ver {
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   margin-top: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--svx-m);
   transform: translateZ(46px);
 }
-.svx-ver svg { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-.svx-pieza:hover .svx-ver svg { transform: translateX(5px); }
-.svx-ver:focus-visible { outline: 2px solid var(--svx-l); outline-offset: 6px; border-radius: 4px; }
+.svx-ver:focus-visible { outline: 2px solid var(--svx-l); outline-offset: 6px; }
 
 /* ── Movimiento ── */
 @media (prefers-reduced-motion: no-preference) {
