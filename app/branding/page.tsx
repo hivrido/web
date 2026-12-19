@@ -21,7 +21,7 @@ import MarcaNova from "./MarcaNova";
 const WA = whatsapp("Hola Hivrido! Quiero un presupuesto de branding para mi marca.");
 
 const DESCRIPCION =
-  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Propuesta concreta en 24 horas.";
+  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Edición de fotogramas y postproducción para cine y series. Propuesta concreta en 24 horas.";
 
 export const metadata: Metadata = {
   title: "Branding e Identidad de Marca | Manual de Marca | Hivrido",
@@ -36,6 +36,8 @@ export const metadata: Metadata = {
     "renders 3d",
     "renders de arquitectura",
     "renders de interiores",
+    "postproducción",
+    "edición de fotogramas",
   ],
   alternates: { canonical: "/branding/" },
   openGraph: {
@@ -60,6 +62,7 @@ const CONTENT: LandingContent = {
     "Naming",
     "Renders 3D",
     "Arquitectura e interiores",
+    "Postproducción",
     "Rebranding",
   ],
   title: { eyebrow: "Qué hacemos", lines: ["Identidad", "de Marca"] },
@@ -136,6 +139,15 @@ const CONTENT: LandingContent = {
       headline: "Verlo antes de construirlo.",
       body: "Modelamos arquitectura, interiores y exteriores con precisión de obra: medidas exactas, todo a escala, nada de dibujos aproximados. Manejamos profesionalmente SketchUp, Rhino, Revit y Unreal Engine, y sumamos inteligencia artificial donde acelera sin resignar control: variantes de materiales, ambientación y postproducción de la imagen final.",
       stat: ["A escala", "Medidas exactas, listas para obra"],
+    },
+    {
+      num: "08",
+      title: "Edición de fotogramas y postproducción",
+      tags: ["Fotograma", "Color", "Retoque", "Cine"],
+      desc: "Postproducción profesional para filmaciones, series y películas: trabajamos cada fotograma hasta dejar la obra con la calidad de las grandes producciones de Hollywood.",
+      headline: "Cada fotograma, a la altura de Hollywood.",
+      body: "Editamos cada fotograma de la producción, uno por uno: color, luz, limpieza y retoque de la imagen hasta que la obra completa tenga la terminación de una gran producción cinematográfica. Para filmaciones, series y películas que necesitan verse en pantalla grande con la calidad de Hollywood.",
+      stat: ["24 fps", "Cada fotograma de cada segundo, trabajado"],
     },
   ],
   trabajos: [
