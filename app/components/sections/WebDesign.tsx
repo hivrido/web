@@ -182,8 +182,9 @@ export const WEB_CONTENT: LandingContent = {
 
 /** `destacado`: sección propia justo después de la cinta, antes de los
  *  servicios. Diseño web pone ahí GROW DIGITAL, el celular de la home.
- *  `conMail={false}`: el cierre ofrece solo WhatsApp, sin el correo. */
-export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = true }: { content?: LandingContent; destacado?: React.ReactNode; conMail?: boolean }) {
+ *  `conMail={false}`: el cierre ofrece solo WhatsApp, sin el correo.
+ *  `conTestimonios={false}`: la página ya los muestra en su `destacado`. */
+export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = true, conTestimonios = true }: { content?: LandingContent; destacado?: React.ReactNode; conMail?: boolean; conTestimonios?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -377,6 +378,7 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = 
       ) : null}
 
       {/* ── Testimonios ── */}
+      {conTestimonios ? (
       <section className="web-section section">
         <div className="section-container">
           <SectionTitle eyebrow="Clientes" lines={["Lo que", "dicen"]} />
@@ -394,6 +396,7 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = 
           </div>
         </div>
       </section>
+      ) : null}
 
       {/* ── Cierre ── */}
       <section className="web-section web-section--alt section">

@@ -105,7 +105,7 @@ export default function DisenoWebPage() {
 
         {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular
             de GROW DIGITAL, el mismo que ilustra este servicio en la home. */}
-        <WebDesign destacado={<GrowDigital />} conMail={false} />
+        <WebDesign destacado={<GrowDigital />} conMail={false} conTestimonios={false} />
         {/* El pie de la portada: HIVRIDO gigante y el haz que lo cruza. Sin el
             correo: esta página se contacta solo por WhatsApp. */}
         <PieHivrido ruta="/diseno-web/" conMail={false} />

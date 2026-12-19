@@ -55,6 +55,19 @@
   --color-foreground: var(--text);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
+  /* Tokens de los componentes de corte shadcn (ui/testimonial-globe): cada
+     uso los declara en su contenedor, como .tg-casa. */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
 html {
