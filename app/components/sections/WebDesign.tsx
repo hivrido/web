@@ -94,7 +94,7 @@ const servicios: Servicio[] = [
     title: "Desarrollo de apps",
     tags: ["Android", "iOS", "Web", "Python"],
     desc: "Aplicaciones para Android, iOS y web: nativas en Swift y Kotlin o multiplataforma, con backend en Python y arquitectura de microservicios. El mismo tipo de stack con el que operan Uber, Netflix o Spotify, a la medida de tu negocio.",
-    headline: "Tecnología de las grandes, a tu escala.",
+    headline: "Tecnología a tu escala.",
     body: "Desarrollamos la app completa: interfaz nativa en Swift (iOS) y Kotlin (Android), o React Native y Flutter cuando una sola base de código conviene más; versión web progresiva (PWA); y un backend en Python y Go con APIs, colas y microservicios que se escalan por separado. Es la arquitectura que llevó a las plataformas líderes a soportar millones de usuarios: pagos integrados, geolocalización en tiempo real, notificaciones push, modo sin conexión y publicación en App Store y Google Play.",
     stat: ["Nativo", "Swift, Kotlin y Python: la experiencia de las apps líderes"],
   },
