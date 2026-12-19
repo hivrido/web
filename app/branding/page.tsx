@@ -21,7 +21,7 @@ import MarcaNova from "./MarcaNova";
 const WA = whatsapp("Hola Hivrido! Quiero un presupuesto de branding para mi marca.");
 
 const DESCRIPCION =
-  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Edición de fotogramas y postproducción para cine y series. Propuesta concreta en 24 horas.";
+  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Edición de fotogramas y postproducción para cine y series. Diseño de producto y fotografía profesional. Propuesta concreta en 24 horas.";
 
 export const metadata: Metadata = {
   title: "Branding e Identidad de Marca | Manual de Marca | Hivrido",
@@ -38,6 +38,9 @@ export const metadata: Metadata = {
     "renders de interiores",
     "postproducción",
     "edición de fotogramas",
+    "diseño de producto",
+    "fotografía de producto",
+    "fotografía profesional",
   ],
   alternates: { canonical: "/branding/" },
   openGraph: {
@@ -63,6 +66,7 @@ const CONTENT: LandingContent = {
     "Renders 3D",
     "Arquitectura e interiores",
     "Postproducción",
+    "Fotografía de producto",
     "Rebranding",
   ],
   title: { eyebrow: "Qué hacemos", lines: ["Identidad", "de Marca"] },
@@ -148,6 +152,15 @@ const CONTENT: LandingContent = {
       headline: "Cada fotograma, a la altura de Hollywood.",
       body: "Editamos cada fotograma de la producción, uno por uno: color, luz, limpieza y retoque de la imagen hasta que la obra completa tenga la terminación de una gran producción cinematográfica. Para filmaciones, series y películas que necesitan verse en pantalla grande con la calidad de Hollywood.",
       stat: ["60 fps", "Cada fotograma de cada segundo, trabajado"],
+    },
+    {
+      num: "09",
+      title: "Diseño de producto y fotografía",
+      tags: ["Producto", "Packshot", "Retoque", "E-commerce"],
+      desc: "Diseño de producto, fotografía profesional y edición: el producto pensado, iluminado y retocado para que se vea igual de bien en la góndola, en la tienda online y en una campaña.",
+      headline: "El producto, en su mejor versión.",
+      body: "Diseñamos el producto y su presentación —forma, materiales, terminaciones y packaging— alineados con la identidad de la marca. Después lo fotografiamos en estudio: packshot sobre fondo blanco para tiendas online y marketplaces, fotografía ambientada para redes y campañas, y detalle para mostrar texturas y terminaciones. Cada imagen pasa por edición profesional: corrección de color fiel al producto real, retoque, recorte y entrega en los formatos y tamaños que pide cada plataforma.",
+      stat: ["RAW", "Del disparo al archivo final, retocado a mano"],
     },
   ],
   trabajos: [
