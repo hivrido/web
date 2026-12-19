@@ -166,35 +166,3 @@
 }
 .gd-catalogo-t span { color: #c38bff; }
 .gd-catalogo-p { margin: 0; max-width: 52ch; color: #9a93ad; line-height: 1.6; }
-
-.gd-rubros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
-.gd-rubro {
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent);
-  background: linear-gradient(165deg, #16101f, #0d0a14);
-  transition: border-color 0.4s, box-shadow 0.4s;
-}
-.gd-rubro[open] { border-color: color-mix(in srgb, var(--ac) 60%, transparent); box-shadow: 0 24px 50px -30px var(--ac); }
-.gd-rubro summary {
-  display: flex; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer; list-style: none;
-  font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.04em; color: #f2f0f7;
-}
-.gd-rubro summary::-webkit-details-marker { display: none; }
-.gd-rubro summary:focus-visible { outline: 2px solid #c38bff; outline-offset: 2px; border-radius: 18px; }
-.gd-rubro-n {
-  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  font-size: 0.72rem; color: #e3d4ff; background: color-mix(in srgb, var(--ac) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
-}
-.gd-rubro-mas { margin-left: auto; flex: none; width: 12px; height: 12px; position: relative; }
-.gd-rubro-mas::before, .gd-rubro-mas::after { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 2px; background: #c38bff; transition: transform 0.4s var(--hh-ease); }
-.gd-rubro-mas::after { transform: rotate(90deg); }
-.gd-rubro[open] .gd-rubro-mas::after { transform: rotate(0deg); }
-.gd-rubro ul { display: grid; gap: 2px; margin: 0; padding: 0 20px 18px; list-style: none; }
-.gd-rubro li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-.gd-rubro li b { font-size: 0.92rem; font-weight: 600; color: #f2f0f7; }
-.gd-rubro li span { font-size: 0.85rem; color: #9a93ad; }
-@media (prefers-reduced-motion: no-preference) {
-  .gd-rubro[open] li { animation: gd-sube 0.5s var(--hh-ease) backwards; animation-delay: calc(var(--k) * 35ms); }
-}
-@keyframes gd-sube { from { opacity: 0; transform: translateY(8px); } }

@@ -1,6 +1,6 @@
 import AppDemo from "../../src/home/app-demo";
-import type { CSSProperties } from "react";
 import ObservaDemo from "./ObservaDemo";
+import CatalogoRubros from "./CatalogoRubros";
 import { RESERVAS } from "./EscenaReservas";
 import { RUBROS } from "./reservas";
 import { whatsapp } from "../lib/contacto";
@@ -54,7 +54,7 @@ export default function GrowDigital() {
         </div>
       </div>
 
-      {/* El catálogo que ilustra la tercera escena: cada rubro se despliega */}
+      {/* El catálogo que ilustra la tercera escena: cada rubro abre su modal */}
       <div className="section-container gd-catalogo">
         <div className="gd-catalogo-cab">
           <h3 className="gd-catalogo-t">
@@ -62,28 +62,10 @@ export default function GrowDigital() {
           </h3>
           <p className="gd-catalogo-p">
             {RUBROS.reduce((n, r) => n + r.sistemas.length, 0)} sistemas que desarrollamos a medida, de la reserva online a la
-            gestión completa del negocio. Tocá un rubro para verlos.
+            gestión completa del negocio. Elegí un rubro para verlos.
           </p>
         </div>
-        <div className="gd-rubros">
-          {RUBROS.map((r, i) => (
-            <details className="gd-rubro" key={r.rubro}>
-              <summary>
-                <span className="gd-rubro-n">{String(i + 1).padStart(2, "0")}</span>
-                {r.rubro}
-                <span className="gd-rubro-mas" aria-hidden="true" />
-              </summary>
-              <ul>
-                {r.sistemas.map(([nombre, que], k) => (
-                  <li key={nombre} style={{ "--k": k } as CSSProperties}>
-                    <b>{nombre}</b>
-                    <span>{que}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ))}
-        </div>
+        <CatalogoRubros />
       </div>
     </section>
   );

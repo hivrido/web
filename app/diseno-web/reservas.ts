@@ -3,11 +3,13 @@
  * catálogo que despliega GROW DIGITAL en /diseno-web y el que ilustra la
  * tercera escena del celular. Nombre técnico (como se busca) y qué es.
  */
-export type Rubro = { rubro: string; sistemas: [nombre: string, que: string][] };
+export type Icono = "cama" | "avion" | "plato" | "reloj" | "pulso" | "llave" | "capas";
+export type Rubro = { rubro: string; icono: Icono; sistemas: [nombre: string, que: string][] };
 
 export const RUBROS: Rubro[] = [
   {
     rubro: "Hotelería y alojamiento",
+    icono: "cama",
     sistemas: [
       ["PMS (Property Management System)", "Gestión hotelera integral."],
       ["CRS (Central Reservation System)", "Sistema centralizado de reservas."],
@@ -25,6 +27,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Turismo y viajes",
+    icono: "avion",
     sistemas: [
       ["TMS (Travel Management System)", "Gestión de viajes."],
       ["Tour Operator Software", "Gestión de operadores turísticos."],
@@ -44,6 +47,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Gastronomía y eventos",
+    icono: "plato",
     sistemas: [
       ["Restaurant Reservation System", "Reservas de restaurantes."],
       ["Table Management System", "Gestión de mesas."],
@@ -58,6 +62,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Turnos, citas y servicios profesionales",
+    icono: "reloj",
     sistemas: [
       ["Appointment Booking System", "Sistema de turnos."],
       ["Scheduling Software", "Programación de agendas."],
@@ -73,6 +78,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Salud, estética y bienestar",
+    icono: "pulso",
     sistemas: [
       ["Clinic Management System", "Gestión de clínicas."],
       ["Medical Appointment System", "Turnos médicos."],
@@ -85,6 +91,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Alquileres y espacios",
+    icono: "llave",
     sistemas: [
       ["Property Rental Management", "Gestión de propiedades."],
       ["Equipment Rental Software", "Alquiler de equipos."],
@@ -97,6 +104,7 @@ export const RUBROS: Rubro[] = [
   },
   {
     rubro: "Plataformas y sistemas avanzados",
+    icono: "capas",
     sistemas: [
       ["Marketplace Booking Platform", "Marketplace de reservas."],
       ["Multi-vendor Booking System", "Reservas de múltiples proveedores."],
