@@ -24,7 +24,7 @@ export default function GrowDigital() {
     <section className="gd-sec" aria-labelledby="gd-titulo">
       <div className="section-container gd-grid">
         <ObservaDemo>
-          {/* El celular apunta a los trabajos, justo arriba: la prueba de lo que dibuja */}
+          {/* El celular apunta a los trabajos: la prueba de lo que dibuja */}
           <AppDemo href="#sec-trabajos" tercera={RESERVAS} />
         </ObservaDemo>
 

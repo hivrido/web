@@ -168,7 +168,7 @@ export const WEB_CONTENT: LandingContent = {
   trabajosTitle: { eyebrow: "Trabajos", lines: ["Ya lo", "hicimos"] },
   trabajosCarrusel: true,
   /* Quien busca "diseño web" no viene por agentes: en su lugar la página
-     monta el celular de GROW DIGITAL (prop `despues`). */
+     monta el celular de GROW DIGITAL (prop `destacado`). */
   hive: false,
   testimonios: TESTIMONIOS,
   garantias: GARANTIAS,
@@ -180,9 +180,9 @@ export const WEB_CONTENT: LandingContent = {
   },
 };
 
-/** `despues`: bloque propio entre los trabajos y los testimonios. Diseño web
- *  pone ahí el celular de GROW DIGITAL que en la home ilustra el servicio. */
-export default function WebDesign({ content = WEB_CONTENT, despues }: { content?: LandingContent; despues?: React.ReactNode }) {
+/** `destacado`: sección propia justo después de la cinta, antes de los
+ *  servicios. Diseño web pone ahí GROW DIGITAL, el celular de la home. */
+export default function WebDesign({ content = WEB_CONTENT, destacado }: { content?: LandingContent; destacado?: React.ReactNode }) {
   const [active, setActive] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -310,6 +310,8 @@ export default function WebDesign({ content = WEB_CONTENT, despues }: { content?
 
       {content.extra}
 
+      {destacado}
+
       {/* ── Servicios ── */}
       <section id={content.id} className="services-section section" style={{ background: "var(--bg)", padding: "120px 0", position: "relative" }}>
         <div className="section-container">
@@ -372,8 +374,6 @@ export default function WebDesign({ content = WEB_CONTENT, despues }: { content?
         </div>
       </section>
       ) : null}
-
-      {despues}
 
       {/* ── Testimonios ── */}
       <section className="web-section section">

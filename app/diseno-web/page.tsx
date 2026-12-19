@@ -105,7 +105,7 @@ export default function DisenoWebPage() {
 
         {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular
             de GROW DIGITAL, el mismo que ilustra este servicio en la home. */}
-        <WebDesign despues={<GrowDigital />} />
+        <WebDesign destacado={<GrowDigital />} />
         <Footer />
       </main>
     </ClientShell>

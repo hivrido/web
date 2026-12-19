@@ -3,17 +3,47 @@
    declara es lo que en la home pone home.css: las variables de la casa y la
    caja `.hh-cap-media` que lo enmarca. */
 
+/* Sección propia, apenas después de la cinta: un escenario violeta oscuro,
+   distinto del negro liso de los servicios que siguen, con una grilla tenue
+   que se apaga hacia los bordes y un filo de luz arriba y abajo que la cierra
+   como pieza. */
 .gd-sec {
   --ac: #b026ff;
   --hh-disp: var(--font-display);
   --hh-texto: var(--font-body);
   --hh-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
-  padding: clamp(80px, 11vw, 150px) 0;
+  isolation: isolate;
+  padding: clamp(84px, 10vw, 140px) 0 clamp(84px, 10vw, 130px);
   overflow: hidden;
   background:
-    radial-gradient(50% 60% at 28% 50%, color-mix(in srgb, var(--ac) 12%, transparent), transparent 70%),
-    var(--bg);
+    radial-gradient(42% 58% at 26% 46%, color-mix(in srgb, var(--ac) 20%, transparent), transparent 72%),
+    radial-gradient(36% 40% at 88% 12%, rgba(255, 27, 141, 0.09), transparent 70%),
+    radial-gradient(60% 50% at 70% 100%, rgba(124, 58, 237, 0.12), transparent 70%),
+    linear-gradient(180deg, #0d0817, #08060e);
+}
+.gd-sec::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(0deg, rgba(167, 139, 250, 0.06) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(90deg, rgba(167, 139, 250, 0.06) 0 1px, transparent 1px 56px);
+  -webkit-mask: radial-gradient(70% 70% at 50% 45%, #000, transparent 75%);
+  mask: radial-gradient(70% 70% at 50% 45%, #000, transparent 75%);
+  pointer-events: none;
+}
+.gd-sec::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(176, 38, 255, 0.7) 30%, rgba(255, 27, 141, 0.7) 70%, transparent);
+  box-shadow: 0 0 18px rgba(176, 38, 255, 0.6);
+  pointer-events: none;
 }
 
 .gd-grid {
