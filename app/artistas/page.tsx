@@ -6,13 +6,11 @@ import PieHivrido from "../components/layout/PieHivrido";
 import { ARTISTAS, estiloAcento } from "../lib/artistas";
 import FondoVivo from "./FondoVivo";
 import FichaViva from "./FichaViva";
-import OrbitaRoster from "./OrbitaRoster";
 import OficioCarta, { type DatosOficio } from "./OficioCarta";
 import Revelar from "./Revelar";
 import TelarTemporal from "../components/ui/TelarTemporal";
 import PendulumWipe from "../components/ui/PendulumWipe";
 import RevealText from "../components/ui/RevealText";
-import { datosOrbita } from "./orbita";
 import "./artistas.css";
 import { whatsapp } from "../lib/contacto";
 
@@ -57,8 +55,9 @@ const PENDULO = {
 /**
  * Las fotos que guardan las letras de «Roster de artistas»: una por letra,
  * catorce, alternando a los dos artistas que tienen material publicado. Son
- * las versiones chicas de la órbita (280×420): adentro de un trazo no se
- * necesita más, y solo se piden cuando alguien pasa el puntero.
+ * versiones chicas (280×420) que quedaron de la órbita que tuvo el índice
+ * —public/images/artistas/orbita/—: adentro de un trazo no se necesita más,
+ * y solo se piden cuando alguien pasa el puntero.
  */
 const FOTOS_ROSTER = [
   "amplax-post-1", "kareen-foto-1", "amplax-post-3", "kareen-foto-2",
@@ -175,9 +174,6 @@ export default function ArtistasPage() {
               medir.
             </p>
           </div>
-
-          {/* El roster en órbita alrededor de quien está al frente */}
-          <OrbitaRoster datos={datosOrbita()} />
         </section>
 
         <section className="art-oficios-sec">
