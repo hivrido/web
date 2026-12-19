@@ -147,7 +147,7 @@ const CONTENT: LandingContent = {
       desc: "Postproducción profesional para filmaciones, series y películas: trabajamos cada fotograma hasta dejar la obra con la calidad de las grandes producciones de Hollywood.",
       headline: "Cada fotograma, a la altura de Hollywood.",
       body: "Editamos cada fotograma de la producción, uno por uno: color, luz, limpieza y retoque de la imagen hasta que la obra completa tenga la terminación de una gran producción cinematográfica. Para filmaciones, series y películas que necesitan verse en pantalla grande con la calidad de Hollywood.",
-      stat: ["24 fps", "Cada fotograma de cada segundo, trabajado"],
+      stat: ["60 fps", "Cada fotograma de cada segundo, trabajado"],
     },
   ],
   trabajos: [
