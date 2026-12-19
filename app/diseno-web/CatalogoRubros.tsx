@@ -26,6 +26,7 @@ const TRAZOS: Record<Icono, string> = {
   pulso: "M3 12h4l2.2-4.5 3.6 9L15 12h6",
   llave: "M14.5 9.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm-1.6 3.2L20 19.8V21h-2.5v-1.7h-1.8v-1.8h-1.8",
   capas: "M12 3 2.5 8 12 13l9.5-5L12 3ZM2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5",
+  tarjeta: "M3 6.5h18v11H3v-11ZM3 10h18M6.5 14.5h4M15 14.5h2.5",
 };
 
 function Glifo({ icono }: { icono: Icono }) {

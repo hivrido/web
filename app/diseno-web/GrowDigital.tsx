@@ -58,11 +58,11 @@ export default function GrowDigital() {
       <div className="section-container gd-catalogo">
         <div className="gd-catalogo-cab">
           <h3 className="gd-catalogo-t">
-            Sistemas de reservas y gestión <span>por rubro</span>
+            Sistemas de reservas, gestión y pagos <span>por rubro</span>
           </h3>
           <p className="gd-catalogo-p">
             {RUBROS.reduce((n, r) => n + r.sistemas.length, 0)} sistemas que desarrollamos a medida, de la reserva online a la
-            gestión completa del negocio. Elegí un rubro para verlos.
+            gestión completa del negocio y el cobro integrado con Stripe, Mercado Pago o PayPal. Elegí un rubro para verlos.
           </p>
         </div>
         <CatalogoRubros />

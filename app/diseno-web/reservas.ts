@@ -3,7 +3,7 @@
  * catálogo que despliega GROW DIGITAL en /diseno-web y el que ilustra la
  * tercera escena del celular. Nombre técnico (como se busca) y qué es.
  */
-export type Icono = "cama" | "avion" | "plato" | "reloj" | "pulso" | "llave" | "capas";
+export type Icono = "cama" | "avion" | "plato" | "reloj" | "pulso" | "llave" | "capas" | "tarjeta";
 export type Rubro = { rubro: string; icono: Icono; sistemas: [nombre: string, que: string][] };
 
 export const RUBROS: Rubro[] = [
@@ -115,6 +115,26 @@ export const RUBROS: Rubro[] = [
       ["AI Booking Assistant", "Asistente de reservas con inteligencia artificial."],
       ["Omnichannel Reservation System", "Reservas por web, WhatsApp, redes y teléfono."],
       ["Automated Scheduling Platform", "Programación y asignación automatizada."],
+    ],
+  },
+  {
+    rubro: "Pagos e integraciones de pago",
+    icono: "tarjeta",
+    sistemas: [
+      ["Stripe Integration", "Cobros online, Checkout, Payment Links y Billing."],
+      ["Mercado Pago Integration", "Checkout Pro, Checkout API, QR y link de pago."],
+      ["PayPal & Wallets", "PayPal, Apple Pay y Google Pay en un solo paso."],
+      ["Payment Gateway", "Pasarela de pagos propia con tarjetas de crédito y débito."],
+      ["Payment Orchestration", "Varios procesadores con ruteo y reintento automático."],
+      ["Recurring Billing", "Suscripciones, débito automático y cobros recurrentes."],
+      ["Split Payments", "Pagos divididos para marketplaces y comisiones por venta."],
+      ["Deposits & Prepayments", "Cobro de seña, prepago y garantía al reservar."],
+      ["POS & QR Payments", "Cobro presencial con terminal, QR y transferencia."],
+      ["Invoicing & Receipts", "Facturación electrónica y comprobantes automáticos."],
+      ["Refunds & Disputes", "Devoluciones, contracargos y conciliación bancaria."],
+      ["Multi-currency Payments", "Cobros internacionales en varias monedas."],
+      ["Payment Webhooks & APIs", "Confirmaciones en tiempo real conectadas a tu sistema."],
+      ["Fraud Prevention", "3D Secure, antifraude y cumplimiento PCI DSS."],
     ],
   },
 ];
