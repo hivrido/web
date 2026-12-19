@@ -236,6 +236,10 @@
   transform: translateZ(46px);
 }
 .svx-ver:focus-visible { outline: 2px solid var(--svx-l); outline-offset: 6px; }
+/* El botón se eleva sin perder su capa en el espacio de la pieza */
+.svx-pieza:hover .svx-ver.boton-flujo,
+.svx-pieza:focus-visible .svx-ver.boton-flujo,
+.svx-ver.boton-flujo:focus-visible { transform: translateZ(46px) translateY(-2px); }
 
 /* ── Movimiento ── */
 @media (prefers-reduced-motion: no-preference) {
