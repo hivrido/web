@@ -1,13 +1,16 @@
 import AppDemo from "../../src/home/app-demo";
+import type { CSSProperties } from "react";
 import ObservaDemo from "./ObservaDemo";
+import { RESERVAS } from "./EscenaReservas";
+import { RUBROS } from "./reservas";
 import { whatsapp } from "../lib/contacto";
 import "../../src/home/app-demo.css";
 import "./grow.css";
 
 /**
- * GROW DIGITAL: el mismo capítulo que en la home —el celular que muestra
- * cobros, envíos con geolocalización y un CRM con agente— en lugar de la
- * colmena de agentes, que no es lo que busca quien llega por "diseño web".
+ * GROW DIGITAL: el capítulo de la home —el celular que muestra cobros y
+ * envíos con geolocalización— con una tercera escena propia: un sistema de
+ * reservas, que se abre abajo en el catálogo completo por rubro.
  *
  * El celular es el componente de la home (src/home/app-demo.tsx) con su CSS:
  * un solo dibujo para las dos rutas. El texto es el de su ficha en el anillo
@@ -22,7 +25,7 @@ export default function GrowDigital() {
       <div className="section-container gd-grid">
         <ObservaDemo>
           {/* El celular apunta a los trabajos, justo arriba: la prueba de lo que dibuja */}
-          <AppDemo href="#sec-trabajos" />
+          <AppDemo href="#sec-trabajos" tercera={RESERVAS} />
         </ObservaDemo>
 
         <div className="gd-copy">
@@ -48,6 +51,38 @@ export default function GrowDigital() {
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </a>
+        </div>
+      </div>
+
+      {/* El catálogo que ilustra la tercera escena: cada rubro se despliega */}
+      <div className="section-container gd-catalogo">
+        <div className="gd-catalogo-cab">
+          <h3 className="gd-catalogo-t">
+            Sistemas de reservas y gestión <span>por rubro</span>
+          </h3>
+          <p className="gd-catalogo-p">
+            {RUBROS.reduce((n, r) => n + r.sistemas.length, 0)} sistemas que desarrollamos a medida, de la reserva online a la
+            gestión completa del negocio. Tocá un rubro para verlos.
+          </p>
+        </div>
+        <div className="gd-rubros">
+          {RUBROS.map((r, i) => (
+            <details className="gd-rubro" key={r.rubro}>
+              <summary>
+                <span className="gd-rubro-n">{String(i + 1).padStart(2, "0")}</span>
+                {r.rubro}
+                <span className="gd-rubro-mas" aria-hidden="true" />
+              </summary>
+              <ul>
+                {r.sistemas.map(([nombre, que], k) => (
+                  <li key={nombre} style={{ "--k": k } as CSSProperties}>
+                    <b>{nombre}</b>
+                    <span>{que}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </div>
       </div>
     </section>

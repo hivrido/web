@@ -95,3 +95,76 @@
   .gd-grid { grid-template-columns: minmax(0, 1fr); }
   .gd-copy { order: -1; }
 }
+
+/* ── Escena 3 del celular: sistema de reservas (EscenaReservas.tsx) ──
+   Mismas unidades que app-demo.css: 1em es el 1 % del alto de la caja. */
+.hh-rv-logo { background: linear-gradient(140deg, #f5b84a, #e0761c); box-shadow: 0 0 2em -0.4em #f5a43a; }
+.hh-rv-rubro { top: 11em; display: grid; gap: 0.8em; }
+.hh-rv-rubro-t { font-family: var(--hh-disp); font-size: 2.8em; font-weight: 800; white-space: nowrap; }
+.hh-rv-rubro .hh-app-fila-sec { margin-top: 0; }
+.hh-rv-cal { top: 24.5em; }
+.hh-rv-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; margin-top: 1.4em; }
+.hh-rv-slots > span {
+  position: relative; display: grid; place-items: center; height: 4.4em; border-radius: 1.2em;
+  font-size: 1.5em; font-weight: 600; color: var(--app-tinta);
+  border: 1px solid color-mix(in srgb, var(--app-ac) 35%, transparent);
+  background: color-mix(in srgb, var(--app-ac) 8%, transparent);
+}
+.hh-rv-slots > span { height: auto; padding: 0.7em 0; }
+.hh-rv-slots > .is-ocupado { color: var(--app-gris); border-color: var(--app-borde); background: rgba(255, 255, 255, 0.02); text-decoration: line-through; opacity: 0.55; }
+.hh-rv-elegido {
+  position: absolute; inset: -1px; display: grid; place-items: center; border-radius: inherit; color: #fff;
+  background: linear-gradient(140deg, var(--app-ac), color-mix(in srgb, var(--app-ac) 55%, #ff1b8d));
+  box-shadow: 0 0 1.6em -0.2em var(--app-ac);
+}
+.hh-rv-ok { top: 41.5em; display: grid; gap: 0.9em; }
+.hh-rv-ok .hh-app-par b { font-weight: 600; }
+.hh-app-kpis.hh-rv-kpis { top: 62em; }
+.hh-app-kpis.hh-rv-kpis .hh-app-card { padding-block: 1.4em; }
+.hh-rv-canales { justify-content: center; padding: 1.2em 1.8em; }
+.hh-rv-canales span { flex: none; text-align: center; color: #e3d4ff; }
+
+/* ── Catálogo de sistemas de reservas por rubro ── */
+.gd-catalogo { margin-top: clamp(56px, 7vw, 96px); text-align: left; }
+.gd-catalogo-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; margin-bottom: 26px; }
+.gd-catalogo-t {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  font-weight: 800;
+  color: #f2f0f7;
+}
+.gd-catalogo-t span { color: #c38bff; }
+.gd-catalogo-p { margin: 0; max-width: 52ch; color: #9a93ad; line-height: 1.6; }
+
+.gd-rubros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.gd-rubro {
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent);
+  background: linear-gradient(165deg, #16101f, #0d0a14);
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.gd-rubro[open] { border-color: color-mix(in srgb, var(--ac) 60%, transparent); box-shadow: 0 24px 50px -30px var(--ac); }
+.gd-rubro summary {
+  display: flex; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer; list-style: none;
+  font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.04em; color: #f2f0f7;
+}
+.gd-rubro summary::-webkit-details-marker { display: none; }
+.gd-rubro summary:focus-visible { outline: 2px solid #c38bff; outline-offset: 2px; border-radius: 18px; }
+.gd-rubro-n {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  font-size: 0.72rem; color: #e3d4ff; background: color-mix(in srgb, var(--ac) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
+}
+.gd-rubro-mas { margin-left: auto; flex: none; width: 12px; height: 12px; position: relative; }
+.gd-rubro-mas::before, .gd-rubro-mas::after { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 2px; background: #c38bff; transition: transform 0.4s var(--hh-ease); }
+.gd-rubro-mas::after { transform: rotate(90deg); }
+.gd-rubro[open] .gd-rubro-mas::after { transform: rotate(0deg); }
+.gd-rubro ul { display: grid; gap: 2px; margin: 0; padding: 0 20px 18px; list-style: none; }
+.gd-rubro li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.gd-rubro li b { font-size: 0.92rem; font-weight: 600; color: #f2f0f7; }
+.gd-rubro li span { font-size: 0.85rem; color: #9a93ad; }
+@media (prefers-reduced-motion: no-preference) {
+  .gd-rubro[open] li { animation: gd-sube 0.5s var(--hh-ease) backwards; animation-delay: calc(var(--k) * 35ms); }
+}
+@keyframes gd-sube { from { opacity: 0; transform: translateY(8px); } }

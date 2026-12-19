@@ -8,6 +8,7 @@
  *
  * Los montos y nombres son de muestra: ilustran un sistema, no a un cliente.
  */
+import type { ReactNode } from "react";
 import { Conector, DemoCaja, Entra, Pasos, v } from "./demo-base";
 
 const ESCENAS = ["Pagos", "Geolocalización", "Automatización"];
@@ -124,14 +125,19 @@ function Crm() {
   );
 }
 
-export default function AppDemo({ href }: { href: string }) {
+/** Una tercera escena propia en lugar del CRM: /diseno-web pone ahí los
+ *  sistemas de reservas. La home no la pasa y sigue igual. */
+export type TerceraEscena = { etiqueta: string; pantalla: ReactNode; conectores: ReactNode };
+
+export default function AppDemo({ href, tercera }: { href: string; tercera?: TerceraEscena }) {
+  const escenas = tercera ? [...ESCENAS.slice(0, 2), tercera.etiqueta] : ESCENAS;
   return (
-    <DemoCaja href={href} escenas={ESCENAS}>
+    <DemoCaja href={href} escenas={escenas}>
       <div className="hh-app-tel">
         <div className="hh-app-pant">
           <div className="hh-app-esc" style={v({ "--e": 0 })}><Cobros /></div>
           <div className="hh-app-esc is-mapa" style={v({ "--e": 1 })}><Envio /></div>
-          <div className="hh-app-esc" style={v({ "--e": 2 })}><Crm /></div>
+          <div className="hh-app-esc" style={v({ "--e": 2 })}>{tercera ? tercera.pantalla : <Crm />}</div>
         </div>
         <div className="hh-app-cons" style={v({ "--e": 0 })}>
           <Conector lado="izq" y={44.4} t={1.2} label="Cliente" valor="$ 43.000" envia />
@@ -146,10 +152,14 @@ export default function AppDemo({ href }: { href: string }) {
           <Conector lado="der" y={71} t={5.6} label="Repartidor" valor="$ 5.000" />
         </div>
         <div className="hh-app-cons" style={v({ "--e": 2 })}>
-          <Conector lado="izq" y={14.6} t={0.3} label="WhatsApp" valor="Mensaje" envia />
-          <Conector lado="der" y={24.6} t={2.2} label="Agente IA" valor="Responde" />
-          <Conector lado="der" y={37.6} t={4.1} label="CRM" valor="Calificado" />
-          <Conector lado="izq" y={46.2} t={4.8} label="Agenda" valor="Reunión" envia />
+          {tercera ? tercera.conectores : (
+            <>
+              <Conector lado="izq" y={14.6} t={0.3} label="WhatsApp" valor="Mensaje" envia />
+              <Conector lado="der" y={24.6} t={2.2} label="Agente IA" valor="Responde" />
+              <Conector lado="der" y={37.6} t={4.1} label="CRM" valor="Calificado" />
+              <Conector lado="izq" y={46.2} t={4.8} label="Agenda" valor="Reunión" envia />
+            </>
+          )}
         </div>
       </div>
     </DemoCaja>
