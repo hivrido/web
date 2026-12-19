@@ -3,6 +3,7 @@ import { useState } from "react";
 import LogoAnimated from "../ui/LogoAnimated";
 import ScrambleLink from "../ui/ScrambleLink";
 import WaGeneral from "../../components/ui/WaGeneral";
+import "./header-home.css";
 
 /* El menú es el mismo mapa que dibujan las fichas del cosmos: una entrada por
    tarjeta, en su orden —el del anillo en `public/cosmos/projects.js`, que
@@ -35,8 +36,10 @@ const NAV_ITEMS = [
  *   secciones están en la misma página. Desde otra ruta hay que anteponer "/"
  *   o el ancla no lleva a ninguna parte: #sec1 solo existe en el home.
  */
-/** `conMail={false}`: el menú ofrece solo WhatsApp, sin el correo. */
-export default function Header({ base = "", logoDelay, conMail = true }: { base?: string; logoDelay?: number; conMail?: boolean }) {
+/** `conMail={false}`: el menú ofrece solo WhatsApp, sin el correo.
+ *  `conPlay`: el header de la home —la píldora dorada de PLAY en lugar del
+ *  Instagram— y el menú con sus etiquetas en blanco, alineado a la izquierda. */
+export default function Header({ base = "", logoDelay, conMail = true, conPlay = false }: { base?: string; logoDelay?: number; conMail?: boolean; conPlay?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const linkTo = (href: string) => (href.startsWith("#") ? `${base}${href}` : href);
@@ -61,6 +64,14 @@ export default function Header({ base = "", logoDelay, conMail = true }: { base?
                 casting. La cuenta se mudó a @hivrido.product.x1_ok: todos los
                 lugares apuntan al mismo lado o el sitio manda a la gente a un
                 perfil que ya no se usa. */}
+            {conPlay ? (
+              <a href="/play/" className="play-btn" aria-label="Hivrido PLAY">
+                <span className="play-btn-ico" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>
+                </span>
+                <span className="play-btn-txt" aria-hidden="true">Play</span>
+              </a>
+            ) : (
             <a href="https://www.instagram.com/hivrido.product.x1_ok/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
@@ -68,6 +79,7 @@ export default function Header({ base = "", logoDelay, conMail = true }: { base?
                 <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
               </svg>
             </a>
+            )}
           </div>
           <div
             className={`nav-btn-wrap${open ? " open" : ""}`}
@@ -90,7 +102,7 @@ export default function Header({ base = "", logoDelay, conMail = true }: { base?
 
       <div className={`nav-overlay-bg${open ? " open" : ""}`} onClick={close} />
 
-      <nav className={`nav-drawer${open ? " open" : ""}`}>
+      <nav className={`nav-drawer${open ? " open" : ""}${conPlay ? " nav-drawer-home" : ""}`}>
         <div className="nav-title-dec">Navegación</div>
         <ul className="nav-menu">
           {NAV_ITEMS.map((item, i) => (

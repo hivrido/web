@@ -61,7 +61,7 @@ export default function DisenoWebPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} conMail={false} />
+      <Header base="/" logoDelay={300} conMail={false} conPlay />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
