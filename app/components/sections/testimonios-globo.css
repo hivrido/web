@@ -41,4 +41,4 @@
   letter-spacing: 0.04em;
   background: radial-gradient(circle at 35% 30%, #2a1748, #140c24);
 }
-.tg-casa .tg-quote { color: #ddd6ec; }
+.tg-casa .tg-quote, .tg-casa .tg-quote p { color: #ddd6ec; }

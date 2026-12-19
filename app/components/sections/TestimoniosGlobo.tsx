@@ -27,6 +27,7 @@ export const RESENAS: GlobeTestimonial[] = [
     id: "borrero",
     quote:
       "Se metieron de lleno en el proyecto y desarrollaron una app que no solo es intuitiva y potente, sino que refleja nuestra esencia y compromiso con el usuario. Desde el diseño elegante y funcional hasta la tecnología de punta, lograron una solución integral.",
+    note: "App desarrollada en conjunto con el equipo de Rappi.",
     name: "S. Borrero",
     company: "rappi.com.ar",
     city: "Bogotá",

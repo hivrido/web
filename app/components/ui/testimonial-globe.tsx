@@ -27,6 +27,9 @@ export interface GlobeTestimonial {
   id: string;
   /** La cita completa: la tarjeta toma el alto de la más larga. */
   quote: string;
+  /** Aclaración de la casa debajo de la cita, fuera de las comillas (p. ej.,
+   *  que el trabajo fue en conjunto con el equipo del cliente). */
+  note?: string;
   name: string;
   role?: string;
   company?: string;
@@ -347,6 +350,7 @@ const QuoteCard = React.memo(function QuoteCard({ item, index, tone, roomy, mode
       >
         <p>{item.quote}</p>
       </blockquote>
+      {item.note && <p className="tg-note">{item.note}</p>}
       <figcaption className="tg-cap">
         <span
           className="tg-avatar"

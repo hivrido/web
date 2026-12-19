@@ -124,6 +124,7 @@
 .tg-quote { position: relative; margin: 8px 0 0; text-wrap: pretty; font-size: 15px; line-height: 22px; color: var(--foreground); }
 .tg-roomy .tg-quote { margin-top: 12px; font-size: 17px; line-height: 28px; }
 .tg-quote p { margin: 0; }
+.tg-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; font-style: italic; color: var(--muted-foreground); }
 .tg-cap { position: relative; margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .tg-roomy .tg-cap { padding-top: 20px; }
 .tg-avatar {
