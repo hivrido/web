@@ -15,6 +15,61 @@ function mezclar(a: string, b: string, t: number) {
   return "#" + x.map((v, i) => Math.round(v * t + y[i] * (1 - t)).toString(16).padStart(2, "0")).join("");
 }
 
+/* ─── Turnos ───────────────────────────────────────────────────────────────
+   Acuñar una moneda es caro: compila los sombreadores de metal, arma el
+   estudio de luces y calcula el relieve de la cara. Hecho al cargar, con
+   tres monedas a la vez, trababa el hilo principal varios segundos en un
+   teléfono. Por eso esperan a que la página termine de cargar y quede
+   quieta, y se acuñan de a una: la siguiente arranca cuando la anterior ya
+   brilla. Mientras tanto se ve la moneda CSS, así que nadie espera nada. */
+
+type Turno = { go: () => void };
+const espera: Turno[] = [];
+let enCurso: Turno | null = null;
+let quieta: Promise<void> | null = null;
+
+function cuandoQuieta() {
+  quieta ??= new Promise<void>((listo) => {
+    const ocioso = () => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => listo(), { timeout: 2500 });
+      else setTimeout(listo, 300);
+    };
+    if (document.readyState === "complete") ocioso();
+    else window.addEventListener("load", ocioso, { once: true });
+  });
+  return quieta;
+}
+
+function siguiente() {
+  if (enCurso) return;
+  const t = espera.shift();
+  if (!t) return;
+  enCurso = t;
+  cuandoQuieta().then(() => {
+    if (enCurso !== t) return;
+    const correr = () => enCurso === t && t.go();
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(correr, { timeout: 1500 });
+    else setTimeout(correr, 50);
+  });
+}
+
+function pedirTurno(go: () => void): Turno {
+  const t = { go };
+  espera.push(t);
+  siguiente();
+  return t;
+}
+
+function soltarTurno(t: Turno | null) {
+  if (!t) return;
+  const i = espera.indexOf(t);
+  if (i >= 0) espera.splice(i, 1);
+  if (enCurso === t) {
+    enCurso = null;
+    siguiente();
+  }
+}
+
 /**
  * El sello de la ficha como moneda acuñada (ui/emblem-coin): la leyenda del
  * artista en relieve al centro, su nombre y HIVRIDO grabados en el borde, en
@@ -38,27 +93,45 @@ export default function MonedaArtista({
   onLista: (lista: boolean) => void;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [cerca, setCerca] = useState(false);
+  const turno = useRef<Turno | null>(null);
+  const reserva = useRef(0);
+  const [montada, setMontada] = useState(false);
   const [fuente, setFuente] = useState("");
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const soltar = () => {
+      window.clearTimeout(reserva.current);
+      soltarTurno(turno.current);
+      turno.current = null;
+    };
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
-        const raiz = getComputedStyle(document.documentElement);
-        setFuente(raiz.getPropertyValue("--font-orbitron").trim() || "sans-serif");
+        if (turno.current) return;
+        turno.current = pedirTurno(() => {
+          const raiz = getComputedStyle(document.documentElement);
+          setFuente(raiz.getPropertyValue("--font-orbitron").trim() || "sans-serif");
+          setMontada(true);
+          // Si la moneda no llega a estar lista (sin WebGL), no frena a las demás.
+          reserva.current = window.setTimeout(() => soltarTurno(turno.current), 4000);
+        });
+      } else {
+        soltar();
+        setMontada(false);
+        onLista(false);
       }
-      setCerca(e.isIntersecting);
-      if (!e.isIntersecting) onLista(false);
     }, { rootMargin: "250px 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      soltar();
+    };
   }, [onLista]);
 
   return (
     <span ref={ref} className="art-moneda" aria-hidden>
-      {cerca && fuente && (
+      {montada && fuente && (
         <EmblemCoin
           logoText={leyenda}
           logoScale={1.1}
@@ -70,7 +143,12 @@ export default function MonedaArtista({
           detail={512}
           interactive={false}
           spinOnClick={false}
-          onReady={() => onLista(true)}
+          onReady={() => {
+            onLista(true);
+            // Un cuadro de respiro antes de acuñar la siguiente.
+            window.clearTimeout(reserva.current);
+            requestAnimationFrame(() => soltarTurno(turno.current));
+          }}
         />
       )}
     </span>

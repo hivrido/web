@@ -129,7 +129,7 @@ export default function Portfolio({
     <>
       <section id={id} className="portfolio-section section">
         <div className="container">
-          {num && <div className="section-num">{num}</div>}
+          {num && <div className="section-num" aria-hidden="true">{num}</div>}
 
           {heading ?? (
             <ScrollReveal>

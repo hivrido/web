@@ -120,7 +120,8 @@ function ComingSoon() {
             <Link
               href={t.href}
               className="hp-soon-media"
-              aria-label={t.title}
+              /* El nombre visible ("Próximamente") va dentro del accesible. */
+              aria-label={`${t.title} — Próximamente`}
               /* RYTMOS viaja hasta su ficha (transicion.tsx). */
               style={t.id === "rytmos" ? { ...accentOf(t), ...VIAJA } : accentOf(t)}
               onClick={t.id === "rytmos" ? navegar : undefined}

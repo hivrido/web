@@ -36,9 +36,11 @@ export default function CesionPage() {
   return (
     <div className="cs-page ry">
       <header className="cs-header">
-        <Link href="/" className="cs-logo" aria-label="Hivrido — ir al inicio">
+        {/* "/" es el anillo estático, no una página de Next */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/" className="cs-logo" aria-label="Hivrido — ir al inicio">
           <LogoAnimated height={26} delay={300} />
-        </Link>
+        </a>
         <span className="cs-kicker">Casting {RYTMOS.nombre}</span>
       </header>
 

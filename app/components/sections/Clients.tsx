@@ -20,7 +20,7 @@ export default function Clients() {
   return (
     <section id="sec6" className="clients-section section">
       <div className="container">
-        <div className="section-num">06</div>
+        <div className="section-num" aria-hidden="true">06</div>
 
         <ScrollReveal>
           <div className="section-title">

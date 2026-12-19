@@ -91,6 +91,7 @@
 .tg-pin:focus-visible .tg-pin-face { outline: 2px solid var(--foreground); outline-offset: 5px; }
 
 .tg-ini { display: grid; place-items: center; width: 100%; height: 100%; background: var(--muted); font-weight: 600; color: var(--foreground); }
+.tg-ini::before { content: attr(data-ini); }
 .tg-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* La tarjeta */

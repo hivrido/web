@@ -51,7 +51,7 @@ export default function Artists() {
   return (
     <section id="sec5" className="artists-section section">
       <div className="container">
-        <div className="section-num">05</div>
+        <div className="section-num" aria-hidden="true">05</div>
         <ScrollReveal>
           <div className="section-title">
             <GlitchText text="EQUIPO" tag="h2" />

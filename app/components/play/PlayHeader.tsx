@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Destino from "./Destino";
 import LogoAnimated from "../ui/LogoAnimated";
 import PlayMenu from "./PlayMenu";
 import SearchOverlay, { openSearch } from "./SearchOverlay";
@@ -84,17 +85,17 @@ export default function PlayHeader({ home = false }: { home?: boolean }) {
         {/* Dos destinos: el logo de Hivrido vuelve a la home y la píldora
             PLAY, al catálogo. */}
         <div className="hp-logo">
-          <Link href="/" aria-label="Hivrido, inicio" className="hp-logo-mark">
+          <Destino href="/" aria-label="Hivrido, inicio" className="hp-logo-mark">
             <LogoAnimated height={22} delay={300} />
-          </Link>
+          </Destino>
           <Link href="/play/" onClick={(e) => jumpTo(e, "/play/")} className="hp-logo-pill" aria-label="Hivrido PLAY, catálogo">Play</Link>
         </div>
 
         <nav className="hp-nav" aria-label="Secciones">
           {LINKS.map((l) => (
-            <Link key={l.label} href={l.href} onClick={(e) => jumpTo(e, l.href)} className={isActive(l.hash) ? "is-active" : undefined} aria-current={isActive(l.hash) ? "true" : undefined}>
+            <Destino key={l.label} href={l.href} onClick={(e) => jumpTo(e, l.href)} className={isActive(l.hash) ? "is-active" : undefined} aria-current={isActive(l.hash) ? "true" : undefined}>
               {l.label}
-            </Link>
+            </Destino>
           ))}
         </nav>
 
@@ -107,10 +108,10 @@ export default function PlayHeader({ home = false }: { home?: boolean }) {
 
       <nav className="hp-tabbar" aria-label="Secciones">
         {LINKS.slice(0, 3).map((l) => (
-          <Link key={l.label} href={l.href} onClick={(e) => jumpTo(e, l.href)} className={isActive(l.hash) ? "is-active" : undefined}>
+          <Destino key={l.label} href={l.href} onClick={(e) => jumpTo(e, l.href)} className={isActive(l.hash) ? "is-active" : undefined}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">{ICONS[l.hash]}</svg>
             <span>{l.label}</span>
-          </Link>
+          </Destino>
         ))}
         <button type="button" onClick={() => openSearch()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>

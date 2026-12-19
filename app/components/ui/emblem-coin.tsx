@@ -182,6 +182,26 @@ function ringText(
   return [uc - total / 2, uc + total / 2];
 }
 
+/* El relieve son varias pasadas sobre SIZE² píxeles: hecho de un tirón
+   trababa la página más de un segundo en un teléfono. Se reparte en tandas
+   de ~8 ms y entre tanda y tanda el navegador atiende scroll, toques y
+   cuadros: el resultado es idéntico, solo que no se nota. */
+let tanda = 0;
+function ceder() {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) return s.yield();
+  return new Promise<void>((listo) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => listo();
+    ch.port2.postMessage(0);
+  });
+}
+async function respirar() {
+  if (performance.now() - tanda < 8) return;
+  await ceder();
+  tanda = performance.now();
+}
+
 function newLayer(SIZE: number) {
   const c = document.createElement("canvas");
   c.width = c.height = SIZE;
@@ -198,12 +218,13 @@ function maskOf(ctx: CanvasRenderingContext2D, SIZE: number) {
   return m;
 }
 
-function insideDistance(mask: Float32Array, SIZE: number) {
+async function insideDistance(mask: Float32Array, SIZE: number) {
   const w = SIZE, h = SIZE;
   const d = new Float32Array(w * h);
   const INF = 1e6, A = 1, B = Math.SQRT2;
   for (let i = 0; i < d.length; i++) d[i] = mask[i] > 0.5 ? INF : 0;
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
+    await respirar();
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       if (!d[i]) continue;
@@ -216,7 +237,9 @@ function insideDistance(mask: Float32Array, SIZE: number) {
       }
       d[i] = v;
     }
-  for (let y = h - 1; y >= 0; y--)
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    await respirar();
     for (let x = w - 1; x >= 0; x--) {
       const i = y * w + x;
       if (!d[i]) continue;
@@ -229,6 +252,7 @@ function insideDistance(mask: Float32Array, SIZE: number) {
       }
       d[i] = v;
     }
+  }
   for (let i = 0; i < d.length; i++) if (d[i] > 0 && d[i] < 1.5) d[i] = Math.max(0.01, d[i] - 1 + mask[i]);
   return d;
 }
@@ -243,13 +267,14 @@ function chamfer(d: Float32Array, bevel: number, level: number, out: Float32Arra
   }
 }
 
-function blurField(src: Float32Array, radius: number, SIZE: number) {
+async function blurField(src: Float32Array, radius: number, SIZE: number) {
   const w = SIZE, h = SIZE;
   const tmp = new Float32Array(src.length);
   const out = new Float32Array(src);
   const r = Math.max(1, Math.round(radius));
   for (let pass = 0; pass < 2; pass++) {
     for (let y = 0; y < h; y++) {
+      await respirar();
       let acc = 0;
       const row = y * w;
       for (let x = -r; x <= r; x++) acc += out[row + Math.min(w - 1, Math.max(0, x))];
@@ -259,6 +284,7 @@ function blurField(src: Float32Array, radius: number, SIZE: number) {
       }
     }
     for (let x = 0; x < w; x++) {
+      await respirar();
       let acc = 0;
       for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
       for (let y = 0; y < h; y++) {
@@ -270,7 +296,8 @@ function blurField(src: Float32Array, radius: number, SIZE: number) {
   return out;
 }
 
-function buildFace(input: FaceInput): FaceData {
+async function buildFace(input: FaceInput): Promise<FaceData> {
+  tanda = performance.now();
   const SIZE = input.size;
   const S = SIZE / 2048; // los biseles se pensaron a 2048
   const half = SIZE / 2;
@@ -302,7 +329,7 @@ function buildFace(input: FaceInput): FaceData {
   loop(0.985);
   loop(0.9);
   rim.ctx.fill("evenodd");
-  chamfer(insideDistance(maskOf(rim.ctx, SIZE), SIZE), 30 * S, 1, H);
+  chamfer(await insideDistance(maskOf(rim.ctx, SIZE), SIZE), 30 * S, 1, H);
 
   // las leyendas del borde
   const txt = newLayer(SIZE);
@@ -353,7 +380,8 @@ function buildFace(input: FaceInput): FaceData {
       x += widths[i];
     });
   }
-  chamfer(insideDistance(maskOf(txt.ctx, SIZE), SIZE), 5 * S * 1.6, 0.6, H);
+  await respirar();
+  chamfer(await insideDistance(maskOf(txt.ctx, SIZE), SIZE), 5 * S * 1.6, 0.6, H);
 
   // el emblema
   const logo = newLayer(SIZE);
@@ -390,10 +418,11 @@ function buildFace(input: FaceInput): FaceData {
     logo.ctx.strokeText(input.logoText, half, cy);
     logo.ctx.fillText(input.logoText, half, cy);
   }
-  chamfer(insideDistance(maskOf(logo.ctx, SIZE), SIZE), (input.logo ? 9 : 14) * S * 1.4, 1, H);
+  await respirar();
+  chamfer(await insideDistance(maskOf(logo.ctx, SIZE), SIZE), (input.logo ? 9 : 14) * S * 1.4, 1, H);
 
-  const Hs = blurField(H, Math.max(1, S * 1.5), SIZE);
-  const Hb = blurField(H, 10 * S, SIZE);
+  const Hs = await blurField(H, Math.max(1, S * 1.5), SIZE);
+  const Hb = await blurField(H, 10 * S, SIZE);
 
   const normal = new Uint8ClampedArray(SIZE * SIZE * 4);
   const rough = new Uint8ClampedArray(SIZE * SIZE * 4);
@@ -404,7 +433,8 @@ function buildFace(input: FaceInput): FaceData {
   const step = Math.max(1, Math.round(4 * S * 2)) ; // muestreo de destellos
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let y = 0; y < SIZE; y++)
+  for (let y = 0; y < SIZE; y++) {
+    await respirar();
     for (let x = 0; x < SIZE; x++) {
       const i = y * SIZE + x, j = i * 4;
       const hx = Hs[y * SIZE + Math.min(SIZE - 1, x + 1)] - Hs[y * SIZE + Math.max(0, x - 1)];
@@ -435,6 +465,7 @@ function buildFace(input: FaceInput): FaceData {
       height[j] = height[j + 1] = height[j + 2] = Math.min(255, h * 255);
       height[j + 3] = 255;
     }
+  }
   const picked: number[] = [];
   const count = cand.length / 6;
   const want = Math.min(count, 400);
@@ -921,9 +952,9 @@ export function EmblemCoin({
         if (cancelled) return;
         const base = { logoScale: Math.min(1.4, Math.max(0.4, logoScale)), top: topText, bottom: bottomText, left: leftText, right: rightText, tagline, n, font: fontFamily, size: detail };
         try {
-          data = buildFace({ ...base, logo: img, logoText: img ? "" : logoText });
+          data = await buildFace({ ...base, logo: img, logoText: img ? "" : logoText });
         } catch {
-          data = buildFace({ ...base, logo: null, logoText });
+          data = await buildFace({ ...base, logo: null, logoText });
         }
         CARAS.set(clave, data);
       }
@@ -953,6 +984,14 @@ export function EmblemCoin({
         stage.current.facePts = out;
       }
       stage.current.coin.visible = true;
+      // Los sombreadores del metal (físico, con desplazamiento) se compilan en
+      // paralelo cuando el navegador puede (KHR_parallel_shader_compile): el
+      // primer cuadro ya no los compila de golpe en el hilo principal.
+      {
+        const { renderer, scene, camera } = stage.current;
+        await renderer.compileAsync(scene, camera).catch(() => {});
+        if (cancelled || !stage.current) return;
+      }
       if (!firstFace.current) {
         firstFace.current = true;
         if (!opts.current.reduce && opts.current.animate) stage.current.spin = { start: performance.now(), from: -Math.PI * 1.6, dur: 2200 };

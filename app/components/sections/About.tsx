@@ -76,7 +76,7 @@ export default function About() {
     <>
       <section id="sec3" className="about-section section">
         <div className="container">
-          <div className="section-num">03</div>
+          <div className="section-num" aria-hidden="true">03</div>
 
           <ScrollReveal>
             <div className="section-title">
@@ -117,8 +117,8 @@ export default function About() {
                 />
                 <div className="about-img-badge">
                   <p>&ldquo;La creatividad no tiene límites cuando el arte y la estrategia trabajan juntas.&rdquo;</p>
-                  <h4>Fundadores</h4>
-                  <h5>Hívrida Studio</h5>
+                  <strong className="about-img-rol">Fundadores</strong>
+                  <span className="about-img-firma">Hívrida Studio</span>
                 </div>
               </div>
             </ScrollReveal>

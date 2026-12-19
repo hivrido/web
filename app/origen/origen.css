@@ -658,7 +658,7 @@
   font-size: clamp(1.15rem, 2.4vw, 1.8rem);
   font-weight: 700;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.5);
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 .og-historia li:hover { color: #fff; text-shadow: 0 0 22px rgba(124, 58, 237, 0.7); }

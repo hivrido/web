@@ -580,6 +580,11 @@ export async function createOrbitalScene({
   };
   document.addEventListener("visibilitychange", onVisibility);
 
+  /* Los sombreadores de las tarjetas, el halo y la nebulosa se compilan en
+     paralelo cuando el navegador puede (KHR_parallel_shader_compile), en vez
+     de hacerlo de golpe dentro del primer cuadro. */
+  await renderer.compileAsync(scene, camera).catch(() => {});
+
   frame();
 
   return {

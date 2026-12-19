@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Destino from "./Destino";
 import LogoAnimated from "../ui/LogoAnimated";
 import WaGeneral from "../../components/ui/WaGeneral";
 
@@ -8,9 +9,9 @@ export default function PlayFooter() {
     <footer className="hp-footer">
       <div className="hp-footer-brand">
         <div className="hp-logo hp-footer-mark">
-          <Link href="/" aria-label="Hivrido, inicio" className="hp-logo-mark">
+          <Destino href="/" aria-label="Hivrido, inicio" className="hp-logo-mark">
             <LogoAnimated height={26} startOnView />
-          </Link>
+          </Destino>
           <Link href="/play/" className="hp-logo-pill" aria-label="Hivrido PLAY, catálogo">Play</Link>
         </div>
         <p>Cine y series hechos en Argentina.</p>

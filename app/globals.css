@@ -19,7 +19,7 @@
 
   /* ─ Text ─ */
   --text: #f0f0f0;
-  --text-muted: #7a7a8a;
+  --text-muted: #80808f;
 
   /* ─ Borders ─ */
   --border: rgba(255,255,255,0.07);
@@ -150,12 +150,15 @@ a { text-decoration: none; color: inherit; }
   color: rgba(255,255,255,0.3);
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  /* Aparece al 40 % de la cuenta (0,56 s) y vira al violeta. Va por CSS y
+     no por JavaScript: arranca con el primer pintado, sin esperar a que
+     React hidrate, que en un teléfono lento lo demoraba segundos. */
+  animation:
+    loader-lema 0.8s ease 0.56s forwards,
+    tagline-to-violet 1.2s 0.86s ease forwards;
 }
-.loader-tagline.visible {
-  opacity: 1;
-  transform: translateY(0);
-  animation: tagline-to-violet 1.2s 0.3s ease forwards;
+@keyframes loader-lema {
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes tagline-to-violet {
   from { color: rgba(255,255,255,0.3); }
@@ -971,8 +974,8 @@ body:has(.fixed-column) { --col-w: 320px; }
   text-align: left;
 }
 .about-img-badge p { font-size: 12px; color: rgba(255,255,255,0.6); margin: 0 0 8px; padding: 0; }
-.about-img-badge h4 { font-family: var(--font-display); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet-light); margin: 0; }
-.about-img-badge h5 { font-size: 11px; color: rgba(255,255,255,0.4); margin: 4px 0 0; font-weight: 400; }
+.about-img-badge .about-img-rol { display: block; font-family: var(--font-display); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet-light); margin: 0; }
+.about-img-badge .about-img-firma { display: block; font-size: 11px; color: rgba(255,255,255,0.4); margin: 4px 0 0; font-weight: 400; }
 
 /* ── Stats ── */
 .stats-section {
@@ -1377,7 +1380,7 @@ body:has(.fixed-column) { --col-w: 320px; }
   font-weight: 700;
   letter-spacing: 0.3em;
   color: var(--violet-light);
-  opacity: 0.6;
+  opacity: 0.85;
   margin-bottom: 10px;
 }
 .proj-cat {
@@ -3673,6 +3676,8 @@ html.lenis { height: auto; }
   letter-spacing: 0.18em;
   opacity: 0.75;
 }
+/* Sobre la píldora blanca del activo, el violeta a 0.75 no llegaba a leerse. */
+.fcar-chip.is-active .fcar-chip-num { opacity: 1; }
 .fcar-chip-label {
   font-family: var(--font-display);
   font-size: 0.78rem;

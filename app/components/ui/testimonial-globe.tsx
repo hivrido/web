@@ -15,7 +15,6 @@
 
 import * as React from "react";
 import { flushSync } from "react-dom";
-import createGlobe from "cobe";
 import type { Globe } from "cobe";
 import "./testimonial-globe.css";
 
@@ -294,9 +293,9 @@ function Portrait({ src, name, className }: { src?: string; name: string; classN
   }
   if (!src || failed) {
     return (
-      <span data-iniciales className={cx("tg-ini", className)}>
-        {initials(name)}
-      </span>
+      // Las iniciales van por CSS (::before): son decorado, y como texto
+      // chocaban con el nombre accesible del pin ("Ver la reseña de…").
+      <span data-iniciales data-ini={initials(name)} aria-hidden="true" className={cx("tg-ini", className)} />
     );
   }
   return (
@@ -494,6 +493,10 @@ export function TestimonialGlobe({
   const [width, setWidth] = React.useState(0);
   const [glState, setGlState] = React.useState("pending" as GlState);
   const [glVersion, setGlVersion] = React.useState(0);
+  // El WebGL del globo (sombreadores, textura del mapa) se arma recién cuando
+  // la sección se acerca a la pantalla: casi siempre vive al pie de la página
+  // y armarlo al cargar trababa el hilo principal sin que nadie lo viera.
+  const [near, setNear] = React.useState(false);
   const [reduced, setReduced] = React.useState(false);
   const [visible, setVisible] = React.useState(true);
   const [internal, setInternal] = React.useState((count > 0 ? 0 : null) as number | null);
@@ -704,6 +707,19 @@ export function TestimonialGlobe({
     return () => observer.disconnect();
   }, [measureAnchor, wide, diameter]);
 
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "700px 0px" },
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [near]);
+
   // Pausa fuera de pantalla, en pestañas de fondo y con movimiento reducido.
   React.useEffect(() => {
     const root = rootRef.current;
@@ -816,7 +832,20 @@ export function TestimonialGlobe({
   // cobe v2 envuelve su lienzo en un <div> propio: React maneja solo el contenedor.
   React.useEffect(() => {
     const host = canvasHostRef.current;
-    if (!host || !hasSize) return;
+    if (!host || !hasSize || !near) return;
+    let cancelled = false;
+    let teardown = () => {};
+    import("cobe").then(({ default: createGlobe }) => {
+      if (cancelled) return;
+      teardown = mountGlobe(createGlobe);
+    });
+    return () => {
+      cancelled = true;
+      teardown();
+    };
+
+    function mountGlobe(createGlobe: typeof import("cobe").default) {
+    if (!host) return () => {};
     const canvas = document.createElement("canvas");
     canvas.style.cssText = "width:100%;height:100%;display:block";
     host.appendChild(canvas);
@@ -933,7 +962,8 @@ export function TestimonialGlobe({
       host.replaceChildren();
       setGlState("pending");
     };
-  }, [hasSize, dpr, glVersion]);
+    }
+  }, [hasSize, near, dpr, glVersion, place]);
 
   // Los colores siguen a los tokens; claro u oscuro se lee del fondo mismo.
   React.useEffect(() => {
