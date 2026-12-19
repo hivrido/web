@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import MonedaArtista from "./MonedaArtista";
 
 /**
  * La ficha del roster como una pieza con cuerpo.
@@ -43,11 +44,17 @@ type Props = {
   indice: number;
   /** Lo que va acuñado en el sello (la leyenda del emblema). */
   sello: string;
+  /** Grabado en el borde de la moneda. */
+  nombre: string;
+  /** El color del artista (#rrggbb): tiñe el metal. */
+  acento: string;
   children: ReactNode;
 };
 
-export default function FichaViva({ href, style, indice, sello, children }: Props) {
+export default function FichaViva({ href, style, indice, sello, nombre, acento, children }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const [monedaLista, setMonedaLista] = useState(false);
+  const onLista = useCallback((v: boolean) => setMonedaLista(v), []);
   const numero = String(indice + 1).padStart(2, "0");
 
   useEffect(() => {
@@ -199,8 +206,10 @@ export default function FichaViva({ href, style, indice, sello, children }: Prop
         <span className="art-ficha-holo" />
       </span>
 
-      {/* El sello: la cifra del artista acuñada en una moneda con canto. */}
-      <span className="art-ficha-sello" aria-hidden>
+      {/* El sello: la cifra del artista acuñada en una moneda. La de WebGL
+          (MonedaArtista) reemplaza a la CSS cuando está lista. */}
+      <span className={`art-ficha-sello${monedaLista ? " is-live" : ""}`} aria-hidden>
+        <MonedaArtista leyenda={sello} nombre={nombre} acento={acento} onLista={onLista} />
         <span className="art-sello-giro">
           {Array.from({ length: 8 }, (_, k) => (
             <span key={k} className="art-sello-capa" style={{ "--k": k } as CSSProperties} />

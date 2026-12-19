@@ -235,6 +235,8 @@ export default function ArtistasPage() {
                 href={`/artistas/${a.slug}`}
                 indice={i}
                 sello={a.emblema.leyenda}
+                nombre={a.nombre}
+                acento={a.acento.hex}
                 /* El acento propio del artista tiñe su fila del índice: dos
                    fichas seguidas no se leen como la misma plantilla. */
                 style={estiloAcento(a)}
