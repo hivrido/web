@@ -26,7 +26,8 @@ import "../../../src/home/pie.css";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-export default function PieHivrido({ ruta, portada = false }: { ruta: string; portada?: boolean }) {
+/** `conMail={false}`: el pie sin la dirección de correo (diseño web la saca). */
+export default function PieHivrido({ ruta, portada = false, conMail = true }: { ruta: string; portada?: boolean; conMail?: boolean }) {
   const pie = useRef<HTMLElement>(null);
   const rutas = [...PUERTAS.filter((p) => p.href).map((p) => ({ label: p.label, href: p.href! })), ...MAS_RUTAS];
 
@@ -78,7 +79,7 @@ export default function PieHivrido({ ruta, portada = false }: { ruta: string; po
           <div>
             <span className="hh-pie-rot">Contacto</span>
             <a href={whatsapp(mensajeGeneral(ruta, "el pie"))} target="_blank" rel="noopener noreferrer" data-wa-origen="el pie">WhatsApp</a>
-            <a href={mail("Consulta desde hivrido.com")}>{MAIL}</a>
+            {conMail && <a href={mail("Consulta desde hivrido.com")}>{MAIL}</a>}
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
           </div>
         </nav>

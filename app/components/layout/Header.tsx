@@ -35,7 +35,8 @@ const NAV_ITEMS = [
  *   secciones están en la misma página. Desde otra ruta hay que anteponer "/"
  *   o el ancla no lleva a ninguna parte: #sec1 solo existe en el home.
  */
-export default function Header({ base = "", logoDelay }: { base?: string; logoDelay?: number }) {
+/** `conMail={false}`: el menú ofrece solo WhatsApp, sin el correo. */
+export default function Header({ base = "", logoDelay, conMail = true }: { base?: string; logoDelay?: number; conMail?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const linkTo = (href: string) => (href.startsWith("#") ? `${base}${href}` : href);
@@ -106,7 +107,7 @@ export default function Header({ base = "", logoDelay }: { base?: string; logoDe
         </ul>
         <div className="nav-cta">
           <WaGeneral lugar="el menú">+ Contacto</WaGeneral>
-          <a href="mailto:hivridoads@gmail.com">hivridoads@gmail.com</a>
+          {conMail && <a href="mailto:hivridoads@gmail.com">hivridoads@gmail.com</a>}
         </div>
       </nav>
     </>

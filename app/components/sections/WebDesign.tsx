@@ -181,8 +181,9 @@ export const WEB_CONTENT: LandingContent = {
 };
 
 /** `destacado`: sección propia justo después de la cinta, antes de los
- *  servicios. Diseño web pone ahí GROW DIGITAL, el celular de la home. */
-export default function WebDesign({ content = WEB_CONTENT, destacado }: { content?: LandingContent; destacado?: React.ReactNode }) {
+ *  servicios. Diseño web pone ahí GROW DIGITAL, el celular de la home.
+ *  `conMail={false}`: el cierre ofrece solo WhatsApp, sin el correo. */
+export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = true }: { content?: LandingContent; destacado?: React.ReactNode; conMail?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -416,9 +417,11 @@ export default function WebDesign({ content = WEB_CONTENT, destacado }: { conten
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </a>
-              <a className="web-cta-mail" href={`mailto:hivridoads@gmail.com?subject=${encodeURIComponent(content.cta.mail)}`}>
-                hivridoads@gmail.com
-              </a>
+              {conMail && (
+                <a className="web-cta-mail" href={`mailto:hivridoads@gmail.com?subject=${encodeURIComponent(content.cta.mail)}`}>
+                  hivridoads@gmail.com
+                </a>
+              )}
             </div>
           </div>
         </div>

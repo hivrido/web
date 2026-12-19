@@ -4,7 +4,7 @@ import HMark from "../components/immersive/HMark";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign from "../components/sections/WebDesign";
 import GrowDigital from "./GrowDigital";
 import { whatsapp } from "../lib/contacto";
@@ -61,7 +61,7 @@ export default function DisenoWebPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -105,8 +105,10 @@ export default function DisenoWebPage() {
 
         {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular
             de GROW DIGITAL, el mismo que ilustra este servicio en la home. */}
-        <WebDesign destacado={<GrowDigital />} />
-        <Footer />
+        <WebDesign destacado={<GrowDigital />} conMail={false} />
+        {/* El pie de la portada: HIVRIDO gigante y el haz que lo cruza. Sin el
+            correo: esta página se contacta solo por WhatsApp. */}
+        <PieHivrido ruta="/diseno-web/" conMail={false} />
       </main>
     </ClientShell>
   );
