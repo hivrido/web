@@ -21,7 +21,7 @@ import MarcaNova from "./MarcaNova";
 const WA = whatsapp("Hola Hivrido! Quiero un presupuesto de branding para mi marca.");
 
 const DESCRIPCION =
-  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Edición de fotogramas y postproducción para cine y series. Diseño de producto y fotografía profesional. Propuesta concreta en 24 horas.";
+  "Branding profesional: identidad de marca, diseño de logo, manual de marca y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Edición de fotogramas y postproducción para cine y series. Diseño de producto y fotografía profesional. Propuesta concreta en 24 horas.";
 
 export const metadata: Metadata = {
   title: "Branding e Identidad de Marca | Manual de Marca | Hivrido",
@@ -31,7 +31,6 @@ export const metadata: Metadata = {
     "identidad de marca",
     "manual de marca",
     "diseño de logo",
-    "naming",
     "identidad visual",
     "renders 3d",
     "renders de arquitectura",
@@ -62,12 +61,10 @@ const CONTENT: LandingContent = {
     "Identidad de marca",
     "Manual de marca",
     "Diseño de logo",
-    "Naming",
     "Renders 3D",
     "Arquitectura e interiores",
     "Postproducción",
     "Fotografía de producto",
-    "Rebranding",
   ],
   title: { eyebrow: "Qué hacemos", lines: ["Identidad", "de Marca"] },
   lead: (
@@ -110,33 +107,6 @@ const CONTENT: LandingContent = {
     },
     {
       num: "04",
-      title: "Naming y voz",
-      tags: ["Nombre", "Claim", "Tono", "Mensajes"],
-      desc: "Cómo se llama y cómo habla. Nombre, bajada y el tono con el que la marca se dirige a su público en cada canal.",
-      headline: "Que suene a vos antes de ver el logo.",
-      body: "Trabajamos el nombre, el claim y la voz de la marca: qué palabras usa, cuáles evita y cómo cambia el registro entre una campaña, una respuesta de soporte y un contrato. Con ejemplos escritos, no con adjetivos.",
-      stat: ["Voz", "Definida con ejemplos, no con adjetivos"],
-    },
-    {
-      num: "05",
-      title: "Aplicaciones",
-      tags: ["Papelería", "Packaging", "Redes", "Señalética"],
-      desc: "La marca puesta a trabajar: piezas para redes, papelería, packaging, indumentaria, vehículos y local.",
-      headline: "La identidad, aplicada.",
-      body: "Bajamos el sistema a las piezas que de verdad usás: plantillas para redes, tarjetas y firmas, packaging, uniformes, señalética y gráfica vehicular. Editables, para que puedas producir sin volver a diseñar.",
-      stat: ["Plantillas", "Editables por tu equipo"],
-    },
-    {
-      num: "06",
-      title: "Rebranding",
-      tags: ["Diagnóstico", "Migración", "Convivencia"],
-      desc: "Cuando la marca ya no representa lo que sos. Renovamos sin perder lo que la gente ya reconoce de vos.",
-      headline: "Cambiar sin empezar de cero.",
-      body: "Diagnosticamos qué activos de tu marca actual conviene conservar y cuáles pesan en contra, y planificamos la transición: qué sale primero, cómo convive lo viejo con lo nuevo y cómo se comunica el cambio.",
-      stat: ["Plan", "Transición ordenada, no un apagón"],
-    },
-    {
-      num: "07",
       title: "Renders y visualización 3D",
       tags: ["SketchUp", "Rhino", "Revit", "Unreal", "IA"],
       desc: "Arquitectura, interiores y exteriores modelados con medidas exactas y todo a escala. Lo que se ve en el render es lo que se construye.",
@@ -145,7 +115,7 @@ const CONTENT: LandingContent = {
       stat: ["A escala", "Medidas exactas, listas para obra"],
     },
     {
-      num: "08",
+      num: "05",
       title: "Edición de fotogramas y postproducción",
       tags: ["Fotograma", "Color", "Retoque", "Cine"],
       desc: "Postproducción profesional para filmaciones, series y películas: trabajamos cada fotograma hasta dejar la obra con la calidad de las grandes producciones de Hollywood.",
@@ -154,7 +124,7 @@ const CONTENT: LandingContent = {
       stat: ["60 fps", "Cada fotograma de cada segundo, trabajado"],
     },
     {
-      num: "09",
+      num: "06",
       title: "Diseño de producto y fotografía",
       tags: ["Producto", "Packshot", "Retoque", "E-commerce"],
       desc: "Diseño de producto, fotografía profesional y edición: el producto pensado, iluminado y retocado para que se vea igual de bien en la góndola, en la tienda online y en una campaña.",
