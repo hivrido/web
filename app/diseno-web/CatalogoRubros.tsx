@@ -63,7 +63,7 @@ function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLEleme
       <span className="cr-nombre">{r.rubro}</span>
       <span className="cr-pie">
         <span className="cr-cuenta">{r.sistemas.length} sistemas</span>
-        <span className="cr-ver boton-flujo" aria-hidden>
+        <span className="cr-ver boton-flujo" data-lumen="on" aria-hidden>
           Ver
           <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
         </span>

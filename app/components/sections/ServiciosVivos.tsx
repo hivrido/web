@@ -64,7 +64,6 @@ function Pieza({ sv, indice, onAbrir }: { sv: Servicio; indice: number; onAbrir:
       <button
         type="button"
         className="svx-ver boton-flujo"
-        data-lumen="off"
         onClick={(e) => { e.stopPropagation(); onAbrir(); }}
         aria-label={`Ver detalle de ${sv.title}`}
       >

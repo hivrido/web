@@ -28,7 +28,9 @@
  * de la casa: violeta, lila y oro. `--lumen-ganancia` ajusta la intensidad.
  *
  * `data-lumen` suma un elemento que el selector no alcanza y
- * `data-lumen="off"` lo excluye a él y a todo lo de adentro.
+ * `data-lumen="off"` lo excluye a él y a todo lo de adentro, salvo lo que
+ * vuelva a pedirla más adentro con `data-lumen="on"`: manda el más cercano.
+ * Así una pieza entera puede quedar afuera y su botón, adentro.
  */
 
 import { reducedMotion } from "./quality";
@@ -356,7 +358,7 @@ export function instalarLumen(): () => void {
   /* ── Qué cuenta como botón ── */
   function botonDe(t: EventTarget | null): HTMLElement | null {
     const el = (t as Element | null)?.closest?.<HTMLElement>(BOTONES);
-    if (!el || el.closest("[data-lumen='off']")) return null;
+    if (!el || el.closest("[data-lumen]")?.getAttribute("data-lumen") === "off") return null;
     if (el.matches(":disabled, [aria-disabled='true']")) return null;
     const r = el.getBoundingClientRect();
     if (r.height < ALTO_MIN || r.height > ALTO_MAX || r.width > ANCHO_MAX) return null;

@@ -49,6 +49,16 @@ export function useInclinacion(ref: RefObject<HTMLElement | null>, { giroX = 9, 
 
     /* Puntero: la pieza se inclina hacia él y se acerca */
     const alMover = (e: PointerEvent) => {
+      /* Sobre el botón de la pieza, se endereza: Lumen pinta su luz en una
+         capa plana sobre el rectángulo del botón, y con la pieza girada no
+         calzaría con la píldora. */
+      if ((e.target as Element | null)?.closest?.(".boton-flujo")) {
+        meta.rx = 0;
+        meta.ry = 0;
+        meta.z = 1;
+        mover();
+        return;
+      }
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
