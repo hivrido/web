@@ -15,14 +15,13 @@ import "./grow.css";
  */
 
 const WA = whatsapp("Hola Hivrido! Quiero desarrollar un sistema a medida.");
-const TAGS = ["Diseño Web", "Apps", "CRM", "Engagement"];
 
 export default function GrowDigital() {
   return (
     <section className="gd-sec" aria-labelledby="gd-titulo">
       <div className="section-container gd-grid">
         <ObservaDemo>
-          {/* El celular apunta a los trabajos: es la prueba de lo que dibuja */}
+          {/* El celular apunta a los trabajos, justo arriba: la prueba de lo que dibuja */}
           <AppDemo href="#sec-trabajos" />
         </ObservaDemo>
 
@@ -36,9 +35,6 @@ export default function GrowDigital() {
             <br />
             Digital
           </h2>
-          <p className="gd-meta">
-            Desarrollamos <span>sistemas personalizados</span>
-          </p>
           <p className="gd-cuerpo">
             Diseño web y aplicaciones a medida, con el software que hace falta
             detrás: sistemas CRM, integraciones y automatizaciones que conectan lo
@@ -46,11 +42,6 @@ export default function GrowDigital() {
             Python y las últimas tecnologías, para que cada pieza escale con el
             negocio.
           </p>
-          <ul className="gd-tags" aria-label="Qué incluye">
-            {TAGS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
           <a className="gd-cta" href={WA} target="_blank" rel="noopener noreferrer">
             Pedir presupuesto
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

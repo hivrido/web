@@ -180,7 +180,7 @@ export const WEB_CONTENT: LandingContent = {
   },
 };
 
-/** `despues`: bloque propio entre los servicios y los trabajos. Diseño web
+/** `despues`: bloque propio entre los trabajos y los testimonios. Diseño web
  *  pone ahí el celular de GROW DIGITAL que en la home ilustra el servicio. */
 export default function WebDesign({ content = WEB_CONTENT, despues }: { content?: LandingContent; despues?: React.ReactNode }) {
   const [active, setActive] = useState<number | null>(null);
@@ -327,8 +327,6 @@ export default function WebDesign({ content = WEB_CONTENT, despues }: { content?
            el servicio que la lista acaba de nombrar ── */}
       {content.hive !== false && <AIHiveSection ctaHref={`#${content.id}`} />}
 
-      {despues}
-
       {/* ── Trabajos ── */}
       {content.trabajos?.length ? (
       <section id="sec-trabajos" className="web-section web-section--alt section">
@@ -374,6 +372,8 @@ export default function WebDesign({ content = WEB_CONTENT, despues }: { content?
         </div>
       </section>
       ) : null}
+
+      {despues}
 
       {/* ── Testimonios ── */}
       <section className="web-section section">

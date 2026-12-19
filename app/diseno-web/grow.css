@@ -64,49 +64,12 @@
   color: #f2f0f7;
 }
 
-.gd-meta {
-  margin: 22px 0 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.3rem, 2.3vw, 2rem);
-  line-height: 1.15;
-  color: #f2f0f7;
-}
-.gd-meta span {
-  background: linear-gradient(100deg, #b026ff, #e08bff 60%, #b026ff);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gd-meta span { animation: gd-brillo 6s ease-in-out infinite alternate; }
-}
-@keyframes gd-brillo { to { background-position: 100% 0; } }
-
 .gd-cuerpo {
-  margin: 20px 0 0;
+  margin: 26px 0 0;
   max-width: 54ch;
   font-size: clamp(0.98rem, 1.2vw, 1.1rem);
   line-height: 1.75;
   color: #b3acc4;
-}
-
-.gd-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.gd-tags li {
-  padding: 8px 16px;
-  border-radius: 99px;
-  font-size: 0.9rem;
-  color: #e3d4ff;
-  border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent);
-  background: color-mix(in srgb, var(--ac) 8%, transparent);
 }
 
 .gd-cta {
