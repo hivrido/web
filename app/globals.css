@@ -2294,6 +2294,7 @@ html.lenis { height: auto; }
    `margin: auto` del hijo centra igual mientras sobra lugar y se rinde a cero
    cuando no, dejando que scrollee el overlay. */
 .svc-modal-overlay {
+  --svc-borde: clamp(10px, 2.5dvh, 24px);
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -2304,7 +2305,7 @@ html.lenis { height: auto; }
   justify-content: center;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 24px;
+  padding: var(--svc-borde);
   animation: svcOverlayIn 0.35s ease forwards;
 }
 .svc-modal {
@@ -2318,9 +2319,16 @@ html.lenis { height: auto; }
   background: linear-gradient(135deg, rgba(20,5,12,0.97) 0%, rgba(10,10,10,0.99) 100%);
   border: 1px solid rgba(255,10,130,0.2);
   box-shadow: 0 0 80px rgba(255,10,130,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
-  max-width: 680px;
+  max-width: 760px;
   width: 100%;
-  padding: 56px 52px 48px;
+  /* Entra entero en la ventana, sin scroll, en escritorio y en el teléfono:
+     los espacios y los cuerpos de letra escalan con el alto de la pantalla,
+     y si aun así no alcanza, solo el texto del medio se desplaza por dentro.
+     El titular, la X y «Pedir presupuesto» quedan siempre a la vista. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--svc-borde));
+  padding: clamp(26px, 5.5dvh, 56px) clamp(20px, 5vw, 52px) clamp(22px, 4.5dvh, 48px);
   overflow: hidden;
   animation: svcModalIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -2401,29 +2409,60 @@ html.lenis { height: auto; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #FF0A82;
-  margin-bottom: 20px;
+  margin-bottom: clamp(10px, 2dvh, 20px);
+  padding-right: 56px;   /* el lugar de la X */
+  flex-shrink: 0;
 }
 .svc-modal-headline {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-size: clamp(1.15rem, min(4vw, 4.4dvh), 2.2rem);
   font-weight: 800;
   color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   line-height: 1.15;
-  margin-bottom: 28px;
+  margin-bottom: clamp(12px, 2.8dvh, 28px);
+  padding-right: 40px;
+  flex-shrink: 0;
 }
 .svc-modal-divider {
   height: 1px;
   background: linear-gradient(to right, rgba(255,10,130,0.4), rgba(196,0,106,0.2), transparent);
-  margin-bottom: 28px;
+  margin-bottom: clamp(12px, 2.8dvh, 28px);
+  flex-shrink: 0;
 }
 .svc-modal-body {
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: clamp(13px, 2dvh, 15px);
+  line-height: 1.7;
   color: rgba(240,240,240,0.72);
-  margin-bottom: 36px;
-  max-width: 520px;
+  margin-bottom: clamp(14px, 3.4dvh, 36px);
+  max-width: 64ch;
+  /* La única parte que cede: si no entra, se desplaza ella sola */
+  flex: 0 1 auto;
+  min-height: 4.5em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,10,130,0.45) transparent;
+}
+/* Cuando el texto se desplaza, su borde de abajo se desvanece: avisa que
+   sigue. Va atado al scroll del propio texto, así que si entra entero la
+   línea de tiempo no existe y no se apaga nada. Sin soporte de líneas de
+   tiempo, la animación dura 0 s y queda en su final: sin desvanecido. */
+.svc-modal-overlay .svc-modal-body {
+  animation-name: svc-sigue;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self);
+}
+@keyframes svc-sigue {
+  0%, 96% {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent);
+  }
+  100% { -webkit-mask-image: none; mask-image: none; }
 }
 .svc-modal-stat {
   display: flex;
@@ -2431,8 +2470,9 @@ html.lenis { height: auto; }
   align-items: baseline;
   column-gap: 14px;
   row-gap: 8px;
-  margin-bottom: 28px;
-  padding: 18px 24px;
+  margin-bottom: clamp(12px, 2.6dvh, 28px);
+  padding: clamp(10px, 1.8dvh, 18px) clamp(16px, 2.4vw, 24px);
+  flex-shrink: 0;
   background: rgba(255,10,130,0.05);
   border-left: 2px solid rgba(255,10,130,0.5);
 }
@@ -2463,7 +2503,8 @@ html.lenis { height: auto; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 36px;
+  margin-bottom: clamp(16px, 3.4dvh, 36px);
+  flex-shrink: 0;
 }
 .svc-tag {
   font-size: 9px;
@@ -2475,7 +2516,7 @@ html.lenis { height: auto; }
   border: 1px solid rgba(255,0,110,0.15);
   background: transparent;
 }
-.svc-modal-cta-row { display: flex; }
+.svc-modal-cta-row { display: flex; flex-shrink: 0; }
 
 /* La misma píldora que cierra las fichas de la portada: redondeada, fondo
    traslúcido con el acento, texto en blanco y la luz recorriendo el borde. */
@@ -2550,10 +2591,16 @@ html.lenis { height: auto; }
   /* Sin `align-items: flex-end`: quedaba pegado al borde inferior. Y sin
      scroll propio: el boton de cerrar va absoluto dentro del modal, asi que
      scrollear adentro se lo llevaba fuera de vista. Scrollea el overlay. */
-  .svc-modal-overlay { padding: 12px; }
-  .svc-modal { padding: 44px 24px 32px; }
-  .svc-modal-headline { font-size: 1.2rem; }
-  .svc-modal-body { font-size: 14px; }
+  .svc-modal-overlay { --svc-borde: 10px; }
+  .svc-modal-headline { font-size: clamp(1.05rem, 3.2dvh, 1.25rem); }
+  .svc-modal-stat-label { flex-basis: 160px; letter-spacing: 0.08em; }
+  /* En el teléfono el texto ocupa muchas más líneas: interlineado y aire
+     más cortos para que el modal entre entero también ahí. */
+  .svc-modal-body { line-height: 1.55; }
+  .svc-modal-num-label { margin-bottom: 8px; }
+  .svc-modal-stat { padding-block: 8px; column-gap: 10px; row-gap: 2px; }
+  .svc-modal-tags-row { gap: 6px; }
+  .svc-modal-cta { min-height: 44px; padding-block: 12px; }
 }
 
 /* ── AIHiveSection ── */

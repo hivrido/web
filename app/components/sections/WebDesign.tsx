@@ -252,7 +252,7 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = 
           style={{ background: `linear-gradient(90deg, ${COLORS.primary}, ${COLORS.secondary})` }}
         />
 
-        <p className="svc-modal-body">{s.body}</p>
+        <p className="svc-modal-body" data-lenis-prevent>{s.body}</p>
 
         <div className="svc-modal-stat">
           <span className="svc-modal-stat-num" style={gradientText}>{s.stat[0]}</span>
