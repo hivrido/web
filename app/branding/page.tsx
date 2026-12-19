@@ -21,7 +21,7 @@ import MarcaNova from "./MarcaNova";
 const WA = whatsapp("Hola Hivrido! Quiero un presupuesto de branding para mi marca.");
 
 const DESCRIPCION =
-  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino y Revit. Propuesta concreta en 24 horas.";
+  "Branding profesional: identidad de marca, diseño de logo, manual de marca, naming y sistema visual completo. Renders de arquitectura, interiores y exteriores a escala con SketchUp, Rhino, Revit y Unreal. Propuesta concreta en 24 horas.";
 
 export const metadata: Metadata = {
   title: "Branding e Identidad de Marca | Manual de Marca | Hivrido",
@@ -131,10 +131,10 @@ const CONTENT: LandingContent = {
     {
       num: "07",
       title: "Renders y visualización 3D",
-      tags: ["SketchUp", "Rhino", "Revit", "IA"],
+      tags: ["SketchUp", "Rhino", "Revit", "Unreal", "IA"],
       desc: "Arquitectura, interiores y exteriores modelados con medidas exactas y todo a escala. Lo que se ve en el render es lo que se construye.",
       headline: "Verlo antes de construirlo.",
-      body: "Modelamos arquitectura, interiores y exteriores con precisión de obra: medidas exactas, todo a escala, nada de dibujos aproximados. Manejamos profesionalmente SketchUp, Rhino y Revit, y sumamos inteligencia artificial donde acelera sin resignar control: variantes de materiales, ambientación y postproducción de la imagen final.",
+      body: "Modelamos arquitectura, interiores y exteriores con precisión de obra: medidas exactas, todo a escala, nada de dibujos aproximados. Manejamos profesionalmente SketchUp, Rhino, Revit y Unreal Engine, y sumamos inteligencia artificial donde acelera sin resignar control: variantes de materiales, ambientación y postproducción de la imagen final.",
       stat: ["A escala", "Medidas exactas, listas para obra"],
     },
   ],
