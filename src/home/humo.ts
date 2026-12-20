@@ -19,10 +19,19 @@ const amortiguar = (cur: number, obj: number, dt: number, tau: number) =>
 /* La escena: el ancho del contenedor; el alto deja aire arriba para el humo. */
 const altoEscena = (w: number) => Math.round(Math.max(150, w * 0.24));
 
-function grillas(w: number, h: number) {
+/* Calidad por equipo: celulares y equipos justos (tier 1) resuelven la mitad
+   de celdas, con menos iteraciones de presión, a densidad 1 y a 30 cuadros;
+   el humo se ve igual de suave y cuesta menos de un tercio. */
+const CALIDAD = {
+  1: { vh: 64, dmax: 280, iter: 12, dpr: 1, cuadro: 1 / 31 },
+  2: { vh: 128, dmax: 420, iter: 20, dpr: 1.5, cuadro: 0 },
+} as const;
+type Calidad = (typeof CALIDAD)[1 | 2];
+
+function grillas(w: number, h: number, q: Calidad) {
   const asp = w / h;
-  const vh = 128;
-  const dh = Math.min(420, Math.max(160, Math.round(h)));
+  const vh = q.vh;
+  const dh = Math.min(q.dmax, Math.max(160, Math.round(h)));
   return { vw: Math.max(8, Math.round(vh * asp)), vh, dw: Math.max(8, Math.round(dh * asp)), dh };
 }
 
@@ -107,7 +116,8 @@ type FBO = { t: WebGLTexture; f: WebGLFramebuffer; w: number; h: number };
 type Par = { r: FBO; w: FBO; swap: () => void };
 
 /** Monta el humo en `caja`, que tiene un <canvas> y el <h2> con la palabra. */
-export async function montarHumo(caja: HTMLElement, o: { quieto: boolean }) {
+export async function montarHumo(caja: HTMLElement, o: { quieto: boolean; tier: 1 | 2 }) {
+  const q = CALIDAD[o.tier];
   const canvas = caja.querySelector("canvas");
   const titulo = caja.querySelector("h2");
   if (!canvas || !titulo) return;
@@ -250,7 +260,7 @@ export async function montarHumo(caja: HTMLElement, o: { quieto: boolean }) {
     pasar("div", divF, vw, vh, { u: vel.r.t }, {});
     pasar("clr", prs.w, vw, vh, { p: prs.r.t }, { k: 0.8 });
     prs.swap();
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < q.iter; i++) {
       pasar("pres", prs.w, vw, vh, { p: prs.r.t, dv: divF.t }, {});
       prs.swap();
     }
@@ -282,10 +292,10 @@ export async function montarHumo(caja: HTMLElement, o: { quieto: boolean }) {
     W = Math.max(1, Math.round(caja.getBoundingClientRect().width));
     H = altoEscena(W);
     caja.style.setProperty("--humo-alto", H + "px");
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(devicePixelRatio || 1, q.dpr);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    const gs = grillas(W, H);
+    const gs = grillas(W, H, q);
     hornear(gs.dw, gs.dh);
     g.bindTexture(g.TEXTURE_2D, texMascara);
     g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
@@ -308,7 +318,11 @@ export async function montarHumo(caja: HTMLElement, o: { quieto: boolean }) {
   const cuadro = (ahora: number) => {
     raf = 0;
     if (!visible || document.hidden) return;
-    const dt = ultimo ? Math.min((ahora - ultimo) / 1000, 1 / 40) : 1 / 60;
+    if (ultimo && (ahora - ultimo) / 1000 < q.cuadro) {
+      raf = requestAnimationFrame(cuadro);
+      return;
+    }
+    const dt = ultimo ? Math.min((ahora - ultimo) / 1000, 1 / 25) : 1 / 60;
     ultimo = ahora;
     tiempo += dt;
     entrada = amortiguar(entrada, visto ? 1 : 0, dt, 0.9);

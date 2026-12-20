@@ -371,11 +371,16 @@ document.querySelectorAll<HTMLElement>(".hh .hive").forEach((el) =>
 /* ── Manifiesto: la palabra en humo ──
    El solver y sus sombreadores se piden recién cuando la sección se acerca. */
 document.querySelectorAll<HTMLElement>("[data-humo]").forEach((caja) => {
-  if (deviceTier() === 0) return;
+  const tier = deviceTier();
+  if (tier === 0) return;
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    whenIdle(() => import("./humo").then(({ montarHumo }) => montarHumo(caja, { quieto })), { timeout: 800 });
+    whenIdle(async () => {
+      if (await lowBattery()) return;
+      const { montarHumo } = await import("./humo");
+      montarHumo(caja, { quieto, tier });
+    }, { timeout: 800 });
   }, { rootMargin: "400px 0px" });
   io.observe(caja);
 });
