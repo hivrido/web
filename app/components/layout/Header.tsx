@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import LogoAnimated from "../ui/LogoAnimated";
 import ScrambleLink from "../ui/ScrambleLink";
 import WaGeneral from "../../components/ui/WaGeneral";
@@ -67,12 +68,12 @@ export default function Header({ base = "", logoDelay, conMail = true, conPlay =
                 lugares apuntan al mismo lado o el sitio manda a la gente a un
                 perfil que ya no se usa. */}
             {conPlay ? (
-              <a href="/play/" className="play-btn" aria-label="Hivrido PLAY">
+              <Link href="/play/" className="play-btn" aria-label="Hivrido PLAY">
                 <span className="play-btn-ico" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>
                 </span>
                 <span className="play-btn-txt" aria-hidden="true">Play</span>
-              </a>
+              </Link>
             ) : (
             <a href="https://www.instagram.com/hivrido.product.x1_ok/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

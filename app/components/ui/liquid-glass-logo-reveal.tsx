@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from "react";
-import { BOX, loadLogo, logoUrl, settingsFor, startEngine, type GlassEngine, type GlassTuning, type Live, type Look, type Settings } from "./glass-reveal/engine";
+import { deviceTier } from "../immersive/quality";
+import { BOX, BUDGETS, loadLogo, logoUrl, settingsFor, startEngine, type GlassEngine, type GlassTuning, type Live, type Look, type Settings } from "./glass-reveal/engine";
 import { HIVRIDO_GLASS, HMARK_GLASS_SVG } from "./glass-reveal/hivrido";
 
 /**
@@ -58,7 +59,8 @@ export function GlassIconReveal({
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    const engine = startEngine(wrap, live);
+    const tier = deviceTier();
+    const engine = tier === 0 ? null : startEngine(wrap, live, undefined, BUDGETS[tier]);
     if (!engine) {
       const id = requestAnimationFrame(() => setFallback(true));
       return () => cancelAnimationFrame(id);

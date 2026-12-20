@@ -370,8 +370,9 @@ document.querySelectorAll<HTMLElement>(".hh .hive").forEach((el) =>
 );
 
 /* ── H▷ en vidrio (manifiesto) ──
-   El motor y el campo de distancia del logo (~100 ms) se piden recién cerca
-   de la pantalla y con el navegador libre. Arranca con el H▷ plano y el
+   El motor y el campo de distancia del logo (~25 ms) se piden una pantalla
+   antes de llegar y con el navegador libre, para no coincidir con el scroll;
+   la calidad (muestras, resolución, cuadros) sigue al equipo. Arranca con el H▷ plano y el
    vidrio se forma alrededor hasta sostenerlo, con el canto que lo dobla en
    color, y queda así. Cuando pinta el primer cuadro el SVG se apaga; un clic
    lo repite. Sin WebGL2 queda el SVG. */
@@ -384,16 +385,16 @@ document.querySelectorAll<HTMLElement>("[data-vidrio]").forEach((caja) => {
     io.disconnect();
     whenIdle(async () => {
       if (await lowBattery()) return;
-      const [{ startEngine, loadLogo }, { HIVRIDO_GLASS, HMARK_GLASS_SVG }] = await Promise.all([
+      const [{ startEngine, loadLogo, BUDGETS }, { HIVRIDO_GLASS, HMARK_GLASS_SVG }] = await Promise.all([
         import("../../app/components/ui/glass-reveal/engine"),
         import("../../app/components/ui/glass-reveal/hivrido"),
       ]);
-      const motor = startEngine(caja, { current: { settings: HIVRIDO_GLASS, loop: false, speed: 1, mode: "form", glassAt: 1.3 } }, () => marca.classList.add("is-vidrio"));
+      const motor = startEngine(caja, { current: { settings: HIVRIDO_GLASS, loop: false, speed: 1, mode: "form", glassAt: 1.3 } }, () => marca.classList.add("is-vidrio"), BUDGETS[tier]);
       if (!motor) return;
       motor.setLogo(await loadLogo(HMARK_GLASS_SVG));
       caja.addEventListener("click", () => motor.replay());
     }, { waitForGesture: tier < 2 });
-  }, { rootMargin: "200px 0px" });
+  }, { rootMargin: "600px 0px" });
   io.observe(caja);
 });
 
