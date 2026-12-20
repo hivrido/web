@@ -2635,18 +2635,9 @@ html.lenis { height: auto; }
   margin-bottom: 100px;
 }
 
-.aih-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  background: rgba(255,10,130,0.07);
-  margin-bottom: 70px;
-}
-
 @media (max-width: 1024px) {
   .section-container { padding: 0 40px; }
   .aih-intro-grid { gap: 56px; margin-bottom: 72px; }
-  .aih-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
 }
 
 @media (max-width: 768px) {
@@ -2657,7 +2648,6 @@ html.lenis { height: auto; }
     gap: 40px;
     margin-bottom: 56px;
   }
-  .aih-grid { grid-template-columns: 1fr; gap: 20px; margin-bottom: 48px; }
   .aih-network-wrap { padding: 24px 16px 20px; }
 }
 
@@ -2669,35 +2659,6 @@ html.lenis { height: auto; }
 
 @media (max-width: 420px) {
   .section-container { padding: 0 16px; }
-}
-
-.aih-card {
-  background: rgba(10,10,10,0.8);
-  padding: 32px 28px;
-  border: 1px solid rgba(255,10,130,0.1);
-  position: relative;
-  overflow: hidden;
-}
-
-.aih-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,10,130,0.08) 0%, transparent 100%);
-  pointer-events: none;
-}
-
-.aih-card:hover {
-  border-color: rgba(255,10,130,0.25);
-  box-shadow: 0 0 30px rgba(255,10,130,0.1);
-}
-
-.aih-icon-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-  color: #FF0A82;
 }
 
 /* Fuxxia corners */

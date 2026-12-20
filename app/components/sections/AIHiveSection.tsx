@@ -3,87 +3,8 @@
 import ScrollReveal from "../ui/ScrollReveal";
 import SectionTitle from "../ui/SectionTitle";
 import OrbitalHive from "../ui/OrbitalHive";
+import ColmenaModulos from "./ColmenaModulos";
 import { whatsapp } from "../../lib/contacto";
-
-const IcoNetwork = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <circle cx="12" cy="4" r="2.2"/>
-    <circle cx="4.5" cy="19" r="2.2"/>
-    <circle cx="19.5" cy="19" r="2.2"/>
-    <line x1="12" y1="6.2" x2="4.5" y2="16.8"/>
-    <line x1="12" y1="6.2" x2="19.5" y2="16.8"/>
-    <line x1="6.7" y1="19" x2="17.3" y2="19"/>
-  </svg>
-);
-const IcoAuto = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <circle cx="12" cy="12" r="3"/>
-    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-  </svg>
-);
-const IcoRefresh = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <polyline points="23 4 23 10 17 10"/>
-    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-  </svg>
-);
-const IcoSpark = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-  </svg>
-);
-const IcoLayers = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-    <polyline points="2 17 12 22 22 17"/>
-    <polyline points="2 12 12 17 22 12"/>
-  </svg>
-);
-const IcoTrend = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
-    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-    <polyline points="17 6 23 6 23 12"/>
-  </svg>
-);
-
-const cards = [
-  {
-    num: "01",
-    icon: <IcoNetwork />,
-    title: "Agentes que analizan",
-    text: "Monitorean tu mercado, competencia y audiencia en tiempo real. Sin dashboards manuales. Sin demoras.",
-  },
-  {
-    num: "02",
-    icon: <IcoAuto />,
-    title: "Agentes que ejecutan",
-    text: "Automatizan tareas de alto volumen: contenido, reportes, seguimiento, actualización de sistemas y campañas. 24/7.",
-  },
-  {
-    num: "03",
-    icon: <IcoRefresh />,
-    title: "Agentes que optimizan",
-    text: "Cada ciclo mejora el anterior. Aprenden de los resultados y ajustan estrategia, presupuesto y mensajes automáticamente.",
-  },
-  {
-    num: "04",
-    icon: <IcoSpark />,
-    title: "Producción a escala",
-    text: "Generan creatividades, copies y variaciones en masa. La visión humana define la dirección — la IA produce sin límite.",
-  },
-  {
-    num: "05",
-    icon: <IcoLayers />,
-    title: "Integración total",
-    text: "Se conectan a tus APIs, CRM, plataformas de ads, ecommerce y canales de comunicación. Sin fricciones.",
-  },
-  {
-    num: "06",
-    icon: <IcoTrend />,
-    title: "Escalado sin fricción",
-    text: "La colmena crece con tu negocio. Más volumen, misma calidad. Sin contratar más equipo ni perder velocidad.",
-  },
-];
 
 /**
  * `ctaHref` apunta al bloque de servicios de la página que la monta: en la home
@@ -180,64 +101,8 @@ export default function AIHiveSection({ ctaHref = "#sec4" }: { ctaHref?: string 
           </ScrollReveal>
         </div>
 
-        <div className="aih-grid">
-          {cards.map((card, i) => (
-            <ScrollReveal key={i} delay={i * 70}>
-              <div className="aih-card" style={{
-                background: "linear-gradient(135deg, rgba(255,10,130,0.05) 0%, rgba(10,10,10,0.4) 100%)",
-                border: "1px solid rgba(255,10,130,0.15)",
-                padding: "28px 24px",
-                position: "relative",
-              }}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
-                    marginBottom: "20px",
-                  }}
-                >
-                  <div className="aih-icon-wrap" aria-hidden style={{ color: "rgba(255,10,130,0.7)" }}>
-                    {card.icon}
-                  </div>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "0.52rem",
-                      color: "rgba(255,10,130,0.4)",
-                      letterSpacing: "0.22em",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {card.num}
-                  </span>
-                </div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.04em",
-                    marginBottom: "10px",
-                    color: "var(--text)",
-                    lineHeight: 1.45,
-                  }}
-                >
-                  {card.title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: "0.84rem",
-                    color: "var(--text-muted)",
-                    lineHeight: 1.75,
-                  }}
-                >
-                  {card.text}
-                </p>
-              </div>
-            </ScrollReveal>
-          ))}
-        </div>
+        {/* Los seis módulos: panal 3D interactivo con su consola */}
+        <ColmenaModulos />
 
         <ScrollReveal>
           <div
