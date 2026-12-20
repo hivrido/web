@@ -954,7 +954,7 @@
 }
 @keyframes hh-agente-brillo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 
-/* Teléfono: dos por fila, PUNY y ADS arriba */
+/* Teléfono: dos por fila, PUNY y Adys arriba */
 @media (max-width: 680px) {
   .hh-agentes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
   .hh-agente-fn { font-size: 12px; }

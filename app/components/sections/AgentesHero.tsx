@@ -11,7 +11,7 @@ import "./agentes-hero.css";
 /**
  * El agente de cada landing de servicio, en el arranque y en el lugar del
  * símbolo H▷: uno por página. PUNY, la gota de ojos cerrados, es el cerebro
- * de la colmena y vive en /colmena-agentes; ADS, Agente de Diseño y Agente Programador son los
+ * de la colmena y vive en /colmena-agentes; Adys, Pixel y Prompy son los
  * agentes de publicidad, branding y diseño web.
  *
  * El botón de la tarjeta baja a los servicios de la página. Sin WebGL
