@@ -343,7 +343,12 @@
    cuadrada y se centra con inset simétrico. El logo ocupa casi toda la caja;
    los anillos y las ondas salen hacia afuera. */
 .hh-mani-marca { position: relative; justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
-.hh-mani-hmark { position: absolute !important; inset: 6%; width: auto !important; z-index: 2; }
+.hh-mani-hmark { position: absolute !important; inset: 6%; width: auto !important; z-index: 2; transition: opacity 0.6s ease; }
+/* El revelado en vidrio (cliente.ts): pinta solo luz sobre transparente, así
+   la aurora y los anillos se ven a través. Toma el lugar del SVG al pintar. */
+.hh-mani-vidrio { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity 0.6s ease; cursor: pointer; }
+.hh-mani-marca.is-vidrio .hh-mani-vidrio { opacity: 1; }
+.hh-mani-marca.is-vidrio .hh-mani-hmark { opacity: 0; }
 /* Aurora: un halo violeta-fucsia que gira y respira detrás del logo */
 .hh-aurora-mani {
   position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; filter: blur(38px); opacity: 0.75;

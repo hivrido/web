@@ -233,7 +233,10 @@ function Manifiesto() {
           <span className="hh-orbe is-3"><i /></span>
           <span className="hh-orbe is-4" />
           <span className="hh-orbe is-5"><i /></span>
+          {/* El SVG del H▷ es lo que se ve al instante; encima, cliente.ts
+              monta el revelado en vidrio y el SVG se apaga. */}
           <HMark className="hh-mani-hmark" />
+          <div className="hh-mani-vidrio" data-vidrio />
         </div>
       </div>
     </section>
