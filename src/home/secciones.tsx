@@ -442,7 +442,7 @@ function Colmena() {
         </div>
         <small className="hh-colmena-con">Conectado con</small>
         <div className="hh-colmena-tags" data-f="connected" />
-        <a className="hh-colmena-cta hh-haz" data-f="wa" href={datos[0]?.wa} target="_blank" rel="noopener noreferrer">Activar este agente →</a>
+        <a className="hh-colmena-cta hh-haz" data-f="wa" href={datos[0]?.wa} target="_blank" rel="noopener noreferrer">Activar agente →</a>
       </div>
       <script type="application/json" data-agentes dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
     </div>

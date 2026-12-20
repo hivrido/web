@@ -424,7 +424,7 @@ export default function OrbitalHive() {
                 transition: "all 0.3s",
               }}
             >
-              Activar este agente →
+              Activar agente →
             </a>
           </motion.div>
         )}
