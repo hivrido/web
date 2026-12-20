@@ -138,7 +138,7 @@ function Hero() {
         </h1>
         <p className="hh-lead">
           Producción audiovisual, branding, desarrollo digital, publicidad y agentes IA.{" "}
-          <strong>No es una agencia: es un sistema de crecimiento.</strong>
+          <strong>No somos una agencia: somos evolución.</strong>
         </p>
         <div className="hh-ctas">
           <a href="/play/" className="hh-btn is-primary is-haz hh-haz" data-medir="explorar_play" data-medir-origen="hero">
