@@ -4349,7 +4349,28 @@ html.lenis { height: auto; }
 /* ═══════════════════════════════════════════════════════════
    Trabajos en anillo (TrabajosWarp.tsx)
    ═══════════════════════════════════════════════════════════ */
-.tw { margin-top: 56px; }
+.tw { margin-top: 56px; perspective: 1400px; }
+/* Entrada: el escenario llega inclinado desde abajo, como una pantalla que se
+   endereza; la ficha lo sigue. */
+.tw-escenario,
+.tw-ficha {
+  opacity: 0;
+  transition: opacity 1s ease, transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tw-escenario { transform: translate3d(0, 60px, -120px) rotateX(18deg) scale(0.94); transform-origin: 50% 100%; }
+.tw-ficha { transform: translate3d(0, 24px, 0); transition-delay: 0.35s; }
+.tw--in .tw-escenario,
+.tw--in .tw-ficha { opacity: 1; transform: none; }
+/* Halo de la marca bajo el escenario */
+.tw-escenario::after {
+  content: "";
+  position: absolute;
+  inset: auto 10% 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7C3AED 30%, #FF1B8D 60%, #E8C97A 80%, transparent);
+  opacity: 0.8;
+  pointer-events: none;
+}
 .tw-escenario {
   position: relative;
   height: clamp(420px, 52vw, 640px);
@@ -4442,10 +4463,22 @@ html.lenis { height: auto; }
   cursor: pointer;
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
 }
+.tw-punto { position: relative; overflow: hidden; }
 .tw-punto.is-on {
-  width: 28px;
-  background: linear-gradient(90deg, #7C3AED, #FF1B8D);
+  width: 34px;
+  background: rgba(167, 139, 250, 0.22);
 }
+/* El punto activo se llena mientras corre el tiempo hasta el próximo giro */
+.tw-punto.is-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7C3AED, #FF1B8D);
+  transform-origin: 0 50%;
+  animation: tw-tiempo var(--tw-intervalo, 4.6s) linear both;
+}
+@keyframes tw-tiempo { from { transform: scaleX(0.12); } to { transform: scaleX(1); } }
 
 @media (max-width: 768px) {
   .tw { margin-top: 40px; }
@@ -4455,6 +4488,10 @@ html.lenis { height: auto; }
   .tw-ficha-cuerpo { gap: 16px; }
   .tw-control { justify-content: space-between; }
 }
+@media (min-width: 769px) and (max-width: 1100px) {
+  .tw-escenario { height: clamp(420px, 60vw, 560px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .tw-ficha-cuerpo { animation: none; }
+  .tw-ficha-cuerpo, .tw-punto.is-on::after { animation: none; }
+  .tw-escenario, .tw-ficha { opacity: 1; transform: none; transition: none; }
 }

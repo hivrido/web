@@ -12,9 +12,10 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WarpCarousel, type WarpCard, type WarpCardDetail } from "../ui/warp-carousel";
+import { WarpCarousel, type WarpCard, type WarpCardDetail, type WarpVia } from "../ui/warp-carousel";
+import { medir } from "../../lib/medir";
 
-type Trabajo = { num: string; titulo: string; tags: string[]; desc: string };
+type Trabajo = { num: string; titulo: string; tags: string[]; desc: string; img?: string };
 
 /* Cuatro climas de la marca; cada caso toma uno en orden. */
 const CLIMAS: Pick<WarpCard, "mesh" | "numeral" | "accent" | "glow">[] = [
@@ -81,7 +82,20 @@ export default function TrabajosWarp({ trabajos }: { trabajos: Trabajo[] }) {
       { rootMargin: "600px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // la escena se arma en 3D recién cuando se la ve
+    const entrada = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        el.classList.add("tw--in");
+        entrada.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    entrada.observe(el);
+    return () => {
+      io.disconnect();
+      entrada.disconnect();
+    };
   }, []);
 
   const cards = useMemo<WarpCard[]>(
@@ -92,23 +106,30 @@ export default function TrabajosWarp({ trabajos }: { trabajos: Trabajo[] }) {
         value: numero(t.num),
         footer: t.tags.join("  ·  "),
         detail: DETALLES[i % DETALLES.length],
+        image: t.img,
         labels: DETALLES[i % DETALLES.length] === "slider" ? ["Inversión", "Resultado"] : t.tags.slice(0, 1),
       })),
     [trabajos],
   );
 
   const t = trabajos[frente];
-  const mover = (d: number) => setFrente((f) => (f + d + trabajos.length) % trabajos.length);
+  /* Solo se mide lo que hace la persona —nunca el giro automático—: alcanza
+     para saber si alguien recorre los casos o mira solo el primero. */
+  const ir = (i: number, via: WarpVia | "flecha" | "punto") => {
+    setFrente(i);
+    if (via !== "auto") medir("trabajos_carrusel", { via, caso: trabajos[i].titulo });
+  };
+  const mover = (d: number) => ir((frente + d + trabajos.length) % trabajos.length, "flecha");
 
   return (
-    <div className="tw" ref={ref}>
+    <div className="tw" ref={ref} style={{ "--tw-intervalo": "4.6s" } as React.CSSProperties}>
       <div className="tw-escenario">
         {font ? (
           <div className="tw-lienzo">
           <WarpCarousel
             cards={cards}
             index={frente}
-            onIndexChange={setFrente}
+            onIndexChange={ir}
             step={1}
             interval={4.6}
             background="#111111"
@@ -148,7 +169,7 @@ export default function TrabajosWarp({ trabajos }: { trabajos: Trabajo[] }) {
                 aria-selected={i === frente}
                 aria-label={x.titulo}
                 className={`tw-punto${i === frente ? " is-on" : ""}`}
-                onClick={() => setFrente(i)}
+                onClick={() => ir(i, "punto")}
               />
             ))}
           </div>

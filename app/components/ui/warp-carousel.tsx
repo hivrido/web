@@ -31,7 +31,12 @@ export interface WarpCard {
   accent?: string;
   /** Labels for the detail: slider ends, or the crosshair pill and its two badges. */
   labels?: string[];
+  /** Photo behind the card copy (same origin). The mesh tints it and the card paints without it until it loads. */
+  image?: string;
 }
+
+/** What moved the ring: the timer, a drag, a tap on a side card, or the arrow keys. */
+export type WarpVia = "auto" | "drag" | "click" | "key";
 
 export interface WarpCarouselProps {
   /** The cards on the ring, in order. Four or more; fewer are repeated to fill the ring. */
@@ -41,7 +46,7 @@ export interface WarpCarouselProps {
   /** Front card when uncontrolled. */
   defaultIndex?: number;
   /** Called when the front card should change: autoplay, drag, click, or arrow keys. */
-  onIndexChange?: (index: number) => void;
+  onIndexChange?: (index: number, via: WarpVia) => void;
   /** Spin to the next card on a timer. */
   autoplay?: boolean;
   /** Seconds between autoplay spins. */
@@ -338,7 +343,40 @@ function sizeForCap(ctx: CanvasRenderingContext2D, weight: number, family: strin
   return (cap / asc) * 100;
 }
 
-function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
+/** The photo, cropped to cover the card, tinted by the mesh and darkened where the copy sits. */
+function paintPhoto(ctx: CanvasRenderingContext2D, w: number, h: number, img: HTMLImageElement) {
+  const tint = document.createElement("canvas");
+  tint.width = w;
+  tint.height = h;
+  const tc = tint.getContext("2d");
+  if (!tc) return;
+  tc.drawImage(ctx.canvas, 0, 0);
+  const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * sc;
+  const ih = img.naturalHeight * sc;
+  ctx.save();
+  ctx.filter = "grayscale(0.35) contrast(1.08)";
+  ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+  ctx.filter = "none";
+  ctx.globalCompositeOperation = "color";
+  ctx.globalAlpha = 0.55;
+  ctx.drawImage(tint, 0, 0);
+  ctx.globalCompositeOperation = "soft-light";
+  ctx.globalAlpha = 0.9;
+  ctx.drawImage(tint, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  const v = ctx.createLinearGradient(0, 0, 0, h);
+  v.addColorStop(0, "rgba(5, 2, 12, 0.62)");
+  v.addColorStop(0.24, "rgba(5, 2, 12, 0.12)");
+  v.addColorStop(0.62, "rgba(5, 2, 12, 0.28)");
+  v.addColorStop(1, "rgba(5, 2, 12, 0.82)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string, img?: HTMLImageElement) {
   const w = cv.width;
   const h = cv.height;
   const ctx = cv.getContext("2d");
@@ -347,6 +385,7 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
   paintMesh(ctx, w, h, card.mesh);
+  if (img) paintPhoto(ctx, w, h, img);
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = "alphabetic";
   const white: [number, number, number] = [255, 255, 255];
@@ -978,9 +1017,9 @@ export function WarpCarousel({
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
-  const request = React.useCallback((next: number) => {
+  const request = React.useCallback((next: number, via: WarpVia) => {
     const p = props.current;
-    if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount));
+    if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount), via);
     if (!p.controlled) setInner(next);
   }, []);
 
@@ -1027,12 +1066,34 @@ export function WarpCarousel({
     const glowOverride = glow ? parseColor(glow) : null;
     const glowCols = list.map((c) => (glowOverride ? glowOverride : parseColor(c.glow || "#7fd0f0")));
 
+    // photos load in the background and the cards are repainted once, when all of them are in
+    const photos = new Map<string, HTMLImageElement>();
+    const urls = [...new Set(list.map((c) => c.image).filter((u): u is string => !!u))];
+    if (urls.length) {
+      Promise.all(
+        urls.map((u) => {
+          const im = new Image();
+          im.decoding = "async";
+          im.src = u;
+          return im.decode().then(
+            () => photos.set(u, im),
+            () => undefined,
+          );
+        }),
+      ).then(() => {
+        if (disposed || !photos.size) return;
+        texW = 0;
+        resize();
+        draw(performance.now() / 1000);
+      });
+    }
+
     const paintAll = (w: number) => {
       cardCanvases = list.map((card) => {
         const cv = document.createElement("canvas");
         cv.width = w;
         cv.height = Math.round((w * CH) / CW);
-        paintCard(cv, card, font);
+        paintCard(cv, card, font, card.image ? photos.get(card.image) : undefined);
         return cv;
       });
       texW = w;
@@ -1160,7 +1221,7 @@ export function WarpCarousel({
       if (p.seconds === undefined && p.autoplay && L.mode !== "drag" && L.mode !== "spring" && now >= L.nextAuto) {
         L.nextAuto = Math.max(L.nextAuto + p.gap, now + p.gap * 0.5);
         L.autoPending = true;
-        request(lastIndex.current + p.stepN);
+        request(lastIndex.current + p.stepN, "auto");
       }
       draw(now);
       // at rest between autoplay spins nothing moves: sleep until the next one instead of redrawing every frame
@@ -1320,8 +1381,8 @@ export function WarpCarousel({
       L.mode = "rest";
       const r = wrapRef.current!.getBoundingClientRect();
       const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
-      if (u > 168) request(lastIndex.current + 1);
-      else if (u < -168) request(lastIndex.current - 1);
+      if (u > 168) request(lastIndex.current + 1, "click");
+      else if (u < -168) request(lastIndex.current - 1, "click");
       return;
     }
     if (now - L.lastT > 0.08) L.v = 0;
@@ -1334,7 +1395,7 @@ export function WarpCarousel({
     if (next !== lastIndex.current) {
       lastIndex.current = next;
       const p = props.current;
-      if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount));
+      if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount), "drag");
       if (!p.controlled) setInner(next);
     }
     handles.current.kick();
@@ -1342,7 +1403,7 @@ export function WarpCarousel({
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1));
+    request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1), "key");
   };
 
   const front = N ? list[mod(current, N)] : null;
