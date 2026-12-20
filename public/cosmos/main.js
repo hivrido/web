@@ -429,6 +429,8 @@ const nextPaint = () =>
     el.canvas.addEventListener('pointerdown', dismiss, { once: true });
     addEventListener('wheel', dismiss, { once: true, passive: true });
     addEventListener('keydown', dismiss, { once: true });
+    // Las flechas y las marcas también mueven el anillo
+    for (const b of [el.prev, el.next, $('ticks')]) b?.addEventListener('click', dismiss, { once: true });
   } else {
     el.hint.classList.add('gone');
   }

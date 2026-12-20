@@ -1104,12 +1104,14 @@ body.live #hud { opacity: 1; }
 
 /* ── Ingresar al sitio ──
    Un atajo fino para quien no quiere recorrer el anillo: baja directo a
-   «Inteligencia creativa» (main.js, bajarAPagina). Vive en el HUD fijo, así
-   que el contenido lo tapa al subir. Hilo dorado de borde a borde, un haz
-   que lo recorre y dos líneas que lo prolongan a los costados. */
+   «Inteligencia creativa» (main.js, bajarAPagina). Queda fijo abajo al
+   centro —la pista de arrastre va arriba y se retira con el primer gesto—.
+   Vive en el pie del HUD, así que el contenido lo tapa al subir. Hilo dorado
+   de borde a borde, un haz que lo recorre y dos líneas que lo prolongan. */
+#hudFoot { position: relative; }
 .entrar-cta {
   --lumen-1: #e8c97a; --lumen-2: #a78bfa; --lumen-3: #ffffff; --lumen-ganancia: 0.8;
-  position: absolute; top: calc(var(--header-h) + 22px); left: 50%; z-index: 2;
+  position: absolute; bottom: calc(clamp(20px, 3.5vh, 38px) + env(safe-area-inset-bottom, 0px)); left: 50%; z-index: 2;
   translate: -50% 0;
   display: inline-flex; align-items: center; gap: 14px;
   padding: 11px 20px 11px 26px; border-radius: 999px;
@@ -1122,7 +1124,7 @@ body.live #hud { opacity: 1; }
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(124, 58, 237, 0.14),
     0 12px 40px -16px rgba(124, 58, 237, 0.8);
   isolation: isolate;
-  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), color 0.3s, translate 0.4s var(--ease);
+  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), color 0.3s, translate 0.4s var(--ease), opacity 0.4s;
 }
 .entrar-cta::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
@@ -1167,15 +1169,20 @@ body.live #hud { opacity: 1; }
 }
 /* Mientras el panel de una ficha está abierto o la página ya bajó, se retira. */
 body.panel-open .entrar-cta { opacity: 0; pointer-events: none; }
-@media (max-width: 1023px) and (min-height: 561px) {
-  /* En teléfono y tablet la pista «Deslizá» también va arriba: baja un renglón. */
-  #hint { top: calc(var(--header-h) + 74px); }
+/* La pista de arrastre sube al lugar de arriba en todos los anchos. */
+#hint { top: calc(var(--header-h) + 22px); bottom: auto; }
+/* En teléfono, tablet o apaisado el pie del HUD es una columna: el botón
+   entra en el flujo, centrado debajo de las marcas. */
+@media (max-width: 1023px), (max-height: 560px) {
+  #hudFoot { display: flex; flex-direction: column; }
+  .entrar-cta { position: relative; bottom: auto; left: auto; translate: none; display: flex; width: fit-content; margin: 16px auto 0; order: 2; }
+  .entrar-cta.lumen-pulso, .entrar-cta:focus-visible { translate: 0 -2px; }
 }
 @media (max-width: 420px) {
   .entrar-cta { padding: 10px 16px 10px 20px; letter-spacing: 0.28em; gap: 12px; }
-  .entrar-linea { width: 26px; }
 }
-@media (max-height: 560px) { .entrar-cta { top: calc(var(--header-h) + 12px); } }
+/* En el teléfono el WhatsApp flotante comparte la fila: sin hilos laterales. */
+@media (max-width: 640px) { .entrar-linea { display: none; } }
 /* En teléfono y tablet las flechas y el contador van apilados bajo el
    proyecto: aire arriba y el mismo resguardo que #hudInfo para no quedar
    debajo del WhatsApp flotante. */
