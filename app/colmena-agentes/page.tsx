@@ -4,7 +4,7 @@ import AgentesHero from "../components/sections/AgentesHero";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
+import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign, { type LandingContent } from "../components/sections/WebDesign";
 import TestimoniosGlobo from "../components/sections/TestimoniosGlobo";
 import { whatsapp } from "../lib/contacto";
@@ -209,7 +209,8 @@ export default function ColmenaAgentesPage() {
 
         <WebDesign content={CONTENT} conTestimonios={false} />
         <TestimoniosGlobo />
-        <Footer conMail={false} />
+        {/* El pie de la portada: HIVRIDO letra por letra y el haz de luz, sin correo. */}
+        <PieHivrido ruta="/colmena-agentes/" conMail={false} />
       </main>
     </ClientShell>
   );
