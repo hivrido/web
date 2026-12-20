@@ -45,6 +45,7 @@ export default function AgentesHero({ agente, ancla }: { agente: AgenteId; ancla
         <MascotCards
           cards={[tarjeta(agente)]}
           dock={false}
+          relieve
           demo
           interval={5200}
           tilt={16}

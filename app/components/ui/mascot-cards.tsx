@@ -61,6 +61,8 @@ export interface MascotCardsProps {
   nameFont?: string;
   /** The thumbnail dock under the card. Without it the stage ends below the card. */
   dock?: boolean;
+  /** Card with a thick edge (stacked shadows) and a light running round its border. */
+  relieve?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -119,6 +121,19 @@ function switchPose(p: number, role: 0 | 1, dir: number): Pose {
   return { y, rx: lerp(-12, 0, easeOut(seg(p, 0.3, 0.9))), rz: lerp(2, 0, easeOut(rise)), s: lerp(0.88, 1, easeOut(seg(p, 0.35, 0.88))), grey: lerp(0.3, 0, seg(p, 0.3, 0.75)), op: clamp01(p / 0.05), front: p >= 0.42 };
 }
 
+/* El canto de la tarjeta: sombras apiladas que hacen el volumen (como el
+   panel 3D de f2incorporate), teñidas con el color del personaje. */
+function relieveDe(color: string) {
+  const canto = (k: number) => `color-mix(in srgb, ${color} ${Math.round(22 - k * 4)}%, #0c0b10)`;
+  return [
+    "inset 0 1px 0 rgba(255,255,255,0.18)",
+    "inset 0 -1px 0 rgba(0,0,0,0.7)",
+    ...[0, 1, 2, 3, 4].map((k) => `0 ${2 + k * 2}px 0 ${canto(k)}`),
+    `0 26px 50px -14px color-mix(in srgb, ${color} 48%, transparent)`,
+    "0 50px 80px -30px rgba(0,0,0,0.95)",
+  ].join(", ");
+}
+
 /* ---------------------------------------------------------------- component */
 export function MascotCards({
   cards,
@@ -144,6 +159,7 @@ export function MascotCards({
   font = FONT,
   nameFont,
   dock = true,
+  relieve = false,
   className,
   style,
 }: MascotCardsProps) {
@@ -540,6 +556,15 @@ export function MascotCards({
 .${cls} .mc-act{transition:transform .3s cubic-bezier(.3,1.7,.5,1),background .2s}
 .${cls} .mc-act:hover{transform:scale(1.08);background:rgba(255,255,255,.16)}
 .${cls} .mc-act:active{transform:scale(.9)}
+@property --mc-haz{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mc-haz{to{--mc-haz:360deg}}
+.${cls} .mc-haz{position:absolute;inset:0;border-radius:24px;padding:2px;pointer-events:none;
+background:conic-gradient(from var(--mc-haz),transparent 0deg,transparent 190deg,var(--mc-c) 292deg,#fff 340deg,transparent 360deg),
+conic-gradient(from calc(var(--mc-haz) + 180deg),transparent 0deg,transparent 250deg,#e8c97a 330deg,transparent 360deg);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.${cls} .mc-haz.is-halo{padding:7px;filter:blur(7px);opacity:.75}
+@media (prefers-reduced-motion:no-preference){.${cls} .mc-haz{animation:mc-haz 3.4s linear infinite}}
 `}</style>
       <div
         style={{ position: "absolute", left: "50%", top: "50%", width: STAGE_W, height: stageH, marginLeft: -STAGE_W / 2, marginTop: -stageH / 2, transform: `scale(${scale})`, transformOrigin: "50% 50%" }}
@@ -566,7 +591,7 @@ export function MascotCards({
                 onPointerDown={active ? onCardDown : undefined}
                 onPointerUp={active ? onCardUp : undefined}
                 onPointerCancel={() => { S.current.swipe = null; }}
-                style={{ position: "absolute", left: CARD_X, top: CARD_Y, width: CARD_W, height: CARD_H, borderRadius: 24, background: `radial-gradient(120% 70% at 50% 38%, color-mix(in srgb, ${c.color} 16%, ${cardColor}), ${cardColor} 70%)`, overflow: "hidden", visibility: i === firstCur ? "visible" : "hidden", willChange: "transform", transformOrigin: "50% 50%", boxShadow: "0 1px 2px rgba(0,0,0,0.25)", outline: "none", cursor: "grab" }}
+                style={{ position: "absolute", left: CARD_X, top: CARD_Y, width: CARD_W, height: CARD_H, borderRadius: 24, background: `radial-gradient(120% 70% at 50% 38%, color-mix(in srgb, ${c.color} 16%, ${cardColor}), ${cardColor} 70%)`, overflow: "hidden", visibility: i === firstCur ? "visible" : "hidden", willChange: "transform", transformOrigin: "50% 50%", boxShadow: relieve ? relieveDe(c.color) : "0 1px 2px rgba(0,0,0,0.25)", outline: "none", cursor: "grab" }}
               >
                 <canvas
                   ref={(el) => { canvasRefs.current[i] = el; }}
@@ -600,6 +625,12 @@ export function MascotCards({
                 <div ref={(el) => { glareRefs.current[i] = el; }} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "screen" }} />
                 <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "#3a3a3d", opacity: "var(--grey, 0)" as unknown as number, mixBlendMode: "screen" }} />
                 <div aria-hidden style={{ position: "absolute", inset: 0, borderRadius: 24, pointerEvents: "none", boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c.color} 30%, rgba(255,255,255,0.06))` }} />
+                {relieve && (
+                  <>
+                    <div className="mc-haz is-halo" aria-hidden style={{ "--mc-c": c.color } as React.CSSProperties} />
+                    <div className="mc-haz" aria-hidden style={{ "--mc-c": c.color } as React.CSSProperties} />
+                  </>
+                )}
                 <div className="mc-ring" aria-hidden style={{ position: "absolute", inset: 3, borderRadius: 21, pointerEvents: "none", boxShadow: `inset 0 0 0 2px ${c.color}`, opacity: 0, transition: "opacity .2s" }} />
               </div>
             </React.Fragment>

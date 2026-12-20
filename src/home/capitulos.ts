@@ -50,9 +50,18 @@ function kickerDe(p: Proyecto): string {
   return /\bde$/i.test(k) && palabra ? `${k} ${palabra.toLowerCase()}` : k;
 }
 
-export const CAPITULOS: Capitulo[] = (PROJECTS as Proyecto[]).map((p) => ({
+/** El capítulo de los agentes IA (la colmena): en la portada va primero,
+ *  justo debajo de los agentes del hero, y abre la numeración. */
+export const COLMENA_ID = "docke";
+
+/* El orden de debajo del anillo: la colmena primero y el resto como en
+   projects.js. El número sale de ese orden, no del índice de la tarjeta del
+   anillo. */
+const ORDENADOS = [...(PROJECTS as Proyecto[])].sort((a, b) => Number(b.id === COLMENA_ID) - Number(a.id === COLMENA_ID));
+
+export const CAPITULOS: Capitulo[] = ORDENADOS.map((p, i) => ({
   id: p.id,
-  n: p.index,
+  n: String(i + 1).padStart(2, "0"),
   titulo: p.title,
   palabra: p.cardTitle?.[0] ?? p.title,
   kicker: kickerDe(p),

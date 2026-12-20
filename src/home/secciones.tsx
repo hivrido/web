@@ -19,7 +19,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 
 import type { CSSProperties } from "react";
-import { CAPITULOS, ETIQUETAS, type Capitulo } from "./capitulos";
+import { CAPITULOS, COLMENA_ID, ETIQUETAS, type Capitulo } from "./capitulos";
 import LogoAnimated from "../../app/components/ui/LogoAnimated";
 import PieHivrido from "../../app/components/layout/PieHivrido";
 import TestimoniosGlobo from "../../app/components/sections/TestimoniosGlobo";
@@ -247,7 +247,6 @@ function Manifiesto() {
    (escritorio y tablet) y vertical (celular); CSS muestra una. Al tocar un
    agente se abre su ficha encima: la llena src/home/cliente.ts con los
    datos que van en el <script> de abajo. */
-const COLMENA_ID = "docke";
 /* GROW DIGITAL: en lugar de foto, el celular que muestra los sistemas */
 const APP_ID = "nebula";
 /* BRANDING: la mesa de diseño donde se construye una marca */
@@ -508,6 +507,18 @@ function Cap({ c, i }: { c: Capitulo; i: number }) {
   );
 }
 
+/** 01 — Agentes IA: la colmena, justo debajo de los agentes del hero. */
+function Colmena01() {
+  const c = CAPITULOS.find((x) => x.id === COLMENA_ID)!;
+  return (
+    <section className="hh-uni is-colmena" aria-label={c.kicker}>
+      <div className="hh-caps">
+        <Cap c={c} i={0} />
+      </div>
+    </section>
+  );
+}
+
 function Universo() {
   return (
     <section className="hh-uni" id="universo" aria-labelledby="hh-uni-t">
@@ -519,8 +530,10 @@ function Universo() {
         </h2>
       </header>
       <div className="hh-caps">
-        {CAPITULOS.map((c, i) => (
-          <Cap key={c.id} c={c} i={i} />
+        {/* La colmena ya se vio arriba (Colmena01): siguen de la 02 en adelante,
+            alternando del lado en que terminó ella. */}
+        {CAPITULOS.filter((c) => c.id !== COLMENA_ID).map((c, i) => (
+          <Cap key={c.id} c={c} i={i + 1} />
         ))}
       </div>
     </section>
@@ -625,6 +638,7 @@ export default function Secciones() {
           {/* La marquesina es la bisagra: lo primero que sube al dejar el anillo */}
           <Marquesina />
           <Hero />
+          <Colmena01 />
           <Manifiesto />
           <Universo />
           <Play />
