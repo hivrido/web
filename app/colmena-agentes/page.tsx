@@ -138,6 +138,7 @@ const CONTENT: LandingContent = {
     { num: ".06", titulo: "Reportes de mercado", tags: ["Competencia", "Alertas"], desc: "Seguimiento diario de precios y campañas de la competencia.", img: "/images/folio/2.webp" },
   ],
   trabajosTitle: { eyebrow: "Casos", lines: ["Ya corren", "solos"] },
+  trabajosWarp: true,
   testimonios: [
     { nombre: "M. Maioli", empresa: "mympropiedades.com.ar", texto: "Desde el primer día se pusieron la camiseta y llevaron adelante todo nuestro proyecto con una visión increíble. Manual de marca, logo, renders, material para redes, una web y app móvil impecables, un ERP a medida que nos ordenó la vida y una plataforma publicitaria que nos hizo volar en el mercado inmobiliario." },
     { nombre: "S. Borrero", empresa: "rappi.com.ar · app junto a su equipo", texto: "Se metieron de lleno en el proyecto y desarrollaron una app que no solo es intuitiva y potente, sino que refleja nuestra esencia y compromiso con el usuario. Desde el diseño elegante y funcional hasta la tecnología de punta, lograron una solución integral." },

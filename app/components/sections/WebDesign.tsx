@@ -20,6 +20,7 @@ import FeatureCarousel from "../ui/FeatureCarousel";
 import AIHiveSection from "./AIHiveSection";
 import ServiciosVivos from "./ServiciosVivos";
 import CierreServicio from "./CierreServicio";
+import TrabajosWarp from "./TrabajosWarp";
 import { useStaggerReveal } from "../../hooks/useStaggerReveal";
 import { whatsapp } from "../../lib/contacto";
 
@@ -61,6 +62,8 @@ export type LandingContent = {
   trabajosRetrato?: boolean;
   /** Carrusel en vez de grilla: muestra una pieza por vez, con foco. */
   trabajosCarrusel?: boolean;
+  /** Anillo de tarjetas 3D (WarpCarousel) con la ficha del caso al frente. */
+  trabajosWarp?: boolean;
   testimonios: { nombre: string; empresa: string; texto: string }[];
   garantias: [string, string][];
   cta: { title: string; text: string; asunto: string };
@@ -339,7 +342,9 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conTestimo
             lines={content.trabajosTitle?.lines ?? ["Ya lo", "hicimos"]}
           />
 
-          {content.trabajosCarrusel ? (
+          {content.trabajosWarp ? (
+            <TrabajosWarp trabajos={content.trabajos} />
+          ) : content.trabajosCarrusel ? (
             <FeatureCarousel items={content.trabajos} />
           ) : (
           <div

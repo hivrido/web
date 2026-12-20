@@ -134,6 +134,7 @@ const CONTENT: LandingContent = {
     { num: ".06", titulo: "Artistas", tags: ["Colaboraciones", "Alcance"], desc: "Colaboraciones con creadores de la comunidad y amplificación pagada.", img: "/images/folio/2.webp" },
   ],
   trabajosTitle: { eyebrow: "Trabajos", lines: ["Ya lo", "pautamos"] },
+  trabajosWarp: true,
   testimonios: [
     { nombre: "M. Maioli", empresa: "mympropiedades.com.ar", texto: "Desde el primer día se pusieron la camiseta y llevaron adelante todo nuestro proyecto con una visión increíble. Manual de marca, logo, renders, material para redes, una web y app móvil impecables, un ERP a medida que nos ordenó la vida y una plataforma publicitaria que nos hizo volar en el mercado inmobiliario." },
     { nombre: "H. Winnik", empresa: "flow.com.ar", texto: "Estamos más que satisfechos con los resultados y confiamos plenamente en su capacidad para seguir impulsando nuestro crecimiento. Totalmente recomendados para cualquier empresa que busque innovación y calidad en sus proyectos digitales." },
