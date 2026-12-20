@@ -157,7 +157,6 @@ const CONTENT: LandingContent = {
     title: "Hablemos directo",
     text: "Nos escribís y te contesta el que hace el trabajo, no un formulario. Contanos qué tenés en mente y te respondemos con una propuesta concreta.",
     asunto: "un proyecto con el equipo",
-    mail: "Consulta para el equipo",
   },
 };
 
@@ -184,7 +183,7 @@ export default function EquipoPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -227,7 +226,7 @@ export default function EquipoPage() {
         </section>
 
         <WebDesign content={CONTENT} />
-        <Footer />
+        <Footer conMail={false} />
       </main>
     </ClientShell>
   );

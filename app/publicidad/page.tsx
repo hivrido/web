@@ -149,7 +149,6 @@ const CONTENT: LandingContent = {
     title: "Contanos qué querés vender",
     text: "Te respondemos con un plan concreto: plataformas, formatos, inversión sugerida y qué esperar de cada peso. Sin promesas de alcance que no se traducen en nada.",
     asunto: "campañas de publicidad digital",
-    mail: "Consulta por publicidad digital",
   },
 };
 
@@ -160,7 +159,7 @@ export default function PublicidadPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -204,7 +203,7 @@ export default function PublicidadPage() {
 
         <WebDesign content={CONTENT} conTestimonios={false} />
         <TestimoniosGlobo />
-        <Footer />
+        <Footer conMail={false} />
       </main>
     </ClientShell>
   );

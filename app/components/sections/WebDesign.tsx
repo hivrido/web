@@ -19,6 +19,7 @@ import SectionTitle from "../ui/SectionTitle";
 import FeatureCarousel from "../ui/FeatureCarousel";
 import AIHiveSection from "./AIHiveSection";
 import ServiciosVivos from "./ServiciosVivos";
+import CierreServicio from "./CierreServicio";
 import { useStaggerReveal } from "../../hooks/useStaggerReveal";
 import { whatsapp } from "../../lib/contacto";
 
@@ -62,7 +63,7 @@ export type LandingContent = {
   trabajosCarrusel?: boolean;
   testimonios: { nombre: string; empresa: string; texto: string }[];
   garantias: [string, string][];
-  cta: { title: string; text: string; asunto: string; mail: string };
+  cta: { title: string; text: string; asunto: string };
   /** Bloque de la colmena de agentes. Solo donde el servicio lo incluye. */
   hive?: boolean;
 
@@ -176,15 +177,13 @@ export const WEB_CONTENT: LandingContent = {
     title: "Contanos qué necesitás",
     text: "Te respondemos con una propuesta concreta: alcance, plazo y precio. Sin reuniones eternas ni presupuestos de cuarenta páginas.",
     asunto: "un proyecto web",
-    mail: "Consulta por diseño web",
   },
 };
 
 /** `destacado`: sección propia justo después de la cinta, antes de los
  *  servicios. Diseño web pone ahí GROW DIGITAL, el celular de la home.
- *  `conMail={false}`: el cierre ofrece solo WhatsApp, sin el correo.
  *  `conTestimonios={false}`: la página ya los muestra en su `destacado`. */
-export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = true, conTestimonios = true }: { content?: LandingContent; destacado?: React.ReactNode; conMail?: boolean; conTestimonios?: boolean }) {
+export default function WebDesign({ content = WEB_CONTENT, destacado, conTestimonios = true }: { content?: LandingContent; destacado?: React.ReactNode; conTestimonios?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -399,36 +398,12 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conMail = 
       ) : null}
 
       {/* ── Cierre ── */}
-      <section className="web-section web-section--alt section">
-        <div className="section-container">
-          <div className="web-guarantee">
-            {content.garantias.map(([clave, valor]) => (
-              <div className="web-guarantee-item" key={clave}>
-                <span className="web-guarantee-key">{clave}</span>
-                <span className="web-guarantee-value">{valor}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="web-cta">
-            <h2 className="web-cta-title">{content.cta.title}</h2>
-            <p className="web-cta-text">{content.cta.text}</p>
-            <div className="web-cta-row">
-              <a className="web-cta-btn" href={wa(content.cta.asunto)} target="_blank" rel="noopener noreferrer">
-                Escribinos por WhatsApp
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </a>
-              {conMail && (
-                <a className="web-cta-mail" href={`mailto:hivridoads@gmail.com?subject=${encodeURIComponent(content.cta.mail)}`}>
-                  hivridoads@gmail.com
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <CierreServicio
+        garantias={content.garantias}
+        title={content.cta.title}
+        text={content.cta.text}
+        href={wa(content.cta.asunto)}
+      />
 
       {mounted && createPortal(modal, document.body)}
     </>

@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 export default function OrigenPage() {
   return (
     <ClientShell>
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper og-page">
         <section className="dw-hero og-hero">
@@ -99,7 +99,7 @@ export default function OrigenPage() {
         </section>
 
         <SeccionesOrigen />
-        <Footer />
+        <Footer conMail={false} />
       </main>
     </ClientShell>
   );

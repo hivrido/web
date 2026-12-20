@@ -2,7 +2,8 @@ import LogoAnimated from "../ui/LogoAnimated";
 import WaGeneral from "../../components/ui/WaGeneral";
 
 
-export default function Footer() {
+/** `conMail={false}`: el contacto ofrece solo WhatsApp, sin el correo. */
+export default function Footer({ conMail = true }: { conMail?: boolean }) {
   return (
     <footer className="main-footer">
       <div className="container">
@@ -34,11 +35,11 @@ export default function Footer() {
           <div>
             <div className="footer-col-title">Contacto</div>
             <ul className="footer-links">
-              <li><a href="mailto:hivridoads@gmail.com">hivridoads@gmail.com</a></li>
+              {conMail && <li><a href="mailto:hivridoads@gmail.com">hivridoads@gmail.com</a></li>}
               <li>
                 <WaGeneral lugar="el pie">WhatsApp</WaGeneral>
               </li>
-              <li><a href="mailto:hivridoads@gmail.com">Trabaja con nosotros</a></li>
+              {conMail && <li><a href="mailto:hivridoads@gmail.com">Trabaja con nosotros</a></li>}
             </ul>
           </div>
         </div>

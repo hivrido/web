@@ -153,7 +153,6 @@ const CONTENT: LandingContent = {
     title: "Contanos qué querés automatizar",
     text: "Te respondemos con una propuesta concreta: qué agentes, sobre qué procesos, en cuánto tiempo y a qué precio. Sin reuniones eternas.",
     asunto: "una colmena de agentes IA",
-    mail: "Consulta por colmena de agentes IA",
   },
 };
 
@@ -164,7 +163,7 @@ export default function ColmenaAgentesPage() {
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el
           logo quedaría invisible dos segundos con el header a la vista. */}
-      <Header base="/" logoDelay={300} />
+      <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
         <section className="dw-hero">
@@ -208,7 +207,7 @@ export default function ColmenaAgentesPage() {
 
         <WebDesign content={CONTENT} conTestimonios={false} />
         <TestimoniosGlobo />
-        <Footer />
+        <Footer conMail={false} />
       </main>
     </ClientShell>
   );

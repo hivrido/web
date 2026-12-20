@@ -11,6 +11,7 @@
 import SectionTitle from "../components/ui/SectionTitle";
 import ScrollReveal from "../components/ui/ScrollReveal";
 import Generaciones from "./Generaciones";
+import CierreServicio from "../components/sections/CierreServicio";
 import PendulumWipe from "../components/ui/PendulumWipe";
 import {
   CAJA,
@@ -347,38 +348,12 @@ export default function SeccionesOrigen() {
       </section>
 
       {/* ── Cierre ── */}
-      <section className="web-section web-section--alt section" aria-label="Sumate">
-        <div className="section-container">
-          <div className="web-guarantee">
-            {DATOS.map(([clave, valor]) => (
-              <div className="web-guarantee-item" key={clave}>
-                <span className="web-guarantee-key">{clave}</span>
-                <span className="web-guarantee-value">{valor}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="web-cta">
-            <h2 className="web-cta-title">La Generación 001 empieza ahora</h2>
-            <p className="web-cta-text">
-              Escribinos y te avisamos primero cuando se abra la convocatoria. Si sos
-              productor, creativo o una marca que quiere ser aliada, también es por acá.
-            </p>
-            <div className="web-cta-row">
-              <a className="web-cta-btn" href={WA_ARTISTA} target="_blank" rel="noopener noreferrer">
-                Escribinos por WhatsApp
-                <Flecha />
-              </a>
-              <a
-                className="web-cta-mail"
-                href={`mailto:hivridoads@gmail.com?subject=${encodeURIComponent("ORIGEN · Generación 001")}`}
-              >
-                hivridoads@gmail.com
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CierreServicio
+        garantias={DATOS}
+        title="La Generación 001 empieza ahora"
+        text="Escribinos y te avisamos primero cuando se abra la convocatoria. Si sos productor, creativo o una marca que quiere ser aliada, también es por acá."
+        href={WA_ARTISTA}
+      />
     </>
   );
 }

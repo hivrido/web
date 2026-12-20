@@ -158,7 +158,6 @@ const CONTENT: LandingContent = {
     title: "Contanos qué marca querés construir",
     text: "Te respondemos con una propuesta concreta: alcance, entregables, plazo y precio. Sin reuniones eternas ni presentaciones de cuarenta páginas.",
     asunto: "branding e identidad de marca",
-    mail: "Consulta por branding",
   },
 };
 
@@ -213,7 +212,7 @@ export default function BrandingPage() {
 
         {/* Debajo de la cinta, el capítulo BRANDING de la home: la mesa de
             diseño donde se construye una marca, con el texto de su ficha. */}
-        <WebDesign content={CONTENT} destacado={<MarcaNova />} conMail={false} conTestimonios={false} />
+        <WebDesign content={CONTENT} destacado={<MarcaNova />} conTestimonios={false} />
         {/* El pie de la portada, sin correo: se contacta solo por WhatsApp. */}
         <TestimoniosGlobo />
         <PieHivrido ruta="/branding/" conMail={false} />
