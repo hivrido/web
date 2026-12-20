@@ -197,27 +197,15 @@ function Manifiesto() {
     { n: CATALOG.length, label: "títulos en Hivrido PLAY" },
     { n: ARTISTAS.length, label: "artistas en el roster" },
   ];
-  /* Cada palabra entra girando en 3D, una detrás de otra; el título entero
-     flota y se inclina hacia el puntero (cliente.ts: data-mani3d). */
-  let n = 0;
-  const linea = (texto: string, luz = false) => (
-    <span className={`hh-mani-l${luz ? " is-luz-l" : ""}`}>
-      {texto.split(" ").map((w) => (
-        <span key={w + n} className="hh-mani-w" style={{ "--i": n++ } as CSSProperties}>
-          <span className={luz ? "is-luz" : undefined}>{w}</span>
-        </span>
-      ))}
-    </span>
-  );
   return (
-    <section className="hh-mani" aria-labelledby="hh-mani-t" data-mani3d>
+    <section className="hh-mani" aria-labelledby="hh-mani-t">
       <div className="hh-mani-in">
         <p className="hh-rot" data-rv>Manifiesto</p>
-        <div className="hh-mani-escena">
-          <h2 id="hh-mani-t" className="hh-mani-t" data-rv>
-            {linea("No es una agencia.")}
-            {linea("Es un sistema de crecimiento.", true)}
-          </h2>
+        {/* Una sola palabra, escrita en humo violeta (humo.ts): el puntero la
+            sopla y se vuelve a formar. Sin WebGL queda el título tal cual. */}
+        <div className="hh-humo" data-humo>
+          <h2 id="hh-mani-t" className="hh-mani-t">Crecimiento</h2>
+          <canvas className="hh-humo-cv" aria-hidden="true" />
         </div>
         <p className="hh-mani-p" data-rv>
           Cine, música, marcas, software e inteligencia artificial bajo un mismo techo. Lo que filmamos se convierte en campaña,

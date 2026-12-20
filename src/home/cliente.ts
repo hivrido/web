@@ -368,25 +368,16 @@ document.querySelectorAll<HTMLElement>(".hh .hive").forEach((el) =>
   montar3D(el, async () => (await import("../../app/components/immersive/hive-gl")).createHive as unknown as Crear),
 );
 
-/* ── Manifiesto en 3D ──
-   El título se inclina hacia el puntero (solo con mouse y con movimiento
-   permitido). Un rAF por movimiento como mucho, y solo dos variables CSS. */
-document.querySelectorAll<HTMLElement>("[data-mani3d]").forEach((sec) => {
-  const t = sec.querySelector<HTMLElement>(".hh-mani-t");
-  if (!t || quieto || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  let raf = 0, x = 0, y = 0;
-  const pintar = () => {
-    raf = 0;
-    t.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
-    t.style.setProperty("--ry", `${(x * 14).toFixed(2)}deg`);
-  };
-  sec.addEventListener("pointermove", (e) => {
-    const r = sec.getBoundingClientRect();
-    x = (e.clientX - r.left) / r.width - 0.5;
-    y = (e.clientY - r.top) / r.height - 0.5;
-    if (!raf) raf = requestAnimationFrame(pintar);
-  }, { passive: true });
-  sec.addEventListener("pointerleave", () => { x = y = 0; if (!raf) raf = requestAnimationFrame(pintar); });
+/* ── Manifiesto: la palabra en humo ──
+   El solver y sus sombreadores se piden recién cuando la sección se acerca. */
+document.querySelectorAll<HTMLElement>("[data-humo]").forEach((caja) => {
+  if (deviceTier() === 0) return;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    whenIdle(() => import("./humo").then(({ montarHumo }) => montarHumo(caja, { quieto })), { timeout: 800 });
+  }, { rootMargin: "400px 0px" });
+  io.observe(caja);
 });
 
 /* ── Selección Hivrido: flechas para el mouse ──

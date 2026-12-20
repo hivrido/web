@@ -330,43 +330,27 @@
 }
 @media (prefers-reduced-motion: no-preference) { .hh-mani::after { animation: hh-titila 6s ease-in-out infinite alternate; } }
 @keyframes hh-titila { to { opacity: 0.9; background-position: 30px -20px; } }
-/* ── MANIFIESTO: solo texto, en 3D ──
-   Cada palabra entra girando sobre su base con profundidad, una detrás de
-   otra (--i). La escena flota lenta y se inclina hacia el puntero con
-   --rx/--ry (cliente.ts); todo es transform: lo resuelve la placa de video. */
+/* ── MANIFIESTO: una palabra en humo ──
+   Sin JavaScript (o sin texturas flotantes) se ve el <h2> con degradado.
+   Con el humo vivo (humo.ts pone .is-vivo) el título queda para lectores de
+   pantalla y buscadores, y el lienzo ocupa su lugar a todo el ancho. */
 .hh-mani-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(22px, 3vw, 34px); max-width: 1180px; margin: 0 auto; text-align: center; }
-.hh-mani-escena { perspective: 1100px; perspective-origin: 50% 40%; width: 100%; }
+.hh-humo { position: relative; width: 100%; min-height: var(--humo-alto, auto); }
 .hh-mani-t {
-  --rx: 0deg; --ry: 0deg;
-  display: grid; gap: 0.06em; font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
-  font-size: clamp(2.3rem, 7.2vw, 6.8rem); line-height: 0.96; letter-spacing: -0.01em;
-  transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2rem, 8.4vw, 7.4rem); line-height: 1; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #f4efff 0%, var(--hh-lila) 55%, var(--hh-violeta) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 32px rgba(124, 58, 237, 0.45));
 }
-.hh-mani-l { display: block; transform-style: preserve-3d; }
-.hh-mani-w { display: inline-block; margin: 0 0.12em; transform-style: preserve-3d; transform-origin: 50% 100% -0.4em; }
-/* Relieve: capas de sombra que extruyen la letra hacia atrás, y un halo violeta. */
-.hh-mani-w > span {
-  display: inline-block; color: #f4efff;
-  text-shadow: 0 1px 0 #cdbcf5, 0 2px 0 #a68ce6, 0 3px 0 #7d5fd0, 0 4px 0 #5b3fb0, 0 5px 0 #43298c, 0 6px 0 #2f1a68,
-    0 10px 18px rgba(10, 4, 24, 0.7), 0 0 42px rgba(124, 58, 237, 0.45);
-}
-/* La línea de luz es texto con degradado: la sombra se vería a través, así que
-   el relieve va con drop-shadow, que respeta el recorte. */
-.hh-mani-w > span.is-luz {
-  text-shadow: none; background-size: 220% 100%;
-  filter: drop-shadow(0 3px 0 #4a2a8a) drop-shadow(0 6px 0 #2a1650) drop-shadow(0 0 26px rgba(167, 139, 250, 0.45));
-}
+.hh-humo-cv { display: none; }
+.hh-humo.is-vivo .hh-mani-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hh-humo.is-vivo .hh-humo-cv { display: block; width: 100%; height: var(--humo-alto); }
 .hh-mani-p { max-width: 62ch; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.7; color: var(--hh-gris); }
 .hh-cifras { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 6vw, 88px); margin-top: 8px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .hh-cifras li { display: grid; gap: 6px; justify-items: center; }
 .hh-cifra-n { font-family: var(--hh-disp); font-weight: 900; font-variant-numeric: tabular-nums; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; background: linear-gradient(180deg, #fff, var(--hh-oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hh-cifra-l { font-size: 13px; letter-spacing: 0.04em; color: var(--hh-gris); }
-@media (prefers-reduced-motion: no-preference) {
-  .hh-mani-escena { animation: hh-mani-flota 9s ease-in-out infinite alternate; transform-style: preserve-3d; }
-  .hh-mani-w > span.is-luz { animation: hh-frase 7s ease-in-out infinite alternate; }
-}
-@keyframes hh-mani-flota { from { transform: rotateX(4deg) rotateY(-5deg); } to { transform: rotateX(-3deg) rotateY(5deg); } }
 @media (max-width: 860px) {
   /* En el celular el hero no ocupa una pantalla entera: centrado en 100svh
      dejaba un pozo negro entre el indicador de scroll y el logo del
@@ -633,9 +617,6 @@
 .hh-rv .hh-cap[data-rv] .hh-cap-media img { transform: scale(1.18); }
 .hh-rv .hh-cap[data-rv].is-in .hh-cap-media img { transform: scale(1); }
 .hh-rv .hh-cap[data-rv].is-in:hover .hh-cap-media img { transform: scale(1.05); }
-.hh-rv .hh-mani-t[data-rv] { opacity: 1; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.hh-rv .hh-mani-t[data-rv] .hh-mani-w { opacity: 0; transform: rotateX(-100deg) translateZ(-80px); transition: opacity 0.7s var(--hh-ease), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i) * 85ms); }
-.hh-rv .hh-mani-t[data-rv].is-in .hh-mani-w { opacity: 1; transform: none; }
 /* Títulos y textos (cliente.ts les pone .hh-tx): los títulos se descubren de
    izquierda a derecha saliendo de un desenfoque, con el tracking que se
    cierra; los párrafos suben desenfocados. --tx-i escalona los de un bloque. */
