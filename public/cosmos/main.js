@@ -157,6 +157,13 @@ function bajarAPagina() {
   scrollTo({ top: inicio.getBoundingClientRect().top + scrollY, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 
+/* «Ingresar al sitio»: el atajo del HUD saltea el anillo. Sin JavaScript el
+   ancla #contenido hace lo mismo, sin suavizado. */
+document.getElementById('entrar')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  bajarAPagina();
+});
+
 /* Con la página arriba del todo el anillo queda tapado: no se dibuja. */
 let scrollRaf = 0;
 addEventListener('scroll', () => {
@@ -206,6 +213,7 @@ function fillPanel(p) {
 function setPanel(open) {
   panelOpen = open;
   el.panel.classList.toggle('open', open);
+  document.body.classList.toggle('panel-open', open);
   el.panel.setAttribute('aria-hidden', String(!open));
   ring?.setOpen(open);
   if (open) {
