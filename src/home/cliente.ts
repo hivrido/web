@@ -422,3 +422,11 @@ document.querySelectorAll<HTMLElement>("[data-testimonios]").forEach((caja) => {
   }, { rootMargin: "600px 0px" });
   io.observe(caja);
 });
+
+/* ── Los agentes del hero ──
+   El sombreador se pide con el navegador libre: el título y los botones
+   pintan primero. Sin WebGL suficiente quedan con el respaldo en 2D. */
+document.querySelectorAll<HTMLElement>("[data-agentes-hero]").forEach((lista) => {
+  const tier = deviceTier();
+  whenIdle(() => import("./agentes").then(({ montarAgentes }) => montarAgentes(lista, { quieto, tier })), { timeout: 1500 });
+});

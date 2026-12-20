@@ -5,6 +5,7 @@ import MascotCards, { type MascotCard } from "../ui/mascot-cards";
 import HMark from "../immersive/HMark";
 import { deviceTier, whenIdle } from "../immersive/quality";
 import { medir } from "../../lib/medir";
+import { AGENTES_MASCOTA, type AgenteId } from "../../lib/agentes-mascotas";
 import "./agentes-hero.css";
 
 /**
@@ -17,33 +18,10 @@ import "./agentes-hero.css";
  * suficiente (deviceTier 0) queda el símbolo de siempre.
  */
 
-export type AgenteId = "nimbo" | "brote" | "pixel" | "puny";
-
-const AGENTES: Record<AgenteId, MascotCard> = {
-  nimbo: {
-    name: "nimbo", shape: "cloud",
-    tagline: "Agente de\npublicidad",
-    description: "Optimiza tus campañas\nen Meta y Google\nen tiempo real.",
-    color: "#A78BFA", colors: ["#7C3AED", "#FF1B8D", "#E8C97A"],
-  },
-  brote: {
-    name: "brote", shape: "sprout",
-    tagline: "Agente de\nbranding",
-    description: "Hace crecer tu marca\ncon piezas que llevan\nsu mismo tono.",
-    color: "#FF1B8D", colors: ["#9D174D", "#FF1B8D", "#A78BFA"],
-  },
-  pixel: {
-    name: "pixel", shape: "pebble",
-    tagline: "Agente de\ndiseño web",
-    description: "Cuida tu web y\nresponde a cada visita\nen el primer minuto.",
-    color: "#E8C97A", colors: ["#B07A1E", "#E8C97A", "#FF1B8D"],
-  },
-  puny: {
-    name: "puny", shape: "drop",
-    tagline: "El cerebro\nde la colmena",
-    description: "Coordina a los agentes,\ndecide y ejecuta\nmientras dormís.",
-    color: "#8B5CF6", colors: ["#4C1D95", "#8B5CF6", "#E8C97A"],
-  },
+/** La ficha de la tarjeta, armada desde la fuente única de los agentes. */
+const tarjeta = (id: AgenteId): MascotCard => {
+  const a = AGENTES_MASCOTA[id];
+  return { name: a.nombre, shape: a.shape, tagline: a.rol, description: a.funcion, color: a.color, colors: a.colors };
 };
 
 export default function AgentesHero({ agente, ancla }: { agente: AgenteId; ancla: string }) {
@@ -65,13 +43,13 @@ export default function AgentesHero({ agente, ancla }: { agente: AgenteId; ancla
     <div className={`dw-agente${modo === "agente" ? " is-listo" : ""}`}>
       {modo === "agente" && (
         <MascotCards
-          cards={[AGENTES[agente]]}
+          cards={[tarjeta(agente)]}
           dock={false}
           demo
           interval={5200}
           tilt={16}
           label={"COLMENA\nHIVRIDO"}
-          ariaLabel={`${AGENTES[agente].name.toUpperCase()}, agente de la colmena Hivrido`}
+          ariaLabel={`${AGENTES_MASCOTA[agente].nombre.toUpperCase()}, agente de la colmena Hivrido`}
           actionLabel="Ver qué hace"
           nameFont="var(--font-display)"
           font="var(--font-body)"

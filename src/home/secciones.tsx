@@ -30,6 +30,7 @@ import { ARTISTAS } from "../../app/lib/artistas";
 import { RYTMOS } from "../../app/lib/rytmos";
 import { whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
+import { AGENTES_MASCOTA, ORDEN_AGENTES } from "../../app/lib/agentes-mascotas";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
 import PlayDemo from "./play-demo";
@@ -147,6 +148,24 @@ function Hero() {
           </a>
         </div>
       </div>
+
+      {/* Los agentes sueltos, sin tarjeta: PUNY primero. El personaje 3D lo
+          dibuja agentes.ts en cada lienzo; sin él queda nombre y función. */}
+      <ul className="hh-agentes" data-agentes-hero aria-label="Los agentes de la colmena">
+        {ORDEN_AGENTES.map((id) => {
+          const a = AGENTES_MASCOTA[id];
+          return (
+            <li key={id} className={`hh-agente${id === "puny" ? " is-puny" : ""}`} style={{ "--ac": a.color } as Vars}>
+              <a href={a.href} className="hh-agente-a" data-agente={id} data-medir="agente_home" data-medir-destino={a.nombre}>
+                <canvas className="hh-agente-cv" aria-hidden="true" />
+                <span className="hh-agente-nombre">{a.nombre}</span>
+                <span className="hh-agente-rol">{a.rol.replace("\n", " ")}</span>
+                <span className="hh-agente-fn">{a.funcion.replace(/\n/g, " ")}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
 
       <a href="#universo" className="hh-bajar" aria-label="Bajar a las disciplinas">
         <span />
