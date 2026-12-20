@@ -424,9 +424,15 @@ document.querySelectorAll<HTMLElement>("[data-testimonios]").forEach((caja) => {
 });
 
 /* ── Los agentes del hero ──
-   El sombreador se pide con el navegador libre: el título y los botones
-   pintan primero. Sin WebGL suficiente quedan con el respaldo en 2D. */
+   Sin WebGL suficiente quedan con el respaldo en 2D. */
 document.querySelectorAll<HTMLElement>("[data-agentes-hero]").forEach((lista) => {
-  const tier = deviceTier();
-  whenIdle(() => import("./agentes").then(({ montarAgentes }) => montarAgentes(lista, { quieto, tier })), { timeout: 1500 });
+  /* Viven debajo del anillo: el módulo y su sombreador se piden recién
+     cuando la fila se acerca a la pantalla, no al cargar la portada. */
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const tier = deviceTier();
+    whenIdle(() => import("./agentes").then(({ montarAgentes }) => montarAgentes(lista, { quieto, tier })), { timeout: 800 });
+  }, { rootMargin: "400px 0px" });
+  io.observe(lista);
 });

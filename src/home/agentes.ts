@@ -28,8 +28,15 @@ const resorte = (s: Resorte, meta: number, k: number, c: number, dt: number) => 
 
 export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: boolean; tier: 0 | 1 | 2 }) {
   let gl: GlossRenderer | null = null;
+  /* Sin WebGL (o en equipos que no dan) va el respaldo en 2D; con WebGL,
+     nada se dibuja hasta que el sombreador terminó de compilar en otro hilo. */
+  let listo = tier === 0;
   if (tier > 0) {
-    try { gl = new GlossRenderer(); } catch { gl = null; }
+    GlossRenderer.crear().then((r) => {
+      gl = r;
+      listo = true;
+      despertar();
+    });
   }
   const unos: Uno[] = [];
   lista.querySelectorAll<HTMLAnchorElement>("[data-agente]").forEach((a, i) => {
@@ -49,7 +56,7 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
   if (!unos.length) return;
 
   /* La resolución del lienzo sigue a su tamaño en pantalla */
-  const dpr = Math.min(tier === 2 ? 2 : 1.25, devicePixelRatio || 1);
+  const dpr = Math.min(tier === 2 ? 1.5 : 1, devicePixelRatio || 1);
   const medir = () => {
     for (const u of unos) {
       const r = u.cv.getBoundingClientRect();
@@ -59,9 +66,10 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
     despertar();
   };
 
-  const ptr = { x: 0, y: 0, hay: false };
+  const ptr = { x: 0, y: 0, hay: false, cuando: -1 };
   addEventListener("pointermove", (e) => {
-    ptr.x = e.clientX; ptr.y = e.clientY; ptr.hay = true;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.hay = true; ptr.cuando = performance.now();
+    if (!visible) return;
     despertar();
   }, { passive: true });
 
@@ -70,8 +78,9 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
   let t0 = -1;
   let ultimo = -1;
   let ultimoPintado = -1;
-  /* Táctiles y equipos medios: 30 cuadros alcanzan para un personaje que flota */
-  const paso = tier === 2 ? 0 : 1 / 31;
+  /* 30 cuadros alcanzan para un personaje que flota; con mouse moviéndose
+     cerca, en equipos que dan, sube a 60 para que la mirada lo siga sin saltos. */
+  const paso = (now: number) => (tier === 2 && now - ptr.cuando < 1500) || unos.some((u) => u.encima) ? 0 : 1 / 31;
 
   const cuadro = (now: number) => {
     raf = 0;
@@ -79,7 +88,9 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
     if (t0 < 0) t0 = now;
     const t = (now - t0) / 1000;
     if (!quieto) raf = requestAnimationFrame(cuadro);
-    if (paso && ultimoPintado >= 0 && t - ultimoPintado < paso) return;
+    if (!listo) return;
+    const p = paso(now);
+    if (p && ultimoPintado >= 0 && t - ultimoPintado < p) return;
     const dt = ultimo < 0 ? 1 / 60 : Math.min(0.05, (now - ultimo) / 1000);
     ultimo = now;
     ultimoPintado = t;

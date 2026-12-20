@@ -256,23 +256,42 @@ export class GlossRenderer {
   canvas: HTMLCanvasElement;
   gl: WebGLRenderingContext;
   u: Record<string, WebGLUniformLocation | null> = {};
-  constructor() {
-    this.canvas = document.createElement("canvas");
-    const gl = this.canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;
-    if (!gl) throw new Error("no webgl");
-    this.gl = gl;
+
+  /**
+   * Compila sin trabar la página: con KHR_parallel_shader_compile el
+   * navegador compila en otro hilo y acá solo se pregunta si terminó, una vez
+   * por cuadro. Sin la extensión, la consulta de estado bloquea igual que
+   * antes, pero recién en el cuadro siguiente al pedido. null si no hay WebGL
+   * o el sombreador no compila: quien lo usa cae al respaldo en 2D.
+   */
+  static async crear(): Promise<GlossRenderer | null> {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false, powerPreference: "low-power" }) as WebGLRenderingContext | null;
+    if (!gl) return null;
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || "shader");
       return s;
     };
     const pr = gl.createProgram()!;
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT));
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link");
+    const par = gl.getExtension("KHR_parallel_shader_compile");
+    const cuadro = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+    if (par) {
+      while (!gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR)) await cuadro();
+    } else {
+      await cuadro();
+    }
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    return new GlossRenderer(canvas, gl, pr);
+  }
+
+  private constructor(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, pr: WebGLProgram) {
+    this.canvas = canvas;
+    this.gl = gl;
     gl.useProgram(pr);
     const b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MascotCards, { type MascotCard } from "../ui/mascot-cards";
 import HMark from "../immersive/HMark";
 import { deviceTier, whenIdle } from "../immersive/quality";
@@ -28,19 +28,30 @@ export default function AgentesHero({ agente, ancla }: { agente: AgenteId; ancla
   /* null: todavía sin decidir (el servidor y el primer pintado). */
   const [modo, setModo] = useState<"agente" | "simbolo" | null>(null);
 
+  const caja = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (deviceTier() === 0) {
       const id = requestAnimationFrame(() => setModo("simbolo"));
       return () => cancelAnimationFrame(id);
     }
-    /* El shader se compila con el navegador libre: el título pinta primero. */
-    return whenIdle(() => setModo("agente"), { timeout: 1200 });
+    /* Se monta cerca de la pantalla y con el navegador libre: en escritorio
+       ya está a la vista y el título pinta primero; en el teléfono va debajo
+       del texto y espera a que se acerque. */
+    let cancelar = () => {};
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      cancelar = whenIdle(() => setModo("agente"), { timeout: 1200 });
+    }, { rootMargin: "200px 0px" });
+    if (caja.current) io.observe(caja.current);
+    return () => { io.disconnect(); cancelar(); };
   }, []);
 
   if (modo === "simbolo") return <HMark className="dw-hero-mark" />;
 
   return (
-    <div className={`dw-agente${modo === "agente" ? " is-listo" : ""}`}>
+    <div ref={caja} className={`dw-agente${modo === "agente" ? " is-listo" : ""}`}>
       {modo === "agente" && (
         <MascotCards
           cards={[tarjeta(agente)]}

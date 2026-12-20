@@ -192,7 +192,7 @@ export function MascotCards({
     ptr: { x: 0, y: 0, inside: false, last: -10 },
     rx: { v: 0, x: 0 }, ry: { v: 0, x: 0 }, lx: { v: 0, x: 0 }, ly: { v: 0, x: 0 }, hov: { v: 0, x: 0 },
     sq: { v: 0, x: 0 }, tapT: -10, dirty: true, visible: false, tilt, glare, list, scale: 0.8,
-    renderer: null as GlossRenderer | null, thumbsDone: "",
+    renderer: null as GlossRenderer | null, sinGL: false, thumbsDone: "", lastPaint: -1,
     swipe: null as null | { x: number; y: number; id: number; moved: boolean },
     kick: () => {},
     go: (i: number) => { void i; },
@@ -268,7 +268,7 @@ export function MascotCards({
       const r = el.getBoundingClientRect();
       const s = Math.min(r.width / STAGE_W, Math.max(360, r.height) / stageH);
       setScale(Math.max(0.2, Math.min(1.6, s)));
-      setDpr(Math.min(2, window.devicePixelRatio || 1));
+      setDpr(Math.min(matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5, window.devicePixelRatio || 1));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -281,7 +281,16 @@ export function MascotCards({
     const st = S.current;
     let raf = 0;
     let last = -1;
-    try { st.renderer = new GlossRenderer(); } catch { st.renderer = null; }
+    let vivo = true;
+    /* El sombreador se compila en otro hilo; hasta que esté, no se dibuja */
+    GlossRenderer.crear().then((r) => {
+      if (!vivo) { r?.dispose(); return; }
+      st.renderer = r;
+      st.sinGL = !r;
+      st.thumbsDone = "";
+      st.dirty = true;
+      st.kick();
+    });
     const spring = (s: { v: number; x: number }, target: number, k: number, c: number, dt: number) => {
       const a = (target - s.x) * k - s.v * c;
       s.v += a * dt;
@@ -312,7 +321,7 @@ export function MascotCards({
         st.renderer.draw(cp, w, h);
         ctx.clearRect(0, 0, w, h);
         ctx.drawImage(st.renderer.canvas, 0, 0);
-      } else {
+      } else if (st.sinGL) {
         drawFallback(ctx, w, h, paletteOf(st.list[i]), cp.squish, cp.bob);
       }
     };
@@ -331,13 +340,19 @@ export function MascotCards({
       if (!st.visible) { last = -1; return; }
       if (st.t0 < 0) st.t0 = now;
       const t = (now - st.t0) / 1000;
-      const dt = last < 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
-      last = now;
       st.t = t;
       const animate = !st.reduced;
       if (!animate && !st.dirty) return;
       raf = requestAnimationFrame(frame);
+      if (!st.renderer && !st.sinGL) return;
+      /* A 30 cuadros mientras nadie lo toca y no cambia de tarjeta: el
+         personaje flota igual de suave y la GPU trabaja la mitad. */
+      const quieto = t - st.ptr.last > 1.5 && st.from < 0 && Math.abs(st.sq.v) < 0.5;
+      if (quieto && !st.dirty && st.lastPaint >= 0 && now - st.lastPaint < 32) return;
+      st.lastPaint = now;
       st.dirty = false;
+      const dt = last < 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
+      last = now;
       const N = st.n;
       const P = (N * st.interval) / 1000;
 
@@ -463,6 +478,7 @@ export function MascotCards({
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       st.kick = () => {};
+      vivo = false;
       st.renderer?.dispose();
       st.renderer = null;
       st.thumbsDone = "";
