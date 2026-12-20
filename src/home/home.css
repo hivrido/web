@@ -316,9 +316,7 @@
 }
 /* El universo: dos capas de estrellas de distinto tamaño y una nebulosa. */
 .hh-mani::after {
-  /* Sobra 40 px por lado: el titileo lo desplaza con transform y no puede
-     dejar un borde vacío. */
-  content: ""; position: absolute; inset: -40px; z-index: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 27% 72%, rgba(255,255,255,.8), transparent),
     radial-gradient(1.5px 1.5px at 44% 36%, #e9e2ff, transparent), radial-gradient(1px 1px at 58% 84%, #fff, transparent),
@@ -331,8 +329,7 @@
   mask-image: radial-gradient(70% 90% at 75% 50%, #000, transparent);
 }
 @media (prefers-reduced-motion: no-preference) { .hh-mani::after { animation: hh-titila 6s ease-in-out infinite alternate; } }
-/* transform y opacidad, no background-position: así no repinta la sección en cada cuadro */
-@keyframes hh-titila { to { opacity: 0.9; transform: translate(30px, -20px); } }
+@keyframes hh-titila { to { opacity: 0.9; background-position: 30px -20px; } }
 .hh-mani-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); max-width: 1320px; margin: 0 auto; }
 .hh-mani-copy { display: grid; gap: clamp(20px, 2.6vw, 30px); }
 .hh-mani-t { display: grid; gap: 4px; font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 4.4vw, 4.1rem); line-height: 0.98; }
@@ -362,12 +359,6 @@
   border: 1.5px solid rgba(196, 140, 255, 0.7); box-shadow: 0 0 24px -4px rgba(255, 27, 141, 0.6), 0 0 18px -6px rgba(167, 139, 250, 0.7) inset; }
 .hh-orbe { position: absolute; border-radius: 50%; pointer-events: none; }
 .hh-orbe.is-1 { inset: 2%; box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.5) inset, 0 0 50px -10px rgba(167, 139, 250, 0.6); }
-/* El latido rosa va en una capa aparte que cambia solo de opacidad: animar
-   el box-shadow repintaba el aro y su sombra de 70 px en cada cuadro. */
-.hh-orbe.is-1::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
-  box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.75) inset, 0 0 70px -6px rgba(255, 27, 141, 0.55);
-}
 .hh-orbe.is-2 { inset: -5%; border: 1px dashed rgba(167, 139, 250, 0.26); }
 .hh-orbe.is-3 { inset: -12%; border: 1px solid rgba(167, 139, 250, 0.16); }
 .hh-orbe.is-4 { inset: -19%; border: 1px dotted rgba(232, 201, 122, 0.28); }
@@ -376,7 +367,7 @@
 .hh-orbe i { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #e9e2ff; box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.9); }
 .hh-orbe.is-5 i { background: var(--hh-oro); box-shadow: 0 0 10px 2px rgba(232, 201, 122, 0.8); }
 @media (prefers-reduced-motion: no-preference) {
-  .hh-orbe.is-1::after { animation: hh-orbe-late 3.2s ease-in-out infinite; }
+  .hh-orbe.is-1 { animation: hh-orbe-late 3.2s ease-in-out infinite; }
   .hh-orbe.is-2 { animation: hh-gira 60s linear infinite; }
   .hh-orbe.is-3 { animation: hh-gira 18s linear infinite; }
   .hh-orbe.is-4 { animation: hh-gira 90s linear infinite reverse; }
@@ -385,12 +376,11 @@
   .hh-onda { animation: hh-onda 3.6s ease-out infinite; }
   .hh-onda.is-2 { animation-delay: 1.2s; }
   .hh-onda.is-3 { animation-delay: 2.4s; }
-  /* Con el vidrio encima el SVG queda tapado: su brillo deja de animarse. */
-  .hh-mani-marca:not(.is-vidrio) .hh-mani-hmark { animation: hh-hmark-late 3.2s ease-in-out infinite; }
+  .hh-mani-hmark { animation: hh-hmark-late 3.2s ease-in-out infinite; }
 }
 @keyframes hh-onda { 0% { transform: scale(0.92); opacity: 0.85; } 75%, 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes hh-aurora-respira { from { opacity: 0.5; scale: 0.92; } to { opacity: 0.95; scale: 1.08; } }
-@keyframes hh-orbe-late { 50% { opacity: 1; } }
+@keyframes hh-orbe-late { 50% { box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.75) inset, 0 0 70px -6px rgba(255, 27, 141, 0.55); } }
 @keyframes hh-hmark-late { 50% { filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 40px rgba(255, 27, 141, 0.35)); } }
 @media (max-width: 860px) {
   /* En el celular el hero no ocupa una pantalla entera: centrado en 100svh

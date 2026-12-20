@@ -103,9 +103,7 @@ export const LOOKS: Record<Look, Settings> = {
 /* ------------------------------------------------------------------ *
  * Logo → textura + campo de distancia con signo
  * ------------------------------------------------------------------ */
-// Lado de la textura del logo. 512 alcanza para un logo de hasta ~400 px en pantalla (el SDF
-// interpola el borde) y arma el campo de distancia en la cuarta parte del tiempo que 1024.
-const TEX = 512;
+const TEX = 1024; // lado de la textura del logo
 export const BOX = 0.75; // parte de la textura que ocupa el logo (el resto es aire para el SDF)
 
 export interface LogoData {
@@ -474,8 +472,8 @@ void main() {
     float streak = 0.35 * uStreak * bw * mix(0.15, 1.0, cornerW) * pow(1.0 - xf, 1.5) * uOptics;
     vec2 tangent = vec2(-nOut.y, nOut.x);
     vec3 acc = vec3(0.0), wsum = vec3(0.0);
-    for (int i = 0; i < SAMPLES; i++) {
-      float lam = (float(i) + 0.5) / float(SAMPLES);
+    for (int i = 0; i < 20; i++) {
+      float lam = (float(i) + 0.5) / 20.0;
       float c = uDisp * (1.0 - 2.0 * lam);
       vec2 along = tangent * (streak * 2.0 * (fract(float(i) * 0.618034 + 0.31) - 0.5));
       float cf = uDisp * (1.0 - 2.0 * lam) * (lam > 0.5 ? 1.0 : 0.5);
@@ -554,35 +552,21 @@ void main() {
 type Frame = ReturnType<typeof frameAt>;
 const VEC3 = ["uBg", "uPlateCol", "uLogoCol", "uRimCol", "uHaloCol"] as const;
 
-type Renderer = Awaited<ReturnType<typeof buildRenderer>>;
-
-// Compila en segundo plano: preguntar el estado de un programa obliga al navegador a terminarlo
-// en ese momento, y el de este sombreador lleva cientos de ms (el bucle del espectro se desenrolla).
-// Con KHR_parallel_shader_compile se espera a que avise; sin la extensión, compila de una.
-async function buildRenderer(gl: WebGL2RenderingContext, samples: number) {
+function createRenderer(canvas: HTMLCanvasElement, transparent: boolean) {
+  const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true, alpha: transparent });
+  if (!gl) return null;
   const compile = (type: number, src: string) => {
     const sh = gl.createShader(type)!;
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || "shader");
     return sh;
   };
-  const vs = compile(gl.VERTEX_SHADER, VERT);
-  const fs = compile(gl.FRAGMENT_SHADER, FRAG.replace("precision highp float;", `precision highp float;\n#define SAMPLES ${samples}`));
   const prog = gl.createProgram()!;
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
-  const ext = gl.getExtension("KHR_parallel_shader_compile");
-  if (ext) {
-    while (!gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) {
-      if (gl.isContextLost()) throw new Error("GlassReveal: contexto perdido al compilar");
-      await new Promise((r) => setTimeout(r, 32));
-    }
-  }
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    const log = gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(prog);
-    throw new Error(`GlassReveal: ${log || "el sombreador no compiló"}`);
-  }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || "program");
   gl.useProgram(prog);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -642,6 +626,9 @@ async function buildRenderer(gl: WebGL2RenderingContext, samples: number) {
       for (const k of VEC3) gl.uniform3fv(U[k], fr[k]);
       gl.uniform2fv(U.uLogoOff, fr.uLogoOff);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    dispose() {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }
@@ -787,11 +774,6 @@ export interface Live {
   speed: number;
   /** Congela el revelado en este segundo en lugar de reproducirlo */
   time?: number;
-  /** "reveal": del vidrio al logo solo (el original). "form": al revés, del logo
-   * plano al vidrio que lo sostiene, y se queda ahí (con loop, va y vuelve). */
-  mode?: "reveal" | "form";
-  /** En "form": el segundo del revelado donde termina, con el vidrio en su punto */
-  glassAt?: number;
 }
 
 export interface GlassEngine {
@@ -809,50 +791,29 @@ export function settingsFor(look: Look, own: Partial<Settings> = {}, tuning: Par
 
 // Un lienzo nuevo por montaje (un contexto perdido no revive en el mismo elemento), que se dibuja
 // solo mientras está en pantalla y solo cuando algo cambió. `live` se lee en cada cuadro.
-/** Cuánto puede gastar el motor: la calidad sigue al equipo. */
-export interface Budget {
-  /** Muestras del espectro por píxel en el canto (el original usaba 20) */
-  samples: number;
-  maxDpr: number;
-  /** Tope de cuadros por segundo mientras anima */
-  fps: number;
-}
-
-export const BUDGETS: Record<1 | 2, Budget> = {
-  1: { samples: 8, maxDpr: 1, fps: 30 },
-  2: { samples: 14, maxDpr: 1.5, fps: 60 },
-};
-
-export function startEngine(
-  wrap: HTMLElement,
-  live: { readonly current: Live },
-  onFirstFrame?: () => void,
-  budget: Budget = BUDGETS[2],
-): GlassEngine | null {
+export function startEngine(wrap: HTMLElement, live: { readonly current: Live }, onFirstFrame?: () => void): GlassEngine | null {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
   wrap.appendChild(canvas);
 
-  const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true, alpha: live.current.settings.transparent });
-  if (!gl) {
+  const transparent = live.current.settings.transparent;
+  let renderer: ReturnType<typeof createRenderer> = null;
+  try {
+    renderer = createRenderer(canvas, transparent);
+  } catch (err) {
+    console.error(err);
+  }
+  if (!renderer) {
     canvas.remove();
     return null;
   }
-  // Se llena cuando termina de compilar el sombreador; hasta entonces no se dibuja nada.
-  let renderer: Renderer | null = null;
-  let disposed = false;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let logo: LogoData | null = null;
-  const form = () => live.current.mode === "form";
-  const glassAt = () => live.current.glassAt ?? 1.3;
-  const FLAT_HOLD = 0.9; // en "form", lo que se ve el logo plano antes de que se forme el vidrio
-  let time = reduceMotion ? (form() ? glassAt() : 1.4) : form() ? endOf(live.current.settings) : 0; // con movimiento reducido, un cuadro quieto con el vidrio puesto
+  let time = reduceMotion ? 1.4 : 0; // con movimiento reducido, un cuadro quieto con el vidrio puesto
   let playing = !reduceMotion;
   let pauseLeft = 0;
-  let dir = -1; // en "form": −1 hacia el vidrio, +1 hacia el logo plano
-  let wait = FLAT_HOLD;
   let outro = 0;
   let dirty = true;
   let visible = false;
@@ -863,11 +824,6 @@ export function startEngine(
 
   function tick(now: number) {
     raf = 0;
-    // Tope de cuadros: con 30, un cuadro sí y uno no (margen de 2 ms por el jitter de rAF).
-    if (now - last < 1000 / budget.fps - 2) {
-      raf = requestAnimationFrame(tick);
-      return;
-    }
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const { settings: P, loop, speed, time: fixed } = live.current;
@@ -876,21 +832,6 @@ export function startEngine(
       playing = false;
       time = fixed;
       outro = clamp01((fixed - end - Math.max(0.05, P.hold)) / OUTRO);
-    } else if (playing && logo && form()) {
-      // Del logo plano al vidrio (la línea de tiempo al revés); con loop, ida y vuelta.
-      if (wait > 0) wait -= dt;
-      else {
-        time += dir * dt * speed;
-        if (dir < 0 && time <= glassAt()) {
-          time = glassAt();
-          if (loop) { dir = 1; wait = P.hold; } else playing = false;
-        } else if (dir > 0 && time >= end) {
-          time = end;
-          dir = -1;
-          wait = P.hold;
-        }
-        dirty = true;
-      }
     } else if (playing && logo) {
       if (pauseLeft > 0) {
         // Pausa del bucle: el logo terminado queda (nada que redibujar) y después se desenfoca.
@@ -914,7 +855,7 @@ export function startEngine(
       }
     }
     if (dirty && logo && renderer && !lost) {
-      const dpr = Math.min(window.devicePixelRatio || 1, budget.maxDpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = canvas.clientWidth;
       const ch = canvas.clientHeight;
       const w = Math.max(1, Math.round(cw * dpr));
@@ -959,33 +900,22 @@ export function startEngine(
     e.preventDefault();
     lost = true;
   };
-  const build = () => {
-    buildRenderer(gl, budget.samples).then(
-      (r) => {
-        if (disposed) return;
-        renderer = r;
-        if (logo) r.setLogo(logo);
-        dirty = true;
-        kick();
-      },
-      (err) => {
-        if (!disposed && !gl.isContextLost()) console.error(err);
-      },
-    );
-  };
   const onRestored = () => {
     lost = false;
-    renderer = null;
-    build();
+    try {
+      renderer = createRenderer(canvas, transparent);
+      if (renderer && logo) renderer.setLogo(logo);
+    } catch (err) {
+      console.error(err);
+    }
+    dirty = true;
+    kick();
   };
   canvas.addEventListener("webglcontextlost", onLost);
   canvas.addEventListener("webglcontextrestored", onRestored);
-  build();
 
   const restart = () => {
-    time = form() ? endOf(live.current.settings) : 0;
-    dir = -1;
-    wait = FLAT_HOLD;
+    time = 0;
     playing = true;
     pauseLeft = 0;
     outro = 0;
@@ -1013,8 +943,7 @@ export function startEngine(
       ro.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
-      disposed = true;
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      renderer?.dispose();
       canvas.remove();
     },
   };
