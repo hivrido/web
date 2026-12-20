@@ -774,6 +774,11 @@ export interface Live {
   speed: number;
   /** Congela el revelado en este segundo en lugar de reproducirlo */
   time?: number;
+  /** "reveal": del vidrio al logo solo (el original). "form": al revés, del logo
+   * plano al vidrio que lo sostiene, y se queda ahí (con loop, va y vuelve). */
+  mode?: "reveal" | "form";
+  /** En "form": el segundo del revelado donde termina, con el vidrio en su punto */
+  glassAt?: number;
 }
 
 export interface GlassEngine {
@@ -811,9 +816,14 @@ export function startEngine(wrap: HTMLElement, live: { readonly current: Live },
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let logo: LogoData | null = null;
-  let time = reduceMotion ? 1.4 : 0; // con movimiento reducido, un cuadro quieto con el vidrio puesto
+  const form = () => live.current.mode === "form";
+  const glassAt = () => live.current.glassAt ?? 1.3;
+  const FLAT_HOLD = 0.9; // en "form", lo que se ve el logo plano antes de que se forme el vidrio
+  let time = reduceMotion ? (form() ? glassAt() : 1.4) : form() ? endOf(live.current.settings) : 0; // con movimiento reducido, un cuadro quieto con el vidrio puesto
   let playing = !reduceMotion;
   let pauseLeft = 0;
+  let dir = -1; // en "form": −1 hacia el vidrio, +1 hacia el logo plano
+  let wait = FLAT_HOLD;
   let outro = 0;
   let dirty = true;
   let visible = false;
@@ -832,6 +842,21 @@ export function startEngine(wrap: HTMLElement, live: { readonly current: Live },
       playing = false;
       time = fixed;
       outro = clamp01((fixed - end - Math.max(0.05, P.hold)) / OUTRO);
+    } else if (playing && logo && form()) {
+      // Del logo plano al vidrio (la línea de tiempo al revés); con loop, ida y vuelta.
+      if (wait > 0) wait -= dt;
+      else {
+        time += dir * dt * speed;
+        if (dir < 0 && time <= glassAt()) {
+          time = glassAt();
+          if (loop) { dir = 1; wait = P.hold; } else playing = false;
+        } else if (dir > 0 && time >= end) {
+          time = end;
+          dir = -1;
+          wait = P.hold;
+        }
+        dirty = true;
+      }
     } else if (playing && logo) {
       if (pauseLeft > 0) {
         // Pausa del bucle: el logo terminado queda (nada que redibujar) y después se desenfoca.
@@ -915,7 +940,9 @@ export function startEngine(wrap: HTMLElement, live: { readonly current: Live },
   canvas.addEventListener("webglcontextrestored", onRestored);
 
   const restart = () => {
-    time = 0;
+    time = form() ? endOf(live.current.settings) : 0;
+    dir = -1;
+    wait = FLAT_HOLD;
     playing = true;
     pauseLeft = 0;
     outro = 0;
