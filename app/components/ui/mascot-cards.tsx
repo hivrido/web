@@ -58,6 +58,8 @@ export interface MascotCardsProps {
   font?: string;
   /** Font for the big name. Defaults to `font`. */
   nameFont?: string;
+  /** The thumbnail dock under the card. Without it the stage ends below the card. */
+  dock?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -67,6 +69,7 @@ const FONT = '"Rubik", system-ui, sans-serif';
 /* ---------------------------------------------------------------- layout (base px) */
 const STAGE_W = 440;
 const STAGE_H = 833;
+const STAGE_H_SOLO = 660;
 const CARD_W = 375;
 const CARD_H = 580;
 const CARD_X = (STAGE_W - CARD_W) / 2;
@@ -466,10 +469,12 @@ export function MascotCards({
   glare = true,
   font = FONT,
   nameFont,
+  dock = true,
   className,
   style,
 }: MascotCardsProps) {
   const list = cards;
+  const stageH = dock ? STAGE_H : STAGE_H_SOLO;
   const n = list.length;
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const controlled = typeof index === "number";
@@ -571,7 +576,7 @@ export function MascotCards({
     if (!el) return;
     const fit = () => {
       const r = el.getBoundingClientRect();
-      const s = Math.min(r.width / STAGE_W, Math.max(360, r.height) / STAGE_H);
+      const s = Math.min(r.width / STAGE_W, Math.max(360, r.height) / stageH);
       setScale(Math.max(0.2, Math.min(1.6, s)));
       setDpr(Math.min(2, window.devicePixelRatio || 1));
     };
@@ -579,7 +584,7 @@ export function MascotCards({
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [stageH]);
 
   // the frame loop: runs only while the deck is on screen and the tab is visible
   React.useEffect(() => {
@@ -863,7 +868,7 @@ export function MascotCards({
 .${cls} .mc-act:active{transform:scale(.9)}
 `}</style>
       <div
-        style={{ position: "absolute", left: "50%", top: "50%", width: STAGE_W, height: STAGE_H, marginLeft: -STAGE_W / 2, marginTop: -STAGE_H / 2, transform: `scale(${scale})`, transformOrigin: "50% 50%" }}
+        style={{ position: "absolute", left: "50%", top: "50%", width: STAGE_W, height: stageH, marginLeft: -STAGE_W / 2, marginTop: -stageH / 2, transform: `scale(${scale})`, transformOrigin: "50% 50%" }}
       >
         <div ref={slotRef} aria-hidden style={{ position: "absolute", left: CARD_X, top: CARD_Y, width: CARD_W, height: CARD_H, pointerEvents: "none" }} />
         {list.map((c, i) => {
@@ -928,7 +933,7 @@ export function MascotCards({
         })}
 
         {/* dock */}
-        <div
+        {dock && <div
           role="toolbar"
           aria-label="Elegir tarjeta"
           style={{ position: "absolute", left: "50%", top: DOCK_Y, height: DOCK_H, transform: "translateX(-50%)", zIndex: 10, display: "flex", alignItems: "center", gap: 6, padding: "0 14px 0 16px", borderRadius: 28, background: dockColor, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", boxShadow: `0 12px 34px rgba(0,0,0,0.4), inset 0 0 0 1px ${dockLine}` }}
@@ -976,7 +981,7 @@ export function MascotCards({
               <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden><path d="M2 1.8v10.4c0 .6.6.9 1.1.6l8-5.2c.4-.3.4-.9 0-1.2l-8-5.2C2.6.9 2 1.2 2 1.8z" fill={dockInk} /></svg>
             )}
           </button>
-        </div>
+        </div>}
       </div>
       <div aria-live="polite" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
         {`${card.name}, ${cur + 1} de ${n}. ${(card.description || "").replace(/\n/g, " ")}`}

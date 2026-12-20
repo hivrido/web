@@ -101,8 +101,8 @@ export default function DisenoWebPage() {
               <li>Tres meses de ajustes incluidos</li>
             </ul>
           </div>
-          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
-          <AgentesHero agente="atencion" ancla="#sec-diseno-web" />
+          {/* El agente de esta página: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="pixel" ancla="#sec-diseno-web" />
         </section>
 
         {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular

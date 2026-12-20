@@ -208,8 +208,8 @@ export default function BrandingPage() {
               <li>Manual y editables incluidos</li>
             </ul>
           </div>
-          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
-          <AgentesHero agente="contenido" ancla="#sec-branding" />
+          {/* El agente de esta página: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="brote" ancla="#sec-branding" />
         </section>
 
         {/* Debajo de la cinta, el capítulo BRANDING de la home: la mesa de

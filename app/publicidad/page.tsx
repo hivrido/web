@@ -200,8 +200,8 @@ export default function PublicidadPage() {
               <li>Las cuentas quedan a tu nombre</li>
             </ul>
           </div>
-          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
-          <AgentesHero agente="ads" ancla="#sec-publicidad" />
+          {/* El agente de esta página: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="nimbo" ancla="#sec-publicidad" />
         </section>
 
         {/* Debajo de la cinta, el capítulo PUBLICIDAD de la home: la consola de campañas. */}

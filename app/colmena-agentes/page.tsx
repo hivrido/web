@@ -203,8 +203,8 @@ export default function ColmenaAgentesPage() {
               <li>Tres meses de ajustes incluidos</li>
             </ul>
           </div>
-          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
-          <AgentesHero agente="ventas" ancla="#sec-colmena" />
+          {/* El agente de esta página: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="puny" ancla="#sec-colmena" />
         </section>
 
         <WebDesign content={CONTENT} conTestimonios={false} />

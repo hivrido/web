@@ -1,4 +1,4 @@
-/* ── El mazo de agentes en el arranque de las landings (AgentesHero.tsx) ──
+/* ── El agente de cada landing, en su arranque (AgentesHero.tsx) ──
    En escritorio ocupa el lugar del símbolo H▷, a la derecha y a toda la
    altura del hero; el texto se corre lo justo para no quedar debajo. En el
    teléfono baja después del texto, a todo el ancho. */
@@ -21,18 +21,18 @@
 }
 .dw-agente.is-listo { opacity: 1; transform: none; }
 
-/* Halo de la casa detrás del mazo */
+/* Halo de la casa detrás de la tarjeta */
 .dw-agente::before {
   content: "";
   position: absolute;
-  inset: 12% -10% 22%;
+  inset: 10% -10% 10%;
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(124, 58, 237, 0.28), rgba(255, 27, 141, 0.1) 55%, transparent);
   pointer-events: none;
 }
 
-/* El texto no pasa por debajo del mazo: se reserva su ancho menos lo que ya
+/* El texto no pasa por debajo de la tarjeta: se reserva su ancho menos lo que ya
    deja libre el margen del contenedor centrado (1200px). */
 @media (min-width: 901px) {
   .dw-hero--agente > .section-container {
@@ -47,10 +47,10 @@
     position: relative;
     inset: auto;
     width: 100%;
-    height: clamp(440px, 138vw, 600px);
+    height: clamp(400px, 118vw, 500px);
     margin-top: 28px;
   }
-  .dw-agente::before { inset: 8% 0 24%; }
+  .dw-agente::before { inset: 8% 0 10%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
