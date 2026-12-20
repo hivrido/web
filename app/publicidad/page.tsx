@@ -6,6 +6,7 @@ import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
 import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign, { type LandingContent } from "../components/sections/WebDesign";
+import ConsolaAds from "./ConsolaAds";
 import TestimoniosGlobo from "../components/sections/TestimoniosGlobo";
 import { whatsapp } from "../lib/contacto";
 
@@ -202,7 +203,8 @@ export default function PublicidadPage() {
           </div>
         </section>
 
-        <WebDesign content={CONTENT} conTestimonios={false} />
+        {/* Debajo de la cinta, el capítulo PUBLICIDAD de la home: la consola de campañas. */}
+        <WebDesign content={CONTENT} destacado={<ConsolaAds />} conTestimonios={false} />
         <TestimoniosGlobo />
         {/* El pie de la portada: HIVRIDO letra por letra y el haz de luz, sin correo. */}
         <PieHivrido ruta="/publicidad/" conMail={false} />
