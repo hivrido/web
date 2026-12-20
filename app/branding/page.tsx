@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd, servicioLd } from "../lib/schema";
-import HMark from "../components/immersive/HMark";
+import AgentesHero from "../components/sections/AgentesHero";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
@@ -172,10 +172,9 @@ export default function BrandingPage() {
       <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
-        <section className="dw-hero">
+        <section className="dw-hero dw-hero--agente">
           {/* Capa inmersiva: decorativa, detrás del texto y fuera del camino del primer pintado. */}
           <Hive />
-          <HMark className="dw-hero-mark" />
           <div className="section-container">
             <p className="dw-hero-eyebrow">Branding · Identidad de marca</p>
 
@@ -209,6 +208,8 @@ export default function BrandingPage() {
               <li>Manual y editables incluidos</li>
             </ul>
           </div>
+          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="contenido" ancla="#sec-branding" />
         </section>
 
         {/* Debajo de la cinta, el capítulo BRANDING de la home: la mesa de

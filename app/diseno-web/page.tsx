@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd, servicioLd } from "../lib/schema";
-import HMark from "../components/immersive/HMark";
+import AgentesHero from "../components/sections/AgentesHero";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
 import Header from "../components/layout/Header";
@@ -65,10 +65,9 @@ export default function DisenoWebPage() {
       <Header base="/" logoDelay={300} conMail={false} />
 
       <main className="dw-page page-wrapper">
-        <section className="dw-hero">
+        <section className="dw-hero dw-hero--agente">
           {/* Capa inmersiva: decorativa, detrás del texto y fuera del camino del primer pintado. */}
           <Hive />
-          <HMark className="dw-hero-mark" />
           <div className="section-container">
             <p className="dw-hero-eyebrow">Diseño y desarrollo web · Buenos Aires</p>
 
@@ -102,6 +101,8 @@ export default function DisenoWebPage() {
               <li>Tres meses de ajustes incluidos</li>
             </ul>
           </div>
+          {/* El mazo de agentes, con el de esta página al frente: ocupa el lugar del símbolo H▷. */}
+          <AgentesHero agente="atencion" ancla="#sec-diseno-web" />
         </section>
 
         {/* Sin la colmena de agentes: quien busca "diseño web" ve el celular

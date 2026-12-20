@@ -1,0 +1,58 @@
+/* ── El mazo de agentes en el arranque de las landings (AgentesHero.tsx) ──
+   En escritorio ocupa el lugar del símbolo H▷, a la derecha y a toda la
+   altura del hero; el texto se corre lo justo para no quedar debajo. En el
+   teléfono baja después del texto, a todo el ancho. */
+
+.dw-hero--agente {
+  --ag-w: clamp(300px, 28vw, 430px);
+  --ag-der: clamp(8px, 3vw, 80px);
+}
+
+.dw-agente {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  bottom: 20px;
+  right: var(--ag-der);
+  width: var(--ag-w);
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.97);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dw-agente.is-listo { opacity: 1; transform: none; }
+
+/* Halo de la casa detrás del mazo */
+.dw-agente::before {
+  content: "";
+  position: absolute;
+  inset: 12% -10% 22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(124, 58, 237, 0.28), rgba(255, 27, 141, 0.1) 55%, transparent);
+  pointer-events: none;
+}
+
+/* El texto no pasa por debajo del mazo: se reserva su ancho menos lo que ya
+   deja libre el margen del contenedor centrado (1200px). */
+@media (min-width: 901px) {
+  .dw-hero--agente > .section-container {
+    position: relative;
+    z-index: 2;
+    padding-right: max(60px, calc(var(--ag-w) + var(--ag-der) + 32px - (100vw - 1200px) / 2));
+  }
+}
+
+@media (max-width: 900px) {
+  .dw-agente {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(440px, 138vw, 600px);
+    margin-top: 28px;
+  }
+  .dw-agente::before { inset: 8% 0 24%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-agente { transition: none; transform: none; }
+}
