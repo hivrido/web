@@ -23,7 +23,6 @@ import { CAPITULOS, COLMENA_ID, ETIQUETAS, type Capitulo } from "./capitulos";
 import LogoAnimated from "../../app/components/ui/LogoAnimated";
 import PieHivrido from "../../app/components/layout/PieHivrido";
 import TestimoniosGlobo from "../../app/components/sections/TestimoniosGlobo";
-import HMark from "../../app/components/immersive/HMark";
 import Hive from "../../app/components/immersive/Hive";
 import { CATALOG, SELECTION } from "../../app/lib/catalog";
 import { ARTISTAS } from "../../app/lib/artistas";
@@ -198,46 +197,41 @@ function Manifiesto() {
     { n: CATALOG.length, label: "títulos en Hivrido PLAY" },
     { n: ARTISTAS.length, label: "artistas en el roster" },
   ];
+  /* Cada palabra entra girando en 3D, una detrás de otra; el título entero
+     flota y se inclina hacia el puntero (cliente.ts: data-mani3d). */
+  let n = 0;
+  const linea = (texto: string, luz = false) => (
+    <span className={`hh-mani-l${luz ? " is-luz-l" : ""}`}>
+      {texto.split(" ").map((w) => (
+        <span key={w + n} className="hh-mani-w" style={{ "--i": n++ } as CSSProperties}>
+          <span className={luz ? "is-luz" : undefined}>{w}</span>
+        </span>
+      ))}
+    </span>
+  );
   return (
-    <section className="hh-mani" aria-labelledby="hh-mani-t">
+    <section className="hh-mani" aria-labelledby="hh-mani-t" data-mani3d>
       <div className="hh-mani-in">
-        <div className="hh-mani-copy">
-          <p className="hh-rot" data-rv>Manifiesto</p>
+        <p className="hh-rot" data-rv>Manifiesto</p>
+        <div className="hh-mani-escena">
           <h2 id="hh-mani-t" className="hh-mani-t" data-rv>
-            <span>No es una agencia.</span>
-            <span className="is-luz">Es un sistema de crecimiento.</span>
+            {linea("No es una agencia.")}
+            {linea("Es un sistema de crecimiento.", true)}
           </h2>
-          <p className="hh-mani-p" data-rv>
-            Cine, música, marcas, software e inteligencia artificial bajo un mismo techo. Lo que filmamos se convierte en campaña,
-            la campaña en clientes y los clientes en datos que vuelven a la próxima pieza.
-          </p>
-          <ul className="hh-cifras" data-rv>
-            {cifras.map((c) => (
-              <li key={c.label}>
-                {/* El número final va escrito: cliente.ts lo cuenta desde 0 al entrar */}
-                <span className="hh-cifra-n" data-cuenta={c.n}>{String(c.n).padStart(2, "0")}</span>
-                <span className="hh-cifra-l">{c.label}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="hh-mani-marca" data-rv aria-hidden="true">
-          {/* Aurora y ondas que laten como el botón de WhatsApp, y anillos
-              concéntricos en capas: todo con el mismo centro que el H▷ */}
-          <span className="hh-aurora-mani" />
-          <span className="hh-onda" />
-          <span className="hh-onda is-2" />
-          <span className="hh-onda is-3" />
-          <span className="hh-orbe is-1" />
-          <span className="hh-orbe is-2" />
-          <span className="hh-orbe is-3"><i /></span>
-          <span className="hh-orbe is-4" />
-          <span className="hh-orbe is-5"><i /></span>
-          {/* El SVG del H▷ es lo que se ve al instante; encima, cliente.ts
-              monta el revelado en vidrio y el SVG se apaga. */}
-          <HMark className="hh-mani-hmark" />
-          <div className="hh-mani-vidrio" data-vidrio />
-        </div>
+        <p className="hh-mani-p" data-rv>
+          Cine, música, marcas, software e inteligencia artificial bajo un mismo techo. Lo que filmamos se convierte en campaña,
+          la campaña en clientes y los clientes en datos que vuelven a la próxima pieza.
+        </p>
+        <ul className="hh-cifras" data-rv>
+          {cifras.map((c) => (
+            <li key={c.label}>
+              {/* El número final va escrito: cliente.ts lo cuenta desde 0 al entrar */}
+              <span className="hh-cifra-n" data-cuenta={c.n}>{String(c.n).padStart(2, "0")}</span>
+              <span className="hh-cifra-l">{c.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

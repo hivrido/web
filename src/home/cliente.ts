@@ -361,38 +361,32 @@ function montar3D(caja: HTMLElement, cargar: () => Promise<Crear>, margen = "0px
   document.addEventListener("visibilitychange", sync);
 }
 
-/* El H▷ del manifiesto no va en 3D: lo reemplaza el revelado en vidrio. */
-document.querySelectorAll<HTMLElement>(".hh .hm:not(.hh-mani-hmark)").forEach((el) =>
+document.querySelectorAll<HTMLElement>(".hh .hm").forEach((el) =>
   montar3D(el, async () => (await import("../../app/components/immersive/hmark-gl")).createHMark as unknown as Crear, "80px"),
 );
 document.querySelectorAll<HTMLElement>(".hh .hive").forEach((el) =>
   montar3D(el, async () => (await import("../../app/components/immersive/hive-gl")).createHive as unknown as Crear),
 );
 
-/* ── H▷ en vidrio (manifiesto) ──
-   El motor y el campo de distancia del logo (~100 ms) se piden recién cerca
-   de la pantalla y con el navegador libre. Cuando pinta el primer cuadro el
-   SVG se apaga; un clic repite el revelado. Sin WebGL2 queda el SVG. */
-document.querySelectorAll<HTMLElement>("[data-vidrio]").forEach((caja) => {
-  const tier = deviceTier();
-  if (tier === 0) return;
-  const marca = caja.parentElement!;
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    whenIdle(async () => {
-      if (await lowBattery()) return;
-      const [{ startEngine, loadLogo }, { HIVRIDO_GLASS, HMARK_GLASS_SVG }] = await Promise.all([
-        import("../../app/components/ui/glass-reveal/engine"),
-        import("../../app/components/ui/glass-reveal/hivrido"),
-      ]);
-      const motor = startEngine(caja, { current: { settings: HIVRIDO_GLASS, loop: true, speed: 1 } }, () => marca.classList.add("is-vidrio"));
-      if (!motor) return;
-      motor.setLogo(await loadLogo(HMARK_GLASS_SVG));
-      caja.addEventListener("click", () => motor.replay());
-    }, { waitForGesture: tier < 2 });
-  }, { rootMargin: "200px 0px" });
-  io.observe(caja);
+/* ── Manifiesto en 3D ──
+   El título se inclina hacia el puntero (solo con mouse y con movimiento
+   permitido). Un rAF por movimiento como mucho, y solo dos variables CSS. */
+document.querySelectorAll<HTMLElement>("[data-mani3d]").forEach((sec) => {
+  const t = sec.querySelector<HTMLElement>(".hh-mani-t");
+  if (!t || quieto || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  let raf = 0, x = 0, y = 0;
+  const pintar = () => {
+    raf = 0;
+    t.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
+    t.style.setProperty("--ry", `${(x * 14).toFixed(2)}deg`);
+  };
+  sec.addEventListener("pointermove", (e) => {
+    const r = sec.getBoundingClientRect();
+    x = (e.clientX - r.left) / r.width - 0.5;
+    y = (e.clientY - r.top) / r.height - 0.5;
+    if (!raf) raf = requestAnimationFrame(pintar);
+  }, { passive: true });
+  sec.addEventListener("pointerleave", () => { x = y = 0; if (!raf) raf = requestAnimationFrame(pintar); });
 });
 
 /* ── Selección Hivrido: flechas para el mouse ──

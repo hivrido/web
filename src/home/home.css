@@ -330,67 +330,50 @@
 }
 @media (prefers-reduced-motion: no-preference) { .hh-mani::after { animation: hh-titila 6s ease-in-out infinite alternate; } }
 @keyframes hh-titila { to { opacity: 0.9; background-position: 30px -20px; } }
-.hh-mani-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); max-width: 1320px; margin: 0 auto; }
-.hh-mani-copy { display: grid; gap: clamp(20px, 2.6vw, 30px); }
-.hh-mani-t { display: grid; gap: 4px; font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 4.4vw, 4.1rem); line-height: 0.98; }
-.hh-mani-p { max-width: 54ch; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.7; color: var(--hh-gris); }
-.hh-cifras { display: flex; flex-wrap: wrap; gap: clamp(20px, 4vw, 56px); margin-top: 8px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-.hh-cifras li { display: grid; gap: 6px; }
+/* ── MANIFIESTO: solo texto, en 3D ──
+   Cada palabra entra girando sobre su base con profundidad, una detrás de
+   otra (--i). La escena flota lenta y se inclina hacia el puntero con
+   --rx/--ry (cliente.ts); todo es transform: lo resuelve la placa de video. */
+.hh-mani-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(22px, 3vw, 34px); max-width: 1180px; margin: 0 auto; text-align: center; }
+.hh-mani-escena { perspective: 1100px; perspective-origin: 50% 40%; width: 100%; }
+.hh-mani-t {
+  --rx: 0deg; --ry: 0deg;
+  display: grid; gap: 0.06em; font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.3rem, 7.2vw, 6.8rem); line-height: 0.96; letter-spacing: -0.01em;
+  transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hh-mani-l { display: block; transform-style: preserve-3d; }
+.hh-mani-w { display: inline-block; margin: 0 0.12em; transform-style: preserve-3d; transform-origin: 50% 100% -0.4em; }
+/* Relieve: capas de sombra que extruyen la letra hacia atrás, y un halo violeta. */
+.hh-mani-w > span {
+  display: inline-block; color: #f4efff;
+  text-shadow: 0 1px 0 #cdbcf5, 0 2px 0 #a68ce6, 0 3px 0 #7d5fd0, 0 4px 0 #5b3fb0, 0 5px 0 #43298c, 0 6px 0 #2f1a68,
+    0 10px 18px rgba(10, 4, 24, 0.7), 0 0 42px rgba(124, 58, 237, 0.45);
+}
+/* La línea de luz es texto con degradado: la sombra se vería a través, así que
+   el relieve va con drop-shadow, que respeta el recorte. */
+.hh-mani-w > span.is-luz {
+  text-shadow: none; background-size: 220% 100%;
+  filter: drop-shadow(0 3px 0 #4a2a8a) drop-shadow(0 6px 0 #2a1650) drop-shadow(0 0 26px rgba(167, 139, 250, 0.45));
+}
+.hh-mani-p { max-width: 62ch; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.7; color: var(--hh-gris); }
+.hh-cifras { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 6vw, 88px); margin-top: 8px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.hh-cifras li { display: grid; gap: 6px; justify-items: center; }
 .hh-cifra-n { font-family: var(--hh-disp); font-weight: 900; font-variant-numeric: tabular-nums; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; background: linear-gradient(180deg, #fff, var(--hh-oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hh-cifra-l { font-size: 13px; letter-spacing: 0.04em; color: var(--hh-gris); }
-.hh-mani-in > * { position: relative; z-index: 1; }
-/* El H▷ en el centro exacto de sus anillos: todo comparte la misma caja
-   cuadrada y se centra con inset simétrico. El logo ocupa casi toda la caja;
-   los anillos y las ondas salen hacia afuera. */
-.hh-mani-marca { position: relative; justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
-.hh-mani-hmark { position: absolute !important; inset: 6%; width: auto !important; z-index: 2; transition: opacity 0.6s ease; }
-/* El revelado en vidrio (cliente.ts): pinta solo luz sobre transparente, así
-   la aurora y los anillos se ven a través. Toma el lugar del SVG al pintar. */
-.hh-mani-vidrio { position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity 0.6s ease; cursor: pointer; }
-.hh-mani-marca.is-vidrio .hh-mani-vidrio { opacity: 1; }
-.hh-mani-marca.is-vidrio .hh-mani-hmark { opacity: 0; }
-/* Aurora: un halo violeta-fucsia que gira y respira detrás del logo */
-.hh-aurora-mani {
-  position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; filter: blur(38px); opacity: 0.75;
-  background: conic-gradient(from 0deg, rgba(124, 58, 237, 0.75), rgba(255, 27, 141, 0.55), rgba(76, 29, 149, 0.3), rgba(167, 139, 250, 0.65), rgba(124, 58, 237, 0.75));
-}
-/* Ondas que nacen del anillo y se expanden, como las del botón de WhatsApp */
-.hh-onda { position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; opacity: 0;
-  border: 1.5px solid rgba(196, 140, 255, 0.7); box-shadow: 0 0 24px -4px rgba(255, 27, 141, 0.6), 0 0 18px -6px rgba(167, 139, 250, 0.7) inset; }
-.hh-orbe { position: absolute; border-radius: 50%; pointer-events: none; }
-.hh-orbe.is-1 { inset: 2%; box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.5) inset, 0 0 50px -10px rgba(167, 139, 250, 0.6); }
-.hh-orbe.is-2 { inset: -5%; border: 1px dashed rgba(167, 139, 250, 0.26); }
-.hh-orbe.is-3 { inset: -12%; border: 1px solid rgba(167, 139, 250, 0.16); }
-.hh-orbe.is-4 { inset: -19%; border: 1px dotted rgba(232, 201, 122, 0.28); }
-.hh-orbe.is-5 { inset: -26%; border: 1px solid rgba(167, 139, 250, 0.08); }
-/* Un punto de luz en órbita en dos de los anillos */
-.hh-orbe i { position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #e9e2ff; box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.9); }
-.hh-orbe.is-5 i { background: var(--hh-oro); box-shadow: 0 0 10px 2px rgba(232, 201, 122, 0.8); }
 @media (prefers-reduced-motion: no-preference) {
-  .hh-orbe.is-1 { animation: hh-orbe-late 3.2s ease-in-out infinite; }
-  .hh-orbe.is-2 { animation: hh-gira 60s linear infinite; }
-  .hh-orbe.is-3 { animation: hh-gira 18s linear infinite; }
-  .hh-orbe.is-4 { animation: hh-gira 90s linear infinite reverse; }
-  .hh-orbe.is-5 { animation: hh-gira 34s linear infinite reverse; }
-  .hh-aurora-mani { animation: hh-gira 14s linear infinite, hh-aurora-respira 5s ease-in-out infinite alternate; }
-  .hh-onda { animation: hh-onda 3.6s ease-out infinite; }
-  .hh-onda.is-2 { animation-delay: 1.2s; }
-  .hh-onda.is-3 { animation-delay: 2.4s; }
-  .hh-mani-hmark { animation: hh-hmark-late 3.2s ease-in-out infinite; }
+  .hh-mani-escena { animation: hh-mani-flota 9s ease-in-out infinite alternate; transform-style: preserve-3d; }
+  .hh-mani-w > span.is-luz { animation: hh-frase 7s ease-in-out infinite alternate; }
 }
-@keyframes hh-onda { 0% { transform: scale(0.92); opacity: 0.85; } 75%, 100% { transform: scale(1.5); opacity: 0; } }
-@keyframes hh-aurora-respira { from { opacity: 0.5; scale: 0.92; } to { opacity: 0.95; scale: 1.08; } }
-@keyframes hh-orbe-late { 50% { box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.75) inset, 0 0 70px -6px rgba(255, 27, 141, 0.55); } }
-@keyframes hh-hmark-late { 50% { filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 40px rgba(255, 27, 141, 0.35)); } }
+@keyframes hh-mani-flota { from { transform: rotateX(4deg) rotateY(-5deg); } to { transform: rotateX(-3deg) rotateY(5deg); } }
 @media (max-width: 860px) {
   /* En el celular el hero no ocupa una pantalla entera: centrado en 100svh
      dejaba un pozo negro entre el indicador de scroll y el logo del
      manifiesto. Acá el bloque mide lo que su contenido y el aire lo dan los
-     paddings; los aros del logo ya se extienden hacia arriba y llenan. */
+     paddings. */
   .hh-hero { min-height: auto; padding-bottom: 12px; }
   .hh-mani { padding-top: 24px; }
-  .hh-mani-in { grid-template-columns: 1fr; }
-  .hh-mani-marca { order: -1; width: min(72vw, 380px); margin-block: 14% 16%; }
 }
 
 /* ── CAPÍTULOS ── */
@@ -650,10 +633,9 @@
 .hh-rv .hh-cap[data-rv] .hh-cap-media img { transform: scale(1.18); }
 .hh-rv .hh-cap[data-rv].is-in .hh-cap-media img { transform: scale(1); }
 .hh-rv .hh-cap[data-rv].is-in:hover .hh-cap-media img { transform: scale(1.05); }
-.hh-rv .hh-mani-t[data-rv] span { display: block; opacity: 0; transform: translateY(0.4em); transition: opacity 0.9s var(--hh-ease), transform 1s var(--hh-ease); }
-.hh-rv .hh-mani-t[data-rv].is-in span { opacity: 1; transform: none; }
-.hh-rv .hh-mani-t[data-rv].is-in span:nth-child(2) { transition-delay: 0.18s; }
-.hh-rv .hh-mani-t[data-rv] { opacity: 1; transform: none; }
+.hh-rv .hh-mani-t[data-rv] { opacity: 1; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.hh-rv .hh-mani-t[data-rv] .hh-mani-w { opacity: 0; transform: rotateX(-100deg) translateZ(-80px); transition: opacity 0.7s var(--hh-ease), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i) * 85ms); }
+.hh-rv .hh-mani-t[data-rv].is-in .hh-mani-w { opacity: 1; transform: none; }
 /* Títulos y textos (cliente.ts les pone .hh-tx): los títulos se descubren de
    izquierda a derecha saliendo de un desenfoque, con el tracking que se
    cierra; los párrafos suben desenfocados. --tx-i escalona los de un bloque. */
