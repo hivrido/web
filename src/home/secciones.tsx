@@ -509,9 +509,10 @@ function Universo() {
     <section className="hh-uni" id="universo" aria-labelledby="hh-uni-t">
       <header className="hh-sec-cab is-centro" data-rv>
         <p className="hh-rot">El universo</p>
-        <h2 id="hh-uni-t" className="hh-sec-t">
-          {String(CAPITULOS.length).padStart(2, "0")} disciplinas.<br />
-          <span className="is-luz">Un solo anillo.</span>
+        <h2 id="hh-uni-t" className="hh-sec-t hh-lema">
+          <span>Amor como principio.</span>
+          <span>Orden como base.</span>
+          <span className="is-luz">Progreso como fin.</span>
         </h2>
       </header>
       <div className="hh-caps">
