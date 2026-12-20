@@ -204,7 +204,7 @@ function Manifiesto() {
         {/* Una sola palabra, escrita en humo violeta (humo.ts): el puntero la
             sopla y se vuelve a formar. Sin WebGL queda el título tal cual. */}
         <div className="hh-humo" data-humo>
-          <h2 id="hh-mani-t" className="hh-mani-t">Crecimiento</h2>
+          <h2 id="hh-mani-t" className="hh-mani-t">Evolución</h2>
           <canvas className="hh-humo-cv" aria-hidden="true" />
         </div>
         <p className="hh-mani-p" data-rv>
