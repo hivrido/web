@@ -22,8 +22,8 @@ export type Conversacion = {
   audio: L;
   /** Duración que figura en la burbuja del audio. */
   duracion: string;
-  /** La pieza gráfica de ejemplo, dibujada con CSS. */
-  pieza: { titulo: L; detalle: L };
+  /** La pieza gráfica de ejemplo: dibujada con CSS o, si la hay, una real. */
+  pieza: PiezaDibujada | PiezaReal;
   /** El texto del posteo que acompaña a la pieza. */
   posteo: L;
   /** Confirmación después del «Dale». */
@@ -34,6 +34,16 @@ export type Conversacion = {
   cobro?: L;
 };
 
+/** Un título y un detalle sobre el degradé de la casa, con «Tu marca» arriba. */
+export type PiezaDibujada = { titulo: L; detalle: L };
+/**
+ * Una pieza hecha para una marca de verdad. Las imágenes del sitio se sirven
+ * sin optimizar, así que el archivo ya llega a su tamaño (unos 640 px de
+ * ancho: en el chat se ve a menos de 300). Y si cambia, cambia su nombre:
+ * /images se cachea un año.
+ */
+export type PiezaReal = { src: string; ancho: number; alto: number; alt: L };
+
 /* ── La semana, antes y después ──────────────────────────────────────── */
 
 export type Icono = "diseno" | "historias" | "mensajes" | "agenda" | "cobro" | "resumen" | "catalogo" | "video" | "seguimiento" | "resenas";
@@ -43,25 +53,30 @@ export type Explicado = { chat: Conversacion; semana: FilaSemana[] };
 
 const ESTETICA_CHAT: Conversacion = {
   audio: {
-    es: "Esta semana tengo promo de limpieza facial, 20% martes y miércoles.",
-    en: "This week I'm running a facial cleansing promo, 20% off Tuesday and Wednesday.",
+    es: "Me quedan los últimos turnos de esta semana, a las 18 y a las 19. Armame algo para publicar.",
+    en: "I've got my last slots this week, at 6 and 7 pm. Put something together I can post.",
   },
   duracion: "0:12",
   pieza: {
-    titulo: { es: "20% OFF limpieza facial", en: "20% OFF facial cleansing" },
-    detalle: { es: "martes y miércoles", en: "Tuesday & Wednesday" },
+    src: "/images/agentes/sindy-ultimos-turnos.webp",
+    ancho: 640,
+    alto: 800,
+    alt: {
+      es: "Flyer de Sindy Estética Integral: «Últimos turnos. Reservá tu horario: 18 o 19 hs». Estética, belleza y bienestar.",
+      en: "Flyer for Sindy Estética Integral: “Last appointments. Book your slot: 6 or 7 pm.” Beauty, aesthetics and wellness.",
+    },
   },
   posteo: {
-    es: "Esta semana, tu piel se merece un mimo ✨ 20% OFF en limpieza facial, martes y miércoles. Reservá tu turno por WhatsApp.",
-    en: "This week, treat your skin ✨ 20% OFF facial cleansing, Tuesday and Wednesday. Book your appointment on WhatsApp.",
+    es: "Últimos turnos de la semana ✨ Reservá tu horario: 18 o 19 hs. Escribinos por WhatsApp.",
+    en: "Last appointments this week ✨ Book your slot: 6 or 7 pm. Message us on WhatsApp.",
   },
   publicado: {
     es: "Publicado en Instagram y en historias ✅. Te aviso cuando alguien pida turno.",
     en: "Posted on Instagram and in stories ✅. I'll let you know when someone books.",
   },
   aviso: {
-    es: "Nueva clienta: Laura pidió turno para el miércoles 17 h. Ya está agendado y le mandamos el recordatorio.",
-    en: "New client: Laura booked for Wednesday at 5 pm. It's on your calendar and we sent her a reminder.",
+    es: "Nueva clienta: Laura pidió turno para el miércoles 18 h. Ya está agendado y le mandamos el recordatorio.",
+    en: "New client: Laura booked for Wednesday at 6 pm. It's on your calendar and we sent her a reminder.",
   },
   cobro: {
     es: "Ya se le envió el link de pago y los datos para la transferencia. Te informo en cuanto confirme el pago.",

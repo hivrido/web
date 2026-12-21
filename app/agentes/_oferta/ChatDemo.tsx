@@ -22,6 +22,7 @@ const ondas = [5, 9, 14, 8, 12, 18, 11, 7, 15, 10, 6, 13, 17, 9, 12, 7, 10, 14, 
 
 export default function ChatDemo({ lang, chat, rubro }: { lang: Lang; chat: Conversacion; rubro: string }) {
   const u = TEXTOS_EXPLICADO[lang].uso;
+  const { pieza } = chat;
   const caja = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -72,14 +73,19 @@ export default function ChatDemo({ lang, chat, rubro }: { lang: Lang; chat: Conv
 
         <div className="ofx-escribe" style={v({ "--d": 1.3 })} aria-hidden="true"><i /><i /><i /></div>
 
-        {/* 2 · La pieza para aprobar */}
-        <div className="ofx-burbuja" style={v({ "--d": 2.4 })}>
+        {/* 2 · La pieza para aprobar: real, como foto de WhatsApp, o dibujada */}
+        <div className={`ofx-burbuja${"src" in pieza ? " is-foto" : ""}`} style={v({ "--d": 2.4 })}>
           <p>{u.listo}</p>
-          <div className="ofx-pieza" role="img" aria-label={`${chat.pieza.titulo[lang]} — ${chat.pieza.detalle[lang]}`}>
-            <span className="ofx-pieza-marca">{u.tuMarca}</span>
-            <b>{chat.pieza.titulo[lang]}</b>
-            <span className="ofx-pieza-det">{chat.pieza.detalle[lang]}</span>
-          </div>
+          {"src" in pieza ? (
+            // eslint-disable-next-line @next/next/no-img-element -- el sitio sirve las imágenes sin optimizar: el archivo ya viene a su tamaño
+            <img className="ofx-pieza-img" src={pieza.src} width={pieza.ancho} height={pieza.alto} alt={pieza.alt[lang]} loading="lazy" decoding="async" />
+          ) : (
+            <div className="ofx-pieza" role="img" aria-label={`${pieza.titulo[lang]} — ${pieza.detalle[lang]}`}>
+              <span className="ofx-pieza-marca">{u.tuMarca}</span>
+              <b>{pieza.titulo[lang]}</b>
+              <span className="ofx-pieza-det">{pieza.detalle[lang]}</span>
+            </div>
+          )}
           <p className="ofx-posteo">{chat.posteo[lang]}</p>
         </div>
 

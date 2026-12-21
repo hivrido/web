@@ -115,6 +115,14 @@
   position: relative; justify-self: start; padding: 3px 10px; border-radius: 99px;
   font-size: 0.72rem; font-weight: 600; color: #4c1d95; background: #fff;
 }
+/* La pieza real, como una foto de WhatsApp: la burbuja toma el ancho de la
+   imagen y el posteo corre debajo, a esa misma medida. El fondo tiñe el lugar
+   reservado mientras el archivo llega. */
+.ofx-burbuja.is-foto { width: min(86%, 300px); }
+.ofx-pieza-img {
+  display: block; width: 100%; height: auto; margin: 10px 0;
+  border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+}
 .ofx-burbuja .ofx-posteo { font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); }
 
 /* Escribiendo…: alto cero, se dibuja encima del lugar ya reservado para la
