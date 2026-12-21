@@ -14,6 +14,17 @@ import ScrollReveal from "../../components/ui/ScrollReveal";
 import CierreServicio from "../../components/sections/CierreServicio";
 import Hive from "../../components/immersive/Hive";
 import Pestanas from "./Pestanas";
+import DemoAgentes from "./DemoAgentes";
+import FichasAgentes from "./FichasAgentes";
+import ColmenaViva from "./ColmenaViva";
+import ObservaDemo from "../../diseno-web/ObservaDemo";
+import CapituloHome from "../../components/sections/CapituloHome";
+import { Colmena } from "../../../src/home/colmena-html";
+import { COLMENA_ID } from "../../../src/home/capitulos";
+import "../../../src/home/app-demo.css";
+import "../../diseno-web/grow.css";
+import "../../branding/marca.css";
+import "../../../src/home/colmena.css";
 import Medicion from "./Medicion";
 import {
   AREAS,
@@ -116,22 +127,35 @@ function Cinta({ lang }: { lang: Lang }) {
 
 /* ── Cómo funciona ── */
 
-function Pasos({ t }: P) {
+/* «Cómo funciona» con el marco de los capítulos de la home (GROW DIGITAL
+   en /diseno-web): el celular que cuenta el pedido, la aprobación y el
+   reporte, y el texto con sus pasos como etiquetas. */
+function ComoFunciona({ lang, t }: P) {
+  const c = t.como;
+  const href = wa(whatsappNumber, t.msj.general);
   return (
-    <section className="ofx-sec" id="como-funciona" aria-label={t.pasosEyebrow}>
-      <div className="section-container">
-        <SectionTitle eyebrow={t.pasosEyebrow} lines={[...t.pasosTitulo]} />
-        <ol className="ofx-pasos">
-          {t.pasos.map(([titulo, texto], i) => (
-            <ScrollReveal tag="li" className="ofx-paso" key={titulo} delay={i * 0.08}>
-              <span className="ofx-paso-nodo" aria-hidden><span>{dos(i)}</span></span>
-              <div>
-                <h3>{titulo}</h3>
-                <p>{texto}</p>
-              </div>
-            </ScrollReveal>
-          ))}
-        </ol>
+    <section className="gd-sec mn-sec ofx-cap" id="como-funciona" aria-labelledby="ofx-como-t">
+      <div className="section-container gd-grid">
+        <ObservaDemo>
+          <DemoAgentes lang={lang} href="#oferta" />
+        </ObservaDemo>
+        <div className="gd-copy">
+          <p className="gd-kicker"><span className="gd-linea" aria-hidden="true" />{c.kicker}</p>
+          <h2 id="ofx-como-t" className="gd-titulo">{c.titulo}</h2>
+          <p className="mn-meta">{c.meta}</p>
+          <p className="gd-cuerpo">{c.cuerpo}</p>
+          <ul className="mn-tags" aria-label={c.kicker}>
+            {c.tags.map((x) => <li key={x}>{x}</li>)}
+          </ul>
+          {href ? (
+            <a className="gd-cta" href={href} target="_blank" rel="noopener noreferrer">
+              {c.cta}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+          ) : null}
+        </div>
       </div>
     </section>
   );
@@ -139,24 +163,23 @@ function Pasos({ t }: P) {
 
 /* ── Paneles de la oferta ── */
 
+/* Los agentes: en español, el capítulo 01 de la portada con la colmena viva
+   (su texto es el de la ficha del anillo, solo en español); después, las
+   áreas como las piezas del catálogo de GROW DIGITAL, con Ver y Contratar. */
 function Agentes({ lang, t }: P) {
   return (
-    <div className="ofx-areas">
-      {AREAS.map((a, ai) => (
-        <div className="ofx-area" key={a.id}>
-          <h3 className="ofx-area-t"><span className="ofx-num">{dos(ai)}</span>{a.nombre[lang]}</h3>
-          <ul className="ofx-agentes">
-            {a.agentes.map((g) => (
-              <li key={g.id} className={`ofx-agente${g.status === "proximamente" ? " is-pronto" : ""}`}>
-                <span className="ofx-nodo" aria-hidden />
-                <h4>{g.nombre[lang]}<Pronto status={g.status} t={t} /></h4>
-                <p>{g.texto[lang]}</p>
-              </li>
-            ))}
-          </ul>
+    <>
+      {lang === "es" ? (
+        <div className="ofx-colmena">
+          <CapituloHome id={COLMENA_ID} demo={<ColmenaViva><Colmena /></ColmenaViva>} mensaje={t.msj.general} />
         </div>
-      ))}
-    </div>
+      ) : null}
+      <div className="ofx-fichas">
+        <h3 className="ofx-sub">{t.fichas.titulo}</h3>
+        <p className="ofx-fichas-p">{t.fichas.texto}</p>
+        <FichasAgentes lang={lang} />
+      </div>
+    </>
   );
 }
 
@@ -432,7 +455,7 @@ export function PaginaOferta({ lang }: { lang: Lang }) {
       <Medicion />
       <Hero {...p} titulo={t.heroTitulo} texto={t.heroTexto} otra={`${RUTA[lang === "es" ? "en" : "es"]}/`} />
       <Cinta lang={lang} />
-      <Pasos {...p} />
+      <ComoFunciona {...p} />
       <Oferta {...p} />
       <Rubros {...p} />
       <Integraciones {...p} />
@@ -489,7 +512,7 @@ export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
         </div>
       </section>
 
-      <Pasos {...p} />
+      <ComoFunciona {...p} />
       <Oferta {...p} recomendado={rubro.recomendado} />
       <Integraciones {...p} />
       <Confianza {...p} />

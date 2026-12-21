@@ -10,7 +10,8 @@
  *
  * Tres salidas:
  *   1. El HTML, entre los marcadores `contenido:estatico` de index.html.
- *   2. public/cosmos/home.css: src/home/home.css, pie.css (el pie, que
+ *   2. public/cosmos/home.css: src/home/home.css, colmena.css (el panal de
+ *      agentes, que comparte con /agentes), pie.css (el pie, que
  *      comparte con las páginas de Next), app-demo.css (el celular
  *      de GROW DIGITAL), brand-demo.css (la mesa de BRANDING), play-demo.css
  *      (la pantalla de PLAY), ads-demo.css (la consola de PUBLICIDAD),
@@ -86,6 +87,7 @@ const logoFin = globals.indexOf("}", globals.indexOf(".hv-logo-fill, .hv-logo-st
 if (logoIni === -1 || logoFin === -1) throw new Error("No encontré las reglas .hv-logo en app/globals.css");
 const css = [
   await readFile(path.join(home, "home.css"), "utf8"),
+  await readFile(path.join(home, "colmena.css"), "utf8"),
   await readFile(path.join(home, "pie.css"), "utf8"),
   await readFile(path.join(home, "app-demo.css"), "utf8"),
   await readFile(path.join(home, "brand-demo.css"), "utf8"),

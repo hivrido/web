@@ -17,7 +17,37 @@ import "./catalogo.css";
  * El modal entra girando desde abajo, sus tarjetas suben en cascada y al
  * cambiar de rubro la cascada se repite (la `key` del contenido). Cierra con
  * Escape, la ✕ o tocando afuera, y devuelve el foco a la pieza que lo abrió.
+ *
+ * Por defecto muestra el catálogo de reservas de /diseno-web. /agentes le
+ * pasa sus áreas de agentes (`items`) y sus textos (`textos`): las mismas
+ * piezas, con otro contenido.
  */
+
+export type TextosCatalogo = {
+  /** «sistemas», «agentes»… al lado de la cantidad. */
+  unidad: string;
+  /** Rótulo del contador del modal: «Rubro», «Área». */
+  rotulo: string;
+  ver: string;
+  pie: string;
+  cta: string;
+  mensaje: (nombre: string) => string;
+  anterior: string;
+  siguiente: string;
+  cerrar: string;
+};
+
+const TEXTOS: TextosCatalogo = {
+  unidad: "sistemas",
+  rotulo: "Rubro",
+  ver: "Ver",
+  pie: "Lo desarrollamos a medida, con tu marca y conectado a lo que ya usás.",
+  cta: "Quiero este sistema",
+  mensaje: (n) => `Hola Hivrido! Quiero un sistema para ${n.toLowerCase()}.`,
+  anterior: "Rubro anterior",
+  siguiente: "Rubro siguiente",
+  cerrar: "Cerrar",
+};
 
 const TRAZOS: Record<Icono, string> = {
   cama: "M3 19v-8h18v8M3 15h18M6.5 11V8.5h5V11",
@@ -40,7 +70,7 @@ function Glifo({ icono }: { icono: Icono }) {
 
 const dos = (n: number) => String(n).padStart(2, "0");
 
-function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLElement) => void }) {
+function Pieza({ r, i, tx, onAbrir }: { r: Rubro; i: number; tx: TextosCatalogo; onAbrir: (el: HTMLElement) => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   useInclinacion(ref, { giroX: 12, giroY: 16, giroScroll: 5 });
 
@@ -62,9 +92,9 @@ function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLEleme
       <span className="cr-num">{dos(i + 1)}</span>
       <span className="cr-nombre">{r.rubro}</span>
       <span className="cr-pie">
-        <span className="cr-cuenta">{r.sistemas.length} sistemas</span>
+        <span className="cr-cuenta">{r.sistemas.length} {tx.unidad}</span>
         <span className="cr-ver boton-flujo" data-lumen="on" aria-hidden>
-          Ver
+          {tx.ver}
           <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
         </span>
       </span>
@@ -72,8 +102,8 @@ function Pieza({ r, i, onAbrir }: { r: Rubro; i: number; onAbrir: (el: HTMLEleme
   );
 }
 
-function Modal({ indice, onCerrar, onIr }: { indice: number; onCerrar: () => void; onIr: (paso: number) => void }) {
-  const r = RUBROS[indice];
+function Modal({ items, tx, indice, onCerrar, onIr }: { items: Rubro[]; tx: TextosCatalogo; indice: number; onCerrar: () => void; onIr: (paso: number) => void }) {
+  const r = items[indice];
   const panel = useRef<HTMLDivElement>(null);
   const cerrar = useRef<HTMLButtonElement>(null);
   const [saliendo, setSaliendo] = useState(false);
@@ -136,18 +166,18 @@ function Modal({ indice, onCerrar, onIr }: { indice: number; onCerrar: () => voi
           </span>
           <div className="cr-modal-tit">
             <p className="cr-modal-eyebrow">
-              Rubro {dos(indice + 1)} / {dos(RUBROS.length)} · {r.sistemas.length} sistemas
+              {tx.rotulo} {dos(indice + 1)} / {dos(items.length)} · {r.sistemas.length} {tx.unidad}
             </p>
             <h3 id="cr-modal-t" key={r.rubro} className="cr-modal-t">{r.rubro}</h3>
           </div>
           <div className="cr-modal-nav">
-            <button type="button" className="cr-redondo" onClick={() => onIr(-1)} aria-label="Rubro anterior">
+            <button type="button" className="cr-redondo" onClick={() => onIr(-1)} aria-label={tx.anterior}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
             </button>
-            <button type="button" className="cr-redondo" onClick={() => onIr(1)} aria-label="Rubro siguiente">
+            <button type="button" className="cr-redondo" onClick={() => onIr(1)} aria-label={tx.siguiente}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </button>
-            <button ref={cerrar} type="button" className="cr-redondo is-cerrar" onClick={irse} aria-label="Cerrar">
+            <button ref={cerrar} type="button" className="cr-redondo is-cerrar" onClick={irse} aria-label={tx.cerrar}>
               <svg viewBox="0 0 24 24" aria-hidden><path d="M18 6 6 18M6 6l12 12" /></svg>
             </button>
           </div>
@@ -166,14 +196,14 @@ function Modal({ indice, onCerrar, onIr }: { indice: number; onCerrar: () => voi
         </div>
 
         <footer className="cr-modal-pie">
-          <p>Lo desarrollamos a medida, con tu marca y conectado a lo que ya usás.</p>
+          <p>{tx.pie}</p>
           <a
             className="cr-cta"
-            href={whatsapp(`Hola Hivrido! Quiero un sistema para ${r.rubro.toLowerCase()}.`)}
+            href={whatsapp(tx.mensaje(r.rubro))}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Quiero este sistema
+            {tx.cta}
             <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </a>
         </footer>
@@ -182,7 +212,8 @@ function Modal({ indice, onCerrar, onIr }: { indice: number; onCerrar: () => voi
   );
 }
 
-export default function CatalogoRubros() {
+export default function CatalogoRubros({ items = RUBROS, textos }: { items?: Rubro[]; textos?: TextosCatalogo } = {}) {
+  const tx = textos ?? TEXTOS;
   const [abierto, setAbierto] = useState<number | null>(null);
   const origen = useRef<HTMLElement | null>(null);
   const lista = useRef<HTMLUListElement>(null);
@@ -210,19 +241,19 @@ export default function CatalogoRubros() {
   }, []);
 
   const ir = useCallback((paso: number) => {
-    setAbierto((i) => (i === null ? i : (i + paso + RUBROS.length) % RUBROS.length));
-  }, []);
+    setAbierto((i) => (i === null ? i : (i + paso + items.length) % items.length));
+  }, [items.length]);
 
   return (
     <>
       <ul className="cr-lista" ref={lista}>
-        {RUBROS.map((r, i) => (
+        {items.map((r, i) => (
           <li className="cr-marco" key={r.rubro} style={{ "--i": i } as CSSProperties}>
-            <Pieza r={r} i={i} onAbrir={(el) => { origen.current = el; setAbierto(i); }} />
+            <Pieza r={r} i={i} tx={tx} onAbrir={(el) => { origen.current = el; setAbierto(i); }} />
           </li>
         ))}
       </ul>
-      {abierto !== null && createPortal(<Modal indice={abierto} onCerrar={cerrar} onIr={ir} />, document.body)}
+      {abierto !== null && createPortal(<Modal items={items} tx={tx} indice={abierto} onCerrar={cerrar} onIr={ir} />, document.body)}
     </>
   );
 }

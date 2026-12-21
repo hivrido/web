@@ -96,61 +96,6 @@
   box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.18), 0 0 14px rgba(167, 139, 250, 0.9);
 }
 
-/* ── Cómo funciona: cinco nodos sobre un hilo de luz ── */
-.ofx-pasos {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ofx-pasos::before,
-.ofx-pasos::after {
-  content: "";
-  position: absolute;
-  top: 27px;
-  left: 28px;
-  right: 28px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(124, 58, 237, 0.6), rgba(255, 27, 141, 0.5), rgba(232, 201, 122, 0.5));
-}
-.ofx-pasos::after {
-  top: 26px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #fff 50%, transparent);
-  background-size: 18% 100%;
-  background-repeat: no-repeat;
-  filter: blur(1px);
-  opacity: 0.8;
-  animation: ofx-pulso 4.5s linear infinite;
-}
-@keyframes ofx-pulso {
-  from { background-position: -20% 0; }
-  to { background-position: 120% 0; }
-}
-.ofx-paso { position: relative; display: flex; flex-direction: column; gap: 22px; }
-.ofx-paso-nodo {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 1px solid rgba(196, 181, 253, 0.4);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(124, 58, 237, 0.55), var(--bg) 70%);
-  box-shadow: 0 0 24px rgba(124, 58, 237, 0.45);
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #fff;
-}
-.ofx-paso:nth-child(4) .ofx-paso-nodo { border-color: rgba(232, 201, 122, 0.6); box-shadow: 0 0 24px rgba(232, 201, 122, 0.35); }
-.ofx-paso h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; line-height: 1.3; color: #fff; }
-.ofx-paso p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--ofx-texto); }
-
 /* ── Pestañas ── */
 .ofx-tabs-lista { display: flex; flex-wrap: wrap; gap: 10px; margin: 48px 0 40px; }
 .ofx-tabs-lista button,
@@ -181,60 +126,6 @@
 .ofx-panel { animation: ofx-entra 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes ofx-entra { from { opacity: 0; transform: translateY(12px); } }
 
-/* ── Agentes por área ── */
-.ofx-areas { display: grid; gap: 48px; }
-.ofx-area {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 32px;
-  padding-top: 32px;
-  border-top: 1px solid var(--ofx-linea);
-}
-.ofx-area-t {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #fff;
-}
-.ofx-agentes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ofx-agente {
-  outline: 1px solid var(--ofx-linea);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 26px 24px 28px;
-  background: var(--bg-2);
-  overflow: hidden;
-  transition: background 0.35s ease;
-}
-.ofx-agente::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: var(--ofx-grad);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ofx-agente:hover { background: linear-gradient(160deg, rgba(124, 58, 237, 0.14), var(--bg-2) 70%); }
-.ofx-agente:hover::after { transform: scaleX(1); }
-.ofx-agente.is-pronto .ofx-nodo { background: var(--ofx-oro); box-shadow: 0 0 0 4px rgba(232, 201, 122, 0.12); }
-.ofx-agente h4 { margin: 4px 0 0; font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: #fff; }
-.ofx-agente p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: var(--ofx-texto); }
 
 /* ── Paquetes ── */
 .ofx-paquetes-bloque { margin-top: 80px; }
@@ -473,17 +364,6 @@
 
 /* ── Responsive ── */
 @media (max-width: 1024px) {
-  .ofx-pasos { grid-template-columns: 1fr; gap: 28px; }
-  .ofx-pasos::before {
-    top: 28px; bottom: 28px; left: 27px; right: auto; width: 1px; height: auto;
-    background: linear-gradient(180deg, rgba(124, 58, 237, 0.6), rgba(255, 27, 141, 0.5), rgba(232, 201, 122, 0.5));
-  }
-  .ofx-pasos::after { display: none; }
-  .ofx-paso { flex-direction: row; align-items: flex-start; gap: 22px; }
-  .ofx-paso-nodo { flex: none; }
-  .ofx-paso > div { padding-top: 6px; }
-  .ofx-area { grid-template-columns: 1fr; gap: 20px; }
-  .ofx-area-t { flex-direction: row; align-items: baseline; gap: 14px; }
   .ofx-paquetes { grid-template-columns: repeat(2, 1fr); }
   .ofx-confianza { grid-template-columns: repeat(2, 1fr); }
   .ofx-rubro-dos { grid-template-columns: 1fr; gap: 40px; }
@@ -501,7 +381,85 @@
   .ofx-conf { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ofx-pasos::after { display: none; }
   .ofx-panel { animation: none; }
-  .ofx-agente, .ofx-agente::after, .ofx-rubro { transition: none; }
+  .ofx-rubro { transition: none; }
+}
+
+/* ── Capítulos al estilo de la home ──
+   «Cómo funciona» y la colmena usan el marco de GROW DIGITAL (grow.css,
+   marca.css) y piezas de la portada (app-demo.css, colmena.css), que leen
+   las variables de `.hh`: acá se declaran con las fuentes de Next. */
+.ofx-cap,
+.ofx-colmena {
+  --hh-disp: var(--font-display);
+  --hh-texto: var(--font-body);
+  --hh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hh-gris: #9a93ad;
+  --hh-lila: #a78bfa;
+  --hh-tenue: #5d5772;
+}
+/* La copia a la izquierda y el celular a la derecha: alterna con el hero. */
+.ofx-cap .gd-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ofx-cap .gd-copy { order: -1; }
+@media (max-width: 860px) {
+  .ofx-cap .gd-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes hh-gira { to { transform: rotate(360deg); } }
+@keyframes hh-frase { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* La colmena va dentro de la pestaña: sin el fondo ni el aire propios de una
+   sección, que ya los pone la de la oferta. */
+.ofx-colmena .gd-sec { padding: 0 0 clamp(56px, 7vw, 96px); background: none; overflow: visible; }
+.ofx-colmena .gd-sec::before,
+.ofx-colmena .gd-sec::after { display: none; }
+.ofx-colmena .section-container { padding: 0; max-width: none; }
+
+/* ── Las áreas como piezas del catálogo ── */
+.ofx-fichas .ofx-sub { margin-bottom: 8px; }
+.ofx-fichas-p { margin: 0 0 26px; color: var(--ofx-tenue); line-height: 1.6; }
+
+/* ── Escenas propias del celular (DemoAgentes.tsx) ──
+   Mismas unidades que app-demo.css: 1em es el 1 % del alto de la caja. */
+.ofx-d-pieza { top: 11em; display: grid; gap: 1.2em; }
+.ofx-d-vista {
+  position: relative; height: 17em; border-radius: 1.6em; overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 70% 30%, color-mix(in srgb, var(--app-ac) 55%, transparent), transparent 70%),
+    linear-gradient(150deg, #2a1546, #120a1f);
+}
+.ofx-d-vista i {
+  position: absolute; left: 50%; top: 50%; width: 5em; height: 5em; margin: -2.5em 0 0 -2.5em; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.ofx-d-vista i::after { content: ""; position: absolute; left: 2em; top: 1.5em; border: 1em solid transparent; border-left: 1.5em solid #fff; border-right: 0; }
+.ofx-d-vista span { position: absolute; left: 1.6em; bottom: 1.6em; width: 50%; height: 1em; border-radius: 1em; background: rgba(255, 255, 255, 0.5); }
+.ofx-d-vista span + span { bottom: 3.4em; width: 32%; background: rgba(255, 255, 255, 0.28); }
+.ofx-d-nombre { font-size: 2em; font-weight: 600; }
+/* El globo y las citas cambian su font-size: sus medidas van divididas por él
+   (1.75 y 1.6) para caer en el mismo 1 % de la caja que el resto. */
+.hh-app-msj.is-bot.ofx-d-preg { left: auto; right: 1.37em; top: 25.2em; bottom: auto; }
+.ofx-d-botones { position: absolute; left: 2.4em; right: 2.4em; top: 53em; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
+.ofx-d-botones span {
+  display: grid; place-items: center; height: 5.4em; border-radius: 99em; font-size: 1.6em; font-weight: 600;
+  border: 1px solid var(--app-borde); color: var(--app-gris);
+}
+.ofx-d-botones .is-si { border: 0; color: #fff; background: linear-gradient(140deg, #25d366, #0fa37f); box-shadow: 0 0 2em -0.6em #25d366; }
+.ofx-d-prog { position: absolute; left: 1.5em; right: 1.5em; top: 38.8em; text-align: center; }
+.ofx-d-semana { top: 11em; }
+.ofx-d-semana small { margin-bottom: 1.2em; }
+.ofx-d-semana .hh-app-tx b { color: #34d399; }
+.ofx-d-prox { top: 46em; display: grid; gap: 0.9em; }
+.ofx-d-prox span { font-size: 1.9em; }
+.ofx-d-enviado { position: absolute; left: 1.5em; right: 1.5em; top: 43.2em; text-align: center; }
+
+/* `.gd-sec .hh-cap-media` fija 16/11 y le gana al panal vertical del
+   celular: la colmena recupera sus propias medidas. */
+.ofx-colmena .hh-cap-media.hh-colmena { aspect-ratio: 16 / 11; min-height: 420px; }
+.ofx-colmena .hh-colmena-cta { --lumen-1: #ff1b8d; --lumen-2: #7b00ff; --lumen-3: #ffd1ea; }
+@media (max-width: 560px) {
+  .ofx-colmena .hh-cap-media.hh-colmena { aspect-ratio: auto; min-height: 0; }
+}
+/* Son cinco áreas: de a tres, la segunda fila queda pareja (3 + 2). */
+@media (min-width: 900px) {
+  .ofx-fichas .cr-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
