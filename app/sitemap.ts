@@ -50,6 +50,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      /* Agentes Hivrido: la explicación completa del servicio de agentes. */
+      url: `${baseUrl}/agentes`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/colmena-agentes`,
       lastModified: new Date(),
       changeFrequency: "monthly",

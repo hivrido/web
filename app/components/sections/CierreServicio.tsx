@@ -18,9 +18,11 @@ type Props = {
   title: string;
   text: string;
   href: string;
+  /** Texto del botón; por defecto, «Escribinos por WhatsApp». */
+  boton?: string;
 };
 
-export default function CierreServicio({ garantias, title, text, href }: Props) {
+export default function CierreServicio({ garantias, title, text, href, boton = "Escribinos por WhatsApp" }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -113,7 +115,7 @@ export default function CierreServicio({ garantias, title, text, href }: Props) 
             <span className="cx-onda cx-onda--2" aria-hidden />
             <span className="cx-onda cx-onda--3" aria-hidden />
             <a className="web-cta-btn cx-btn" href={href} target="_blank" rel="noopener noreferrer">
-              Escribinos por WhatsApp
+              {boton}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>

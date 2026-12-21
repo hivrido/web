@@ -30,6 +30,7 @@ const SECCIONES: [RegExp, string][] = [
   [/^\/branding/, "Branding"],
   [/^\/publicidad/, "Publicidad"],
   [/^\/colmena-agentes/, "Agentes IA"],
+  [/^\/agentes/, "Agentes Hivrido"],
   [/^\/equipo/, "Equipo"],
   [/^\/artistas\/.+/, "la ficha de un artista"],
   [/^\/artistas/, "Artistas"],

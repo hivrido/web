@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { label: "Branding",     href: "/branding/" },
   { label: "Equipo",       href: "/equipo/" },
   { label: "Publicidad",   href: "/publicidad/" },
-  { label: "Agentes IA",   href: "/colmena-agentes/" },
+  { label: "Agentes IA",   href: "/agentes/" },
 ];
 
 
