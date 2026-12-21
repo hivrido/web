@@ -29,6 +29,7 @@ import { ARTISTAS } from "../../app/lib/artistas";
 import { RYTMOS } from "../../app/lib/rytmos";
 import { whatsapp } from "../../app/lib/contacto";
 import { AGENTES } from "../../app/lib/agentes";
+import { T as OFERTA } from "../../app/lib/oferta";
 import { AGENTES_MASCOTA, ORDEN_AGENTES } from "../../app/lib/agentes-mascotas";
 import AppDemo from "./app-demo";
 import BrandDemo from "./brand-demo";
@@ -613,6 +614,44 @@ function Portal() {
   );
 }
 
+/**
+ * Agentes Hivrido: presenta la oferta —agentes, equipo y productos— y lleva a
+ * /agentes. El texto sale de app/lib/oferta.ts, la misma fuente de la página.
+ */
+function AgentesHivrido() {
+  const t = OFERTA.es;
+  const puertas = [
+    { n: "01", titulo: t.tabs.agentes, texto: "Recepción, contenido, pauta y administración, con tu aprobación.", href: "/agentes/" },
+    { n: "02", titulo: "Equipo Hivrido", texto: "Producción, branding, web y campañas hechas por personas.", href: `/agentes/?tab=${t.tabSlug.servicios}` },
+    { n: "03", titulo: t.tabs.productos, texto: "Plantillas, kits y cursos listos para usar.", href: `/agentes/?tab=${t.tabSlug.productos}` },
+  ];
+  return (
+    <section className="hh-ag" aria-labelledby="hh-ag-t">
+      <header className="hh-sec-cab is-fila" data-rv>
+        <div>
+          <p className="hh-rot">{t.eyebrow}</p>
+          <h2 id="hh-ag-t" className="hh-sec-t">{t.heroTitulo}</h2>
+          <p className="hh-sec-p">Agentes de IA, el equipo de Hivrido o las dos cosas. Vos aprobás todo desde WhatsApp.</p>
+        </div>
+        <a href="/agentes/" className="hh-btn is-primary hh-haz" data-medir="agentes_click" data-medir-origen="portada">
+          Conocé los agentes {flecha}
+        </a>
+      </header>
+      <ol className="hh-ag-puertas" data-rv>
+        {puertas.map((p, i) => (
+          <li key={p.n} style={{ "--i": i } as Vars}>
+            <a href={p.href} className="hh-ag-puerta" data-medir="agentes_click" data-medir-origen={`portada-${p.n}`}>
+              <span className="hh-ag-n">{p.n}</span>
+              <b>{p.titulo}</b>
+              <span>{p.texto}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /** Todo lo que va debajo del anillo, en orden. */
 export default function Secciones() {
   return (
@@ -627,6 +666,7 @@ export default function Secciones() {
           <Colmena01 />
           <Manifiesto />
           <Universo />
+          <AgentesHivrido />
           <Play />
           <Portal />
           {/* Llega renderizado; cliente.ts lo monta interactivo al acercarse */}

@@ -460,6 +460,18 @@
 }
 
 /* ── PLAY ── */
+/* Agentes Hivrido: cabecera con el llamado y tres puertas a la oferta */
+.hh-ag { padding: clamp(70px, 10vw, 140px) var(--hh-pad); border-top: 1px solid rgba(255, 255, 255, 0.06); background: radial-gradient(ellipse 60% 70% at 85% 0%, rgba(124, 58, 237, 0.12), transparent 70%); }
+.hh-ag .hh-sec-t { max-width: 18ch; text-wrap: balance; }
+.hh-ag-puertas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; list-style: none; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08); }
+.hh-ag-puerta { position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 30px 26px; background: #0a0a0a; color: rgba(255, 255, 255, 0.7); font-size: 0.92rem; line-height: 1.6; text-decoration: none; overflow: hidden; transition: background 0.35s ease; }
+.hh-ag-puerta b { font-family: var(--hh-disp); font-size: 1.05rem; color: #fff; }
+.hh-ag-n { font-family: var(--hh-disp); font-size: 0.62rem; letter-spacing: 0.2em; color: #a78bfa; }
+.hh-ag-puerta::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, #7c3aed, #ff1b8d); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.hh-ag-puerta:hover, .hh-ag-puerta:focus-visible { background: linear-gradient(160deg, rgba(124, 58, 237, 0.16), #0a0a0a 70%); }
+.hh-ag-puerta:hover::after, .hh-ag-puerta:focus-visible::after { transform: scaleX(1); }
+@media (max-width: 860px) { .hh-ag-puertas { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .hh-ag-puerta, .hh-ag-puerta::after { transition: none; } }
 .hh-play { padding: clamp(70px, 10vw, 140px) var(--hh-pad); background: linear-gradient(180deg, transparent, rgba(201, 168, 76, 0.05) 40%, transparent); border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .hh-play-fila {
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--hh-col); gap: clamp(14px, 2vw, 26px);

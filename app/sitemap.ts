@@ -1,3 +1,4 @@
+import { RUBROS, RUTA } from "./lib/oferta";
 import type { MetadataRoute } from "next";
 import { ARTISTAS } from "./lib/artistas";
 import { WITH_PAGE } from "./lib/catalog";
@@ -49,13 +50,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
-    {
-      /* Agentes Hivrido: la explicación completa del servicio de agentes. */
-      url: `${baseUrl}/agentes`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    /* Agentes Hivrido en los dos idiomas, con una página por rubro: salen de
+       app/lib/oferta.ts, así que un rubro nuevo entra solo. */
+    ...[RUTA.es, RUTA.en].flatMap((base) => [
+      { url: `${baseUrl}${base}`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.9 },
+      ...RUBROS.map((r) => ({
+        url: `${baseUrl}${base}/${r.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
+    ]),
     {
       url: `${baseUrl}/colmena-agentes`,
       lastModified: new Date(),

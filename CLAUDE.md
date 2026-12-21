@@ -660,6 +660,12 @@ build las marca `○ (Static)`—, así que en la práctica se sirven estáticas
   `/web/index.html` de `next.config.ts`: si ese rewrite se rompe, se cae la
   institucional.
 
+`/agentes/` y `/en/agents/` son Agentes Hivrido: la oferta de agentes de IA,
+servicios del equipo y productos digitales, con una página por rubro
+(`/agentes/<rubro>/`). Todo —precios en USD, textos en los dos idiomas,
+estados, rubros y números de WhatsApp— sale de `app/lib/oferta.ts`; los
+componentes viven en `app/agentes/_oferta/` y los comparten las dos lenguas.
+
 `/origen/` es ORIGEN, el campamento para artistas de Hivrido: página de Next
 (`app/origen/`) con la identidad de la casa. El texto vive en `contenido.ts` y
 las consultas salen por WhatsApp con el mensaje armado según el rol.
