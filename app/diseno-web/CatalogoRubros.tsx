@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useInclinacion } from "../hooks/useInclinacion";
 import { whatsapp } from "../lib/contacto";
 import { RUBROS, type Icono, type Rubro } from "./reservas";
+import FondoFicha from "../components/ui/FondoFicha";
 import "../components/ui/boton-flujo.css";
 import "./catalogo.css";
 
@@ -85,7 +86,7 @@ function Pieza({ r, i, tx, onAbrir }: { r: Rubro; i: number; tx: TextosCatalogo;
       aria-haspopup="dialog"
     >
       <span className="cr-foil" aria-hidden />
-      <span className="cr-fondo" aria-hidden>{dos(i + 1)}</span>
+      {r.fondo ? <FondoFicha tipo={r.fondo} /> : <span className="cr-fondo" aria-hidden>{dos(i + 1)}</span>}
       <span className="cr-icono" aria-hidden>
         <Glifo icono={r.icono} />
       </span>

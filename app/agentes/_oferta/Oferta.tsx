@@ -8,16 +8,18 @@
  * página más del sitio. Lo propio va en oferta.css bajo `.ofx`.
  */
 
-import type { CSSProperties } from "react";
 import SectionTitle from "../../components/ui/SectionTitle";
 import ScrollReveal from "../../components/ui/ScrollReveal";
 import CierreServicio from "../../components/sections/CierreServicio";
 import Hive from "../../components/immersive/Hive";
 import Pestanas from "./Pestanas";
 import DemoAgentes from "./DemoAgentes";
+import DemoControl from "./DemoControl";
+import Universo from "./Universo";
 import FichasAgentes from "./FichasAgentes";
 import MonedasPlanes from "./MonedasPlanes";
 import PiezasOferta, { type PiezaOferta } from "./PiezasOferta";
+import type { TipoFondo } from "../../components/ui/FondoFicha";
 import ColmenaViva from "./ColmenaViva";
 import ObservaDemo from "../../diseno-web/ObservaDemo";
 import CapituloHome from "../../components/sections/CapituloHome";
@@ -31,7 +33,6 @@ import Medicion from "./Medicion";
 import {
   AREAS,
   FAQ,
-  INTEGRACIONES,
   PAQUETES,
   PRODUCTOS,
   RUBROS,
@@ -48,7 +49,6 @@ import {
   type Lang,
   type Pregunta,
   type Rubro,
-  type Status,
   type Textos,
 } from "../../lib/oferta";
 
@@ -59,9 +59,6 @@ const Flecha = () => (
     <path d="M5 12h14M12 5l7 7-7 7" />
   </svg>
 );
-
-const Pronto = ({ status, t }: { status: Status; t: Textos }) =>
-  status === "proximamente" ? <span className="ofx-pronto">{t.proximamente}</span> : null;
 
 const dos = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -211,6 +208,7 @@ function Paquetes({ lang, t, recomendado }: P & { recomendado?: string }) {
       tags,
       destacado: esReco,
       pronto: p.status === "proximamente",
+      fondo: "panal",
       cta: href ? { href, label: t.contratar, medir: "quote_click", item: `paquete:${p.id}` } : null,
     };
   });
@@ -222,8 +220,11 @@ function Paquetes({ lang, t, recomendado }: P & { recomendado?: string }) {
   );
 }
 
+/* Los servicios del equipo alternan dibujos: no hay uno por servicio. */
+const FONDOS_SERVICIO: TipoFondo[] = ["trazos", "ondas", "red", "grafico", "orbita", "columnas"];
+
 function Servicios({ lang, t }: P) {
-  const items: PiezaOferta[] = SERVICIOS.map((s) => {
+  const items: PiezaOferta[] = SERVICIOS.map((s, i) => {
     const href = s.status === "disponible" ? wa(whatsappNumber, t.msj.servicio(s.nombre[lang])) : null;
     return {
       id: s.id,
@@ -232,6 +233,7 @@ function Servicios({ lang, t }: P) {
       etiqueta: s.status === "proximamente" ? t.fichas.pronto : undefined,
       tags: [t.aCotizar],
       pronto: s.status === "proximamente",
+      fondo: FONDOS_SERVICIO[i % FONDOS_SERVICIO.length],
       cta: href ? { href, label: t.pedirCotizacion, medir: "quote_click", item: `servicio:${s.id}` } : null,
     };
   });
@@ -244,7 +246,7 @@ function Servicios({ lang, t }: P) {
 }
 
 function Productos({ lang, t }: P) {
-  const items: PiezaOferta[] = PRODUCTOS.map((p) => {
+  const items: PiezaOferta[] = PRODUCTOS.map((p, i) => {
     const href = p.status === "disponible" ? wa(whatsappNumber, t.msj.producto(p.nombre[lang])) : null;
     return {
       id: p.id,
@@ -254,6 +256,7 @@ function Productos({ lang, t }: P) {
       etiqueta: p.status === "proximamente" ? t.fichas.pronto : undefined,
       tags: p.precio != null || p.status === "proximamente" ? undefined : [t.consultar],
       pronto: p.status === "proximamente",
+      fondo: i % 2 ? "grafico" : "columnas",
       cta: href
         ? { href, label: p.precio != null ? t.contratar : t.consultar, medir: "quote_click", item: `producto:${p.id}` }
         : null,
@@ -305,17 +308,15 @@ function Rubros({ lang, t, excepto }: P & { excepto?: string }) {
         ) : (
           <SectionTitle eyebrow={t.rubrosEyebrow} lines={[...t.rubrosTitulo]} />
         )}
-        <ul className="ofx-rubros">
-          {lista.map((r, i) => (
-            <li key={r.slug} style={{ "--i": i } as CSSProperties}>
-              <a href={`${RUTA[lang]}/${r.slug}/`} className="ofx-rubro">
-                <span className="ofx-num">{dos(i)}</span>
-                <b>{r.nombre[lang]}</b>
-                <span className="ofx-rubro-ir">{t.verRubro} →</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <PiezasOferta
+          items={lista.map((r) => ({
+            id: r.slug,
+            titulo: r.nombre[lang],
+            texto: r.subtitulo[lang],
+            fondo: "orbita",
+            cta: { href: `${RUTA[lang]}/${r.slug}/`, label: t.verRubro, medir: "rubro_click", item: r.slug, interno: true },
+          }))}
+        />
         <p className="ofx-oro">
           <BotonWa href={wa(whatsappNumber, t.msj.general)} className="ofx-oro-link">{t.rubrosCierre}</BotonWa>
         </p>
@@ -326,37 +327,44 @@ function Rubros({ lang, t, excepto }: P & { excepto?: string }) {
 
 /* ── Integraciones, confianza, fundadores, testimonios, FAQ ── */
 
-function Integraciones({ t }: P) {
+/* «Se conecta con lo que ya usás»: los canales como planetas alrededor del
+   CRM de Hivrido (Universo.tsx). */
+function Integraciones({ lang, t }: P) {
   return (
-    <section className="ofx-sec ofx-sec--alt" aria-label={t.integEyebrow}>
+    <section className="ofx-sec ofx-sec--alt ofx-integ-sec" aria-label={t.integEyebrow}>
       <div className="section-container">
         <SectionTitle eyebrow={t.integEyebrow} lines={[...t.integTitulo]} />
         <p className="web-lead">{t.integTexto}</p>
-        <ul className="ofx-integ">
-          {INTEGRACIONES.map((x) => (
-            <li key={x.nombre} className={x.status === "proximamente" ? "is-pronto" : undefined}>
-              {x.nombre}<Pronto status={x.status} t={t} />
-            </li>
-          ))}
-        </ul>
+        <Universo lang={lang} />
       </div>
     </section>
   );
 }
 
-function Confianza({ t }: P) {
+/* «Vos dirigís, ellos ejecutan»: el control contado con el celular —la
+   revisión humana, tu OK y el registro— y los cuatro compromisos numerados.
+   Va espejado respecto de «Cómo funciona»: el celular primero. */
+function Confianza({ lang, t }: P) {
+  const c = t.control;
   return (
-    <section className="ofx-sec" aria-label={t.confEyebrow}>
-      <div className="section-container">
-        <SectionTitle eyebrow={t.confEyebrow} lines={[...t.confTitulo]} />
-        <div className="ofx-confianza">
-          {t.confianza.map(([titulo, texto], i) => (
-            <ScrollReveal tag="article" className="ofx-conf" key={titulo} delay={i * 0.08}>
-              <span className="ofx-num">{dos(i)}</span>
-              <h3>{titulo}</h3>
-              <p>{texto}</p>
-            </ScrollReveal>
-          ))}
+    <section className="gd-sec mn-sec ofx-cap is-inv" aria-labelledby="ofx-conf-t">
+      <div className="section-container gd-grid">
+        <ObservaDemo>
+          <DemoControl lang={lang} href="#oferta" />
+        </ObservaDemo>
+        <div className="gd-copy">
+          <p className="gd-kicker"><span className="gd-linea" aria-hidden="true" />{t.confEyebrow}</p>
+          <h2 id="ofx-conf-t" className="gd-titulo">{t.confTitulo.join(" ")}</h2>
+          <p className="mn-meta">{c.meta}</p>
+          <p className="gd-cuerpo">{c.cuerpo}</p>
+          <ol className="ofx-cpuntos">
+            {t.confianza.map(([titulo, texto], i) => (
+              <li key={titulo}>
+                <span className="ofx-cpuntos-n" aria-hidden="true">{dos(i)}</span>
+                <div><h3>{titulo}</h3><p>{texto}</p></div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

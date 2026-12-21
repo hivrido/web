@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { useInclinacion } from "../../hooks/useInclinacion";
+import FondoFicha, { type TipoFondo } from "../../components/ui/FondoFicha";
 import "../../components/ui/boton-flujo.css";
 import "../../components/sections/servicios-vivos.css";
 
@@ -29,7 +30,10 @@ export type PiezaOferta = {
   tags?: string[];
   destacado?: boolean;
   pronto?: boolean;
-  cta?: { href: string; label: string; medir: string; item: string } | null;
+  /** El dibujo animado de fondo; sin él, el número grande de siempre. */
+  fondo?: TipoFondo;
+  /** El botón abre otra pestaña (WhatsApp) salvo que sea un enlace del sitio. */
+  cta?: { href: string; label: string; medir: string; item: string; interno?: boolean } | null;
 };
 
 const dos = (n: number) => String(n + 1).padStart(2, "0");
@@ -45,7 +49,7 @@ function Pieza({ p, i }: { p: PiezaOferta; i: number }) {
     >
       <span className="svx-foil" aria-hidden />
       <span className="svx-piso" aria-hidden />
-      <span className="svx-fondo" aria-hidden>{dos(i)}</span>
+      {p.fondo ? <FondoFicha tipo={p.fondo} /> : <span className="svx-fondo" aria-hidden>{dos(i)}</span>}
       {p.etiqueta && p.cifra ? <span className="ofx-pz-cinta">{p.etiqueta}</span> : null}
 
       <div className="svx-cab">
@@ -72,8 +76,7 @@ function Pieza({ p, i }: { p: PiezaOferta; i: number }) {
         <a
           className="svx-ver boton-flujo"
           href={p.cta.href}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(p.cta.interno ? {} : { target: "_blank", rel: "noopener noreferrer" })}
           data-medir={p.cta.medir}
           data-medir-item={p.cta.item}
         >

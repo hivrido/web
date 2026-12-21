@@ -2,6 +2,7 @@
 
 import CatalogoRubros, { type TextosCatalogo } from "../../diseno-web/CatalogoRubros";
 import type { Icono, Rubro } from "../../diseno-web/reservas";
+import type { TipoFondo } from "../../components/ui/FondoFicha";
 import { AREAS, T, type Lang } from "../../lib/oferta";
 
 /**
@@ -10,6 +11,15 @@ import { AREAS, T, type Lang } from "../../lib/oferta";
  * contratarla por WhatsApp. Es cliente porque el catálogo recibe una función
  * (el mensaje), que no puede cruzar desde un componente de servidor.
  */
+
+/* Cada área con su dibujo de fondo: lo que hace, contado en movimiento. */
+const FONDO: Record<string, TipoFondo> = {
+  ventas: "ondas",
+  creatividad: "trazos",
+  redes: "red",
+  administracion: "columnas",
+  inteligencia: "grafico",
+};
 
 const ICONO: Record<string, Icono> = {
   ventas: "reloj",
@@ -24,6 +34,7 @@ export default function FichasAgentes({ lang }: { lang: Lang }) {
   const items: Rubro[] = AREAS.map((a) => ({
     rubro: a.nombre[lang],
     icono: ICONO[a.id] ?? "capas",
+    fondo: FONDO[a.id],
     sistemas: a.agentes.map((g) => [
       g.status === "proximamente" ? `${g.nombre[lang]} · ${t.fichas.pronto}` : g.nombre[lang],
       g.texto[lang],

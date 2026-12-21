@@ -321,7 +321,7 @@ export function ahorro(p: Paquete): { mes: number; instalacion: number } | null 
    sumen. Los roles («fichajes») son la forma comercial de nombrar a los
    agentes: cada uno agrupa los ids que hacen ese trabajo. */
 
-export type Metal = "bronce" | "plata" | "oro";
+export type Metal = "plata" | "oro" | "diamante";
 export type Plan = { id: string; metal: Metal; nombre: L; texto: L; mes: number; agentes: string[] | "todos"; destacado?: boolean };
 
 /** Meses que se pagan en el plan anual. */
@@ -329,17 +329,17 @@ export const MESES_ANUAL = 10;
 
 export const PLANES: Plan[] = [
   {
-    id: "bronce",
-    metal: "bronce",
-    nombre: { es: "Bronce", en: "Bronze" },
+    id: "plata",
+    metal: "plata",
+    nombre: { es: "Plata", en: "Silver" },
     texto: { es: "Para arrancar: atención, agenda, cobros y comunidad.", en: "To get started: reception, bookings, collections and community." },
     mes: 19,
     agentes: ["recepcion", "correo", "agenda", "seguimiento", "cobranzas", "comunidad"],
   },
   {
-    id: "plata",
-    metal: "plata",
-    nombre: { es: "Plata", en: "Silver" },
+    id: "oro",
+    metal: "oro",
+    nombre: { es: "Oro", en: "Gold" },
     texto: { es: "El equipo completo para crecer: ventas, contenido, pauta y administración.", en: "The full team to grow: sales, content, ads and admin." },
     mes: 29,
     agentes: [
@@ -349,9 +349,9 @@ export const PLANES: Plan[] = [
     destacado: true,
   },
   {
-    id: "oro",
-    metal: "oro",
-    nombre: { es: "Oro", en: "Gold" },
+    id: "diamante",
+    metal: "diamante",
+    nombre: { es: "Diamante", en: "Diamond" },
     texto: { es: "Todos los agentes, también los que armamos a medida para tu negocio.", en: "Every agent, including the ones we build for your business." },
     mes: 99,
     agentes: "todos",
@@ -985,6 +985,8 @@ export const T = {
       todos: "Todos los agentes",
       incluye: "Fichajes incluidos",
       masElegido: "Más elegido",
+      todosIncluyen: "Todos los planes incluyen",
+      limites: ["Chat: hasta 300 mensajes por día", "Avisos por WhatsApp", "Créditos de uso por mes"],
       noCubre: (r: string[], p: string) => `${lista(r, "es")} ${r.length > 1 ? "entran" : "entra"} desde el plan ${p}.`,
       cta: (p: string) => `Quiero el plan ${p}`,
       plan: (n: string) => `Plan ${n}`,
@@ -1031,6 +1033,13 @@ export const T = {
     integEyebrow: "Integraciones",
     integTitulo: ["Se conecta con", "lo que ya usás"],
     integTexto: "La configuración la hacemos nosotros.",
+    integUniverso: {
+      sol: "CRM Hivrido",
+      ayuda: "Pasá el puntero o tocá un planeta",
+      orbitas: ["Redes y mensajería", "Agenda, ventas y tienda", "Web, equipo y automatización"],
+      estados: { disponible: "Disponible", proximamente: "Próximamente" },
+      va: "Cada canal entra al mismo CRM",
+    },
     confEyebrow: "Confianza y control",
     confTitulo: ["Vos dirigís,", "ellos ejecutan"],
     confianza: [
@@ -1039,6 +1048,42 @@ export const T = {
       ["Solo canales oficiales", "Trabajamos con las herramientas oficiales de cada plataforma."],
       ["Revisión humana", "La IA puede equivocarse: por eso cada pieza tiene revisión humana."],
     ] as [string, string][],
+    control: {
+      meta: "Cada paso queda a la vista",
+      cuerpo:
+        "Los agentes trabajan rápido, pero la última palabra es tuya. Antes de salir, cada pieza pasa por una persona del equipo y espera tu OK. Todo queda registrado en el CRM y se publica por los canales oficiales de cada plataforma.",
+      escenas: ["Revisión", "Tu OK", "Registro"],
+      revisionTitulo: "Revisión humana",
+      revisor: "Equipo",
+      pieza: "Pieza",
+      piezaNombre: "Campaña · Promo de verano",
+      checks: ["Tono de tu marca", "Datos y precios", "Ortografía", "Normas de la plataforma"],
+      lista: "Lista para tu OK",
+      online: "En línea",
+      pregunta: "Tengo la campaña lista: USD 15 por día durante 7 días. ¿La activo?",
+      respuesta: "Sí, activala",
+      campana: "Campaña · Promo de verano",
+      campanaDatos: "USD 15 por día · 7 días",
+      estados: ["Pendiente", "Aprobada"],
+      aprobado: "Aprobada por vos · 10:42",
+      escribir: "Escribí un mensaje…",
+      registroTitulo: "Registro",
+      registroSub: "CRM",
+      historial: "Historial de la pieza",
+      eventos: [
+        ["10:40", "Revisión humana", "Equipo"],
+        ["10:42", "Aprobada", "Vos"],
+        ["10:43", "Publicada", "API oficial"],
+      ] as [string, string, string][],
+      datos: "Tus datos, protegidos. Nunca vendemos tu información.",
+      oficial: "Publicada por el canal oficial de Meta",
+      cons: {
+        equipo: "Equipo", revisa: "Revisa", checklist: "Checklist", cuatro: "4 de 4",
+        vos: "Vos", ok: "OK", meta: "Meta Ads", espera: "Espera tu OK",
+        api: "API oficial", publica: "Publica", crm: "CRM", guarda: "Guarda todo",
+        datos: "Tus datos", protegidos: "Protegidos",
+      },
+    },
     fundEyebrow: "Oferta fundadores",
     fundTitulo: "Para los primeros clientes",
     fundTexto:
@@ -1138,6 +1183,8 @@ export const T = {
       todos: "Every agent",
       incluye: "Hires included",
       masElegido: "Most popular",
+      todosIncluyen: "Every plan includes",
+      limites: ["Chat: up to 300 messages a day", "WhatsApp alerts", "Monthly usage credits"],
       noCubre: (r: string[], p: string) => `${lista(r, "en")} ${r.length > 1 ? "come" : "comes"} with the ${p} plan and up.`,
       cta: (p: string) => `I want the ${p} plan`,
       plan: (n: string) => `${n} plan`,
@@ -1184,6 +1231,13 @@ export const T = {
     integEyebrow: "Integrations",
     integTitulo: ["Works with the tools", "you already use"],
     integTexto: "We handle the setup.",
+    integUniverso: {
+      sol: "Hivrido CRM",
+      ayuda: "Hover or tap a planet",
+      orbitas: ["Social and messaging", "Scheduling, sales and store", "Web, team and automation"],
+      estados: { disponible: "Available", proximamente: "Coming soon" },
+      va: "Every channel flows into the same CRM",
+    },
     confEyebrow: "Trust and control",
     confTitulo: ["You lead,", "they execute"],
     confianza: [
@@ -1192,6 +1246,42 @@ export const T = {
       ["Official channels only", "We use each platform's official tools."],
       ["Human review", "AI can make mistakes: that's why every piece gets human review."],
     ] as [string, string][],
+    control: {
+      meta: "Every step in plain sight",
+      cuerpo:
+        "The agents work fast, but you have the final say. Before anything goes out, a person on our team reviews it and it waits for your OK. Everything is logged in the CRM and published through each platform's official channels.",
+      escenas: ["Review", "Your OK", "Log"],
+      revisionTitulo: "Human review",
+      revisor: "Team",
+      pieza: "Piece",
+      piezaNombre: "Campaign · Summer promo",
+      checks: ["Your brand's voice", "Facts and prices", "Spelling", "Platform rules"],
+      lista: "Ready for your OK",
+      online: "Online",
+      pregunta: "The campaign is ready: USD 15 a day for 7 days. Shall I turn it on?",
+      respuesta: "Yes, go ahead",
+      campana: "Campaign · Summer promo",
+      campanaDatos: "USD 15 a day · 7 days",
+      estados: ["Pending", "Approved"],
+      aprobado: "Approved by you · 10:42",
+      escribir: "Type a message…",
+      registroTitulo: "Log",
+      registroSub: "CRM",
+      historial: "Piece history",
+      eventos: [
+        ["10:40", "Human review", "Team"],
+        ["10:42", "Approved", "You"],
+        ["10:43", "Published", "Official API"],
+      ] as [string, string, string][],
+      datos: "Your data, protected. We never sell your information.",
+      oficial: "Published through Meta's official channel",
+      cons: {
+        equipo: "Team", revisa: "Reviews", checklist: "Checklist", cuatro: "4 of 4",
+        vos: "You", ok: "OK", meta: "Meta Ads", espera: "Waits for OK",
+        api: "Official API", publica: "Publishes", crm: "CRM", guarda: "Logs it all",
+        datos: "Your data", protegidos: "Protected",
+      },
+    },
     fundEyebrow: "Founders offer",
     fundTitulo: "For our first clients",
     fundTexto: "50% off setup and your price locked for 12 months, in exchange for a case study and a testimonial.",

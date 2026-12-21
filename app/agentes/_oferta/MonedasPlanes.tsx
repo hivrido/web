@@ -5,7 +5,7 @@ import { MESES_ANUAL, PLANES, ROLES, T, agentesDe, lista, planCubre, usd, wa, wh
 import "../../components/ui/boton-flujo.css";
 
 /**
- * Los planes del hero como monedas de metal —bronce, plata y oro— con el
+ * Los planes del hero como monedas —plata, oro y diamante— con el
  * corona en relieve. Arriba se marcan los «fichajes» (los puestos que se
  * quieren cubrir, uno o varios) y el período; la moneda elegida gira y se
  * levanta, y abajo se lee qué trae y se contrata por WhatsApp con el plan, el
@@ -128,6 +128,10 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
               </li>
             );
           })}
+        </ul>
+        <p className="ofx-mon-rot">{tp.todosIncluyen}</p>
+        <ul className="ofx-mon-limites">
+          {tp.limites.map((x) => <li key={x}>{x}</li>)}
         </ul>
         {faltan.length && desde ? <p className="ofx-mon-aviso">{tp.noCubre(faltan.map((r) => r.nombre[lang]), desde.nombre[lang])}</p> : null}
         {href ? (

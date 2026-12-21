@@ -3,8 +3,16 @@
  * catálogo que despliega GROW DIGITAL en /diseno-web y el que ilustra la
  * tercera escena del celular. Nombre técnico (como se busca) y qué es.
  */
+import type { TipoFondo } from "../components/ui/FondoFicha";
+
 export type Icono = "cama" | "avion" | "plato" | "reloj" | "pulso" | "llave" | "capas" | "tarjeta";
-export type Rubro = { rubro: string; icono: Icono; sistemas: [nombre: string, que: string][] };
+export type Rubro = {
+  rubro: string;
+  icono: Icono;
+  sistemas: [nombre: string, que: string][];
+  /** Dibujo animado de fondo (FondoFicha); sin él, el número grande. */
+  fondo?: TipoFondo;
+};
 
 export const RUBROS: Rubro[] = [
   {
