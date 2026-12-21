@@ -432,14 +432,21 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
           {pant.id === "plan" ? (
             <>
               <h3 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-plan">{tx.planTitulo}</h3>
-              <div className="ac-periodo" role="group" aria-label={tx.planTitulo}>
-                <button type="button" aria-pressed={!anual} className={anual ? "" : "is-on"} onClick={() => setAnual(false)}>
-                  {tp.periodos.mes}
-                </button>
-                <button type="button" aria-pressed={anual} className={anual ? "is-on" : ""} onClick={() => setAnual(true)}>
+              {/* Un solo interruptor: cada toque pasa de mensual a anual y vuelve */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={anual}
+                aria-label={`${tp.periodos.anio} · ${tp.regalo}`}
+                className={`ac-periodo${anual ? " is-anual" : ""}`}
+                onClick={() => setAnual((a) => !a)}
+              >
+                <span className="ac-periodo-mes">{tp.periodos.mes}</span>
+                <span className="ac-periodo-pista" aria-hidden="true"><i /></span>
+                <span className="ac-periodo-anio">
                   {tp.periodos.anio} <span className="ac-regalo">{tp.regalo}</span>
-                </button>
-              </div>
+                </span>
+              </button>
               <div className="ac-monedas" role="radiogroup" aria-labelledby="ac-q-plan" onKeyDown={flechas}>
                 <Moneda
                   metal="gratis"

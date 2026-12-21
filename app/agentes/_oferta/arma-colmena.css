@@ -488,31 +488,56 @@
 .ac-nota { margin-top: 12px; font-size: 0.72rem; line-height: 1.45; color: rgba(255, 255, 255, 0.5); }
 
 /* ── El plan ── */
+/* El período: un interruptor. El lado elegido se enciende y la perilla corre
+   hacia él; en anual la pista pasa a oro, como el «2 meses gratis». */
 .ac-periodo {
   display: flex;
-  gap: 3px;
+  align-items: center;
+  gap: 9px;
   width: fit-content;
   margin: 10px auto 6px;
-  padding: 3px;
+  padding: 6px 12px;
+  border: 0;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.04);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-.ac-periodo button {
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 99px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.66);
   font: 700 0.56rem/1.2 var(--font-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
+  color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
-  transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+  transition: box-shadow 0.25s;
 }
-.ac-periodo button.is-on { color: #fff; background: rgba(124, 58, 237, 0.45); box-shadow: inset 0 0 0 1px rgba(195, 139, 255, 0.5); }
-.ac-periodo button.lumen-pulso { color: #fff; }
+.ac-periodo.lumen-pulso { box-shadow: inset 0 0 0 1px rgba(195, 139, 255, 0.5); }
+.ac-periodo-mes,
+.ac-periodo-anio { transition: color 0.25s; }
+.ac-periodo:not(.is-anual) .ac-periodo-mes,
+.ac-periodo.is-anual .ac-periodo-anio { color: #fff; }
+.ac-periodo-pista {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 99px;
+  background: rgba(124, 58, 237, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(195, 139, 255, 0.5);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.ac-periodo-pista i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.ac-periodo.is-anual .ac-periodo-pista { background: linear-gradient(135deg, #f4dc9b, #c9a84c); box-shadow: 0 0 12px -2px rgba(232, 201, 122, 0.7); }
+.ac-periodo.is-anual .ac-periodo-pista i { transform: translateX(16px); }
+.ac-periodo:not(.is-anual) .ac-regalo { opacity: 0.7; }
 .ac-regalo { margin-left: 4px; padding: 2px 6px; border-radius: 99px; font-size: 0.86em; letter-spacing: 0.06em; color: #1a1206; background: linear-gradient(135deg, #f4dc9b, #e8c97a); }
 
 .ac-monedas {
@@ -810,5 +835,5 @@
   .ac-rubro { padding: 8px 9px; font-size: 0.72rem; }
   .ac-mapa { --r: 74px; --w: 76px; }
   .ac-hex > span { padding: 0 4px; font-size: 0.58rem; }
-  .ac-periodo button { padding: 7px 9px; letter-spacing: 0.08em; }
+  .ac-periodo { gap: 7px; padding: 6px 10px; letter-spacing: 0.08em; }
 }
