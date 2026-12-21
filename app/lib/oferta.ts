@@ -243,8 +243,8 @@ export const PAQUETES: Paquete[] = [
       es: "Recepción, agenda y seguimiento por WhatsApp y web, en dos idiomas. Hasta 300 conversaciones por mes.",
       en: "Reception, bookings and follow-up on WhatsApp and your website, in two languages. Up to 300 conversations a month.",
     },
-    mes: 197,
-    instalacion: 297,
+    mes: 29,
+    instalacion: 0,
     status: "disponible",
   },
   {
@@ -254,8 +254,8 @@ export const PAQUETES: Paquete[] = [
       es: "2 redes; 12 posts o carruseles, 4 reels e historias 3 veces por semana; textos en dos idiomas; calendario aprobado por vos.",
       en: "2 networks; 12 posts or carousels, 4 reels and stories 3 times a week; copy in two languages; a calendar you approve.",
     },
-    mes: 697,
-    instalacion: 497,
+    mes: 99,
+    instalacion: 0,
     status: "disponible",
   },
   {
@@ -265,19 +265,19 @@ export const PAQUETES: Paquete[] = [
       es: "4 redes; 20 posts o carruseles, 8 reels, historias diarias, 2 artículos para la web y un newsletter mensual.",
       en: "4 networks; 20 posts or carousels, 8 reels, daily stories, 2 website articles and a monthly newsletter.",
     },
-    mes: 1197,
-    instalacion: 497,
+    mes: 199,
+    instalacion: 0,
     status: "disponible",
   },
   {
     id: "ads",
     nombre: { es: "Pauta", en: "Ads" },
     incluye: {
-      es: "Campañas en Meta, Google y TikTok, seguimiento de cada consulta y reporte semanal. La inversión publicitaria la pagás directo a la plataforma; mínimo sugerido USD 1.500 por mes.",
-      en: "Campaigns on Meta, Google and TikTok, tracking of every inquiry and a weekly report. You pay the ad spend directly to the platform; suggested minimum USD 1,500 a month.",
+      es: "Campañas en Meta, Google y TikTok, seguimiento de cada consulta y reporte semanal. La inversión publicitaria la pagás directo a la plataforma.",
+      en: "Campaigns on Meta, Google and TikTok, tracking of every inquiry and a weekly report. You pay the ad spend directly to the platform.",
     },
-    mes: 497,
-    instalacion: 297,
+    mes: 99,
+    instalacion: 0,
     status: "disponible",
   },
   {
@@ -287,7 +287,7 @@ export const PAQUETES: Paquete[] = [
       es: "Correo, cobranzas, reseñas y orden de tareas y documentos.",
       en: "Email, collections, reviews, and organized tasks and documents.",
     },
-    mes: 147,
+    mes: 19,
     instalacion: 0,
     status: "disponible",
   },
@@ -298,8 +298,8 @@ export const PAQUETES: Paquete[] = [
       es: "Recepción 24/7 + Contenido Esencial + Pauta + Administración.",
       en: "24/7 Reception + Content Essentials + Ads + Admin.",
     },
-    mes: 1297,
-    instalacion: 997,
+    mes: 199,
+    instalacion: 0,
     destacado: true,
     combina: ["reception", "content-essential", "ads", "admin"],
     status: "disponible",
@@ -316,12 +316,14 @@ export function ahorro(p: Paquete): { mes: number; instalacion: number } | null 
 }
 
 /* ── Planes de agentes (las monedas del hero) ──────────────────────────────
-   Tres planes por cantidad de agentes. El anual son diez meses: dos de
-   regalo. `agentes` son ids de AREAS; "todos" incluye también los que se
+   Cuatro planes por cantidad de agentes: 19, 29, 99 y 199 USD por mes, los
+   únicos precios que se ven de entrada (el uso se cobra aparte y no se
+   anuncia acá). El anual son diez meses —dos de regalo— y se muestra como
+   precio por mes, para que nunca aparezca un número mayor. `agentes` son ids de AREAS; "todos" incluye también los que se
    sumen. Los roles («fichajes») son la forma comercial de nombrar a los
    agentes: cada uno agrupa los ids que hacen ese trabajo. */
 
-export type Metal = "plata" | "oro" | "diamante";
+export type Metal = "plata" | "oro" | "diamante" | "black";
 export type Plan = { id: string; metal: Metal; nombre: L; texto: L; mes: number; agentes: string[] | "todos"; destacado?: boolean };
 
 /** Meses que se pagan en el plan anual. */
@@ -352,8 +354,19 @@ export const PLANES: Plan[] = [
     id: "diamante",
     metal: "diamante",
     nombre: { es: "Diamante", en: "Diamond" },
-    texto: { es: "Todos los agentes, también los que armamos a medida para tu negocio.", en: "Every agent, including the ones we build for your business." },
+    texto: { es: "Todos los agentes del catálogo, trabajando juntos.", en: "Every agent in the catalog, working together." },
     mes: 99,
+    agentes: "todos",
+  },
+  {
+    id: "black",
+    metal: "black",
+    nombre: { es: "Black", en: "Black" },
+    texto: {
+      es: "Todo lo de Diamante, más agentes armados a medida para tu negocio y atención prioritaria.",
+      en: "Everything in Diamond, plus agents built for your business and priority support.",
+    },
+    mes: 199,
     agentes: "todos",
   },
 ];
@@ -982,7 +995,7 @@ export const T = {
       regalo: "2 meses gratis",
       porMes: "/ mes",
       porAnio: "/ año",
-      equivale: (m: string) => `Equivale a ${m} por mes`,
+      facturado: "Facturado anual · 2 meses gratis",
       agentes: (n: number) => `${n} agentes`,
       todos: "Todos los agentes",
       incluye: "Fichajes incluidos",
@@ -1182,7 +1195,7 @@ export const T = {
       regalo: "2 months free",
       porMes: "/ mo",
       porAnio: "/ yr",
-      equivale: (m: string) => `That's ${m} a month`,
+      facturado: "Billed yearly · 2 months free",
       agentes: (n: number) => `${n} agents`,
       todos: "Every agent",
       incluye: "Hires included",

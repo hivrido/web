@@ -5,7 +5,7 @@ import { MESES_ANUAL, PLANES, ROLES, T, agentesDe, lista, planCubre, usd, wa, wh
 import "../../components/ui/boton-flujo.css";
 
 /**
- * Los planes del hero como monedas —plata, oro y diamante— con la corona
+ * Los planes del hero como monedas —plata, oro, diamante y black— con la corona
  * en relieve. Arriba se marcan los «fichajes» (los puestos que se quieren
  * cubrir, uno o varios): los que el plan elegido no trae se ven atenuados,
  * así que no hace falta repetir la lista abajo. La moneda elegida gira y se
@@ -37,7 +37,10 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
   const nombres = elegidos.map((r) => r.nombre[lang]);
   const alternar = (i: number) =>
     setRoles((xs) => (xs.includes(i) ? (xs.length > 1 ? xs.filter((x) => x !== i) : xs) : [...xs, i].sort((a, b) => a - b)));
-  const precio = anual ? p.mes * MESES_ANUAL : p.mes;
+  /* El anual se muestra como precio por mes: nunca aparece un número mayor
+     que el del plan. */
+  const porMes = (x: Plan) => (anual ? Math.round((x.mes * MESES_ANUAL) / 12) : x.mes);
+  const precio = porMes(p);
   const periodo = anual ? tp.periodos.anio : tp.periodos.mes;
   const href = wa(whatsappNumber, t.msj.plan(p.nombre[lang], periodo, lista(nombres, lang)));
 
@@ -74,7 +77,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
       {/* Las monedas */}
       <div className="ofx-mon-fila" role="radiogroup" aria-label={tp.titulo}>
         {PLANES.map((x, i) => {
-          const monto = anual ? x.mes * MESES_ANUAL : x.mes;
+          const monto = porMes(x);
           return (
             <button
               key={x.id}
@@ -82,7 +85,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
               role="radio"
               aria-checked={i === plan}
               data-lumen="off"
-              aria-label={`${tp.plan(x.nombre[lang])}, ${usd(monto, lang)} ${anual ? tp.porAnio : tp.porMes}`}
+              aria-label={`${tp.plan(x.nombre[lang])}, ${usd(monto, lang)} ${tp.porMes}${anual ? `, ${tp.facturado}` : ""}`}
               className={`ofx-moneda is-${x.metal}${i === plan ? " is-activa" : ""}${cubreTodo(x) ? "" : " is-sin"}`}
               style={{ "--i": i } as CSSProperties}
               onClick={() => setPlan(i)}
@@ -108,9 +111,9 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
           <div>
             <p className="ofx-mon-rot">{tp.plan(p.nombre[lang])}</p>
             <p className="ofx-mon-precio">
-              <b>{usd(precio, lang)}</b> <span>{anual ? tp.porAnio : tp.porMes}</span>
+              <b>{usd(precio, lang)}</b> <span>{tp.porMes}</span>
             </p>
-            {anual ? <p className="ofx-mon-equiv">{tp.equivale(usd(Math.round((p.mes * MESES_ANUAL) / 12), lang))}</p> : null}
+            {anual ? <p className="ofx-mon-equiv">{tp.facturado}</p> : null}
           </div>
           <span className="ofx-mon-cuenta">{p.agentes === "todos" ? tp.todos : tp.agentes(agentesDe(p))}</span>
         </div>

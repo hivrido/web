@@ -825,3 +825,48 @@
 /* Lo que traen todos los planes */
 .ofx-mon-limites { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.76rem; line-height: 1.6; color: var(--ofx-texto); }
 .ofx-mon-limites b { font-weight: 600; color: color-mix(in srgb, var(--m2) 70%, #fff); }
+
+/* Black: obsidiana pulida con el canto y el relieve en oro. Es la cuarta
+   moneda, así que la fila pasa a cuatro y los discos se achican un poco. */
+.ofx-mon-fila { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ofx-moneda-disco { width: clamp(68px, 6.4vw, 92px); }
+.ofx-moneda-nombre { font-size: 0.64rem; letter-spacing: 0.16em; }
+.ofx-moneda.is-black { --m1: #5a5866; --m2: #1d1c24; --m3: #08080b; --m4: #e8c97a; }
+.ofx-moneda.is-black .ofx-moneda-disco {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.55), transparent 20%),
+    conic-gradient(from 200deg, #1d1c24, #4a4856, #08080b, #26252e, #5a5866, #0b0b0f, #1d1c24);
+  box-shadow:
+    inset 0 0 0 2px #d4af5a,
+    inset 0 0 0 4px rgba(0, 0, 0, 0.6),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.7),
+    0 2px 0 #a87b22,
+    0 4px 0 #6d4f12,
+    0 6px 0 #2a1d05,
+    0 18px 26px -10px rgba(0, 0, 0, 0.85);
+}
+.ofx-moneda.is-black .ofx-moneda-disco::before { border-color: rgba(232, 201, 122, 0.55); }
+.ofx-moneda.is-black .ofx-moneda-emblema { fill: #e8c97a; stroke: #fff1b8; }
+.ofx-moneda.is-black .ofx-moneda-monto { color: #f4dc9b; text-shadow: 0 1px 0 #000, 0 0 10px rgba(232, 201, 122, 0.35); }
+.ofx-moneda.is-black .ofx-moneda-nombre { color: #e8c97a; }
+.ofx-mon-detalle.is-black { --m2: #d4af5a; }
+@media (max-width: 420px) {
+  .ofx-mon-fila { gap: 2px; }
+  .ofx-moneda-disco { width: 66px; }
+  .ofx-moneda-nombre { font-size: 0.58rem; letter-spacing: 0.12em; }
+}
+.ofx-moneda.is-black.is-activa .ofx-moneda-disco {
+  box-shadow:
+    inset 0 0 0 2px #f4dc9b,
+    inset 0 0 0 4px rgba(0, 0, 0, 0.6),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.7),
+    0 2px 0 #a87b22,
+    0 4px 0 #6d4f12,
+    0 6px 0 #2a1d05,
+    0 0 40px -4px rgba(232, 201, 122, 0.7),
+    0 26px 32px -12px rgba(0, 0, 0, 0.85);
+}
+/* El precio no se corta: si no entra junto a la cuenta de agentes, la cuenta baja. */
+.ofx-mon-cab { flex-wrap: wrap; }
+.ofx-mon-precio,
+.ofx-mon-equiv { white-space: nowrap; }
