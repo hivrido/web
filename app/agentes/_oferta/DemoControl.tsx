@@ -1,6 +1,6 @@
 /**
  * El celular de «Vos dirigís, ellos ejecutan»: el mismo dibujo y ciclo que
- * el de «De tu WhatsApp a resuelto» (DemoAgentes.tsx), con tres escenas que
+ * el de «Resolvé con tu WhatsApp» (DemoAgentes.tsx), con tres escenas que
  * cuentan el control —la revisión humana, tu OK y el registro en el CRM con
  * la publicación por el canal oficial—. Los textos salen de oferta.ts.
  *
