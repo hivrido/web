@@ -299,6 +299,8 @@ function Portrait({ src, name, className }: { src?: string; name: string; classN
     );
   }
   return (
+    // Las imágenes ya vienen dimensionadas y el sitio no usa next/image (images.unoptimized).
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt=""
@@ -571,9 +573,9 @@ export function TestimonialGlobe({
     pinnedNow: false,
     onChange: onActiveChange,
   });
-  const handlers = React.useRef({
-    arrive: (_index: number) => {},
-    front: (_index: number) => {},
+  const handlers = React.useRef<{ arrive: (index: number) => void; front: (index: number) => void; settle: () => void }>({
+    arrive: () => {},
+    front: () => {},
     settle: () => {},
   });
 

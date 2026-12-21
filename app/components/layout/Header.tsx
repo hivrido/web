@@ -67,6 +67,8 @@ export default function Header({ base = "", logoDelay, conMail = true, conPlay =
                 lugares apuntan al mismo lado o el sitio manda a la gente a un
                 perfil que ya no se usa. */}
             {conPlay ? (
+              // PLAY tiene su propio header: se entra con navegación completa, como desde el pie.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
               <a href="/play/" className="play-btn" aria-label="Hivrido PLAY">
                 <span className="play-btn-ico" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" fill="currentColor" /></svg>
