@@ -242,14 +242,15 @@
 }
 
 .ofx-uni-planetas { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.ofx-uni-planetas li { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity 0.3s ease; }
+.ofx-uni-planetas li { position: absolute; left: 0; top: 0; will-change: transform; }
 .ofx-uni-planetas button {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 13px 7px 8px;
   border: 1px solid rgba(167, 139, 250, 0.28);
   border-radius: 999px;
-  background: rgba(14, 10, 24, 0.78);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  /* Sin backdrop-filter: son 24 piezas en movimiento y cada una lo
+     recalcularía en cada cuadro. El fondo casi opaco hace el mismo papel. */
+  background: rgba(14, 10, 24, 0.9);
   font: 500 0.78rem/1 var(--font-body);
   color: rgba(255, 255, 255, 0.9);
   white-space: nowrap;
@@ -548,7 +549,7 @@
    derecha. Cada metal declara su terna de luces y su canto; la moneda es
    un disco con anillo y emblema en relieve, que gira y se levanta al
    elegirla. Las monedas no pasan por Lumen: miden más de lo que enciende. */
-.ofx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.ofx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .ofx-hero-grid .dw-hero-title { font-size: clamp(2rem, 4.4vw, 3.6rem); }
 .ofx-hero-grid .dw-hero-actions { margin-bottom: 36px; }
 @media (max-width: 1024px) {
@@ -558,7 +559,7 @@
 .ofx-mon {
   position: relative;
   display: grid;
-  gap: 18px;
+  gap: 14px;
   padding: clamp(20px, 2.4vw, 28px);
   border-radius: 28px;
   background:
@@ -579,11 +580,11 @@
 }
 
 /* El fichaje */
-.ofx-mon-fichaje { display: grid; gap: 10px; }
+.ofx-mon-fichaje { display: grid; gap: 8px; }
 .ofx-mon-roles { display: flex; flex-wrap: wrap; gap: 6px; }
 .ofx-mon-roles button,
 .ofx-mon-periodo button {
-  padding: 7px 12px;
+  padding: 6px 11px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.03);
@@ -608,7 +609,7 @@
 .ofx-mon-regalo { margin-left: 6px; padding: 2px 7px; border-radius: 99px; font-size: 0.56rem; letter-spacing: 0.08em; color: #1a1206; background: linear-gradient(135deg, #f4dc9b, #e8c97a); }
 
 /* Las monedas */
-.ofx-mon-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 14px; }
+.ofx-mon-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 12px; }
 .ofx-moneda {
   --m1: #ffffff; --m2: #c9cfd8; --m3: #7d8592; --m4: #2f343b;
   position: relative;
@@ -630,7 +631,7 @@
 .ofx-moneda-disco {
   position: relative;
   display: block;
-  width: clamp(86px, 8.4vw, 112px);
+  width: clamp(82px, 7.6vw, 104px);
   aspect-ratio: 1;
   border-radius: 50%;
   transform-style: preserve-3d;
@@ -742,8 +743,8 @@
 .ofx-mon-detalle {
   --m2: #c9cfd8;
   display: grid;
-  gap: 12px;
-  padding: 18px 18px 20px;
+  gap: 10px;
+  padding: 16px 18px 18px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.025);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m2) 45%, transparent);
@@ -765,18 +766,10 @@
   background: color-mix(in srgb, var(--m2) 14%, transparent);
 }
 .ofx-mon-texto { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ofx-texto); }
-.ofx-mon-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; padding: 0; list-style: none; }
-.ofx-mon-lista li { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.82); }
-.ofx-mon-lista li.is-no { color: rgba(255, 255, 255, 0.36); text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.2); }
-.ofx-mon-lista li.is-elegido { color: #fff; font-weight: 600; }
-.ofx-mon-lista svg { flex: none; width: 15px; height: 15px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ofx-mon-lista svg.is-si { stroke: #34d399; }
-.ofx-mon-lista svg.is-no { stroke: rgba(255, 255, 255, 0.3); }
 .ofx-mon-aviso { margin: 0; font-size: 0.8rem; color: var(--ofx-oro); }
 .ofx-mon-cta { justify-self: start; margin-top: 4px; }
 @media (max-width: 420px) {
-  .ofx-mon-lista { grid-template-columns: minmax(0, 1fr); }
-}
+  }
 /* La elegida se ve entera aunque no traiga el fichaje: el aviso lo dice. */
 .ofx-moneda.is-activa.is-sin { opacity: 0.85; filter: saturate(0.8); }
 .ofx-mon-periodo button { white-space: nowrap; }
@@ -786,6 +779,10 @@
 }
 /* Los fichajes se marcan varios: cada uno lleva su casilla. */
 .ofx-mon-ayuda { margin: -4px 0 2px; font-size: 0.78rem; color: var(--ofx-tenue); }
+.ofx-mon-ayuda span { opacity: 0.75; }
+/* Fichaje que el plan elegido no trae: atenuado y punteado, sigue marcable. */
+.ofx-mon-roles button.is-fuera { opacity: 0.42; border-style: dashed; }
+.ofx-mon-roles button.is-fuera.is-activo { opacity: 0.6; }
 .ofx-mon-roles button { display: inline-flex; align-items: center; gap: 7px; }
 .ofx-mon-tilde {
   flex: none;
@@ -826,12 +823,5 @@
 }
 
 /* Lo que traen todos los planes */
-.ofx-mon-limites { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ofx-mon-limites li {
-  padding: 5px 11px;
-  border-radius: 99px;
-  font-size: 0.76rem;
-  color: #e9e4f5;
-  border: 1px solid color-mix(in srgb, var(--m2) 40%, transparent);
-  background: color-mix(in srgb, var(--m2) 9%, transparent);
-}
+.ofx-mon-limites { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 0.76rem; line-height: 1.6; color: var(--ofx-texto); }
+.ofx-mon-limites b { font-weight: 600; color: color-mix(in srgb, var(--m2) 70%, #fff); }

@@ -5,25 +5,21 @@ import { MESES_ANUAL, PLANES, ROLES, T, agentesDe, lista, planCubre, usd, wa, wh
 import "../../components/ui/boton-flujo.css";
 
 /**
- * Los planes del hero como monedas —plata, oro y diamante— con el
- * corona en relieve. Arriba se marcan los «fichajes» (los puestos que se
- * quieren cubrir, uno o varios) y el período; la moneda elegida gira y se
- * levanta, y abajo se lee qué trae y se contrata por WhatsApp con el plan, el
- * período y los fichajes ya escritos en el mensaje.
+ * Los planes del hero como monedas —plata, oro y diamante— con la corona
+ * en relieve. Arriba se marcan los «fichajes» (los puestos que se quieren
+ * cubrir, uno o varios): los que el plan elegido no trae se ven atenuados,
+ * así que no hace falta repetir la lista abajo. La moneda elegida gira y se
+ * levanta, y el detalle —precio, qué trae, límites— se contrata por WhatsApp
+ * con el plan, el período y los fichajes ya escritos en el mensaje.
+ *
+ * Va compacto a propósito: comparte fila con el texto del hero y no debe
+ * quedar mucho más alto que él.
  *
  * Precios, agentes y roles salen de PLANES y ROLES en app/lib/oferta.ts.
  */
 
 /* El emblema: la corona. */
 const CORONA = "M2 7.5l5.2 4.2L12 4l4.8 7.7L22 7.5l-2.3 12H4.3L2 7.5Z";
-
-function Check({ si }: { si: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={si ? "is-si" : "is-no"}>
-      {si ? <path d="m5 12.5 4.2 4.2L19 7" /> : <path d="M7 7l10 10M17 7 7 17" />}
-    </svg>
-  );
-}
 
 export default function MonedasPlanes({ lang }: { lang: Lang }) {
   const t = T[lang];
@@ -50,14 +46,16 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
       {/* El fichaje: el puesto que se quiere cubrir primero */}
       <div className="ofx-mon-fichaje">
         <p className="ofx-mon-rot" id="ofx-fichaje">{tp.fichaje}</p>
-        <p className="ofx-mon-ayuda">{tp.fichajeAyuda}</p>
+        <p className="ofx-mon-ayuda">{tp.fichajeAyuda} <span>{tp.leyenda}</span></p>
         <div className="ofx-mon-roles" role="group" aria-labelledby="ofx-fichaje">
           {ROLES.map((x, i) => {
             const on = roles.includes(i);
+            const dentro = planCubre(p, x);
             return (
-              <button key={x.id} type="button" role="checkbox" aria-checked={on} className={on ? "is-activo" : ""} onClick={() => alternar(i)}>
+              <button key={x.id} type="button" role="checkbox" aria-checked={on} className={`${on ? "is-activo" : ""}${dentro ? "" : " is-fuera"}`} onClick={() => alternar(i)}>
                 <span className="ofx-mon-tilde" aria-hidden="true" />
                 {x.nombre[lang]}
+                {dentro ? null : <span className="sr-only">, {tp.fuera(p.nombre[lang])}</span>}
               </button>
             );
           })}
@@ -117,22 +115,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
           <span className="ofx-mon-cuenta">{p.agentes === "todos" ? tp.todos : tp.agentes(agentesDe(p))}</span>
         </div>
         <p className="ofx-mon-texto">{p.texto[lang]}</p>
-        <p className="ofx-mon-rot">{tp.incluye}</p>
-        <ul className="ofx-mon-lista">
-          {ROLES.map((x) => {
-            const si = planCubre(p, x);
-            return (
-              <li key={x.id} className={`${si ? "" : "is-no"}${elegidos.includes(x) ? " is-elegido" : ""}`}>
-                <Check si={si} />
-                {x.nombre[lang]}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="ofx-mon-rot">{tp.todosIncluyen}</p>
-        <ul className="ofx-mon-limites">
-          {tp.limites.map((x) => <li key={x}>{x}</li>)}
-        </ul>
+        <p className="ofx-mon-limites"><b>{tp.todosIncluyen}:</b> {tp.limites.join(" · ")}</p>
         {faltan.length && desde ? <p className="ofx-mon-aviso">{tp.noCubre(faltan.map((r) => r.nombre[lang]), desde.nombre[lang])}</p> : null}
         {href ? (
           <a className="boton-flujo ofx-mon-cta" href={href} target="_blank" rel="noopener noreferrer" data-medir="quote_click" data-medir-item={`plan:${p.id}:${anual ? "anual" : "mensual"}:${elegidos.map((r) => r.id).join("+")}`}>

@@ -53,6 +53,17 @@ export default function Universo({ lang }: { lang: Lang }) {
     if (!el || !cv || !ctx) return;
 
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const brillo = document.createElement("canvas");
+    brillo.width = brillo.height = 32;
+    const bc = brillo.getContext("2d");
+    if (bc) {
+      const g = bc.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, "rgba(255, 255, 255, 1)");
+      g.addColorStop(0.18, "rgba(237, 233, 254, 0.95)");
+      g.addColorStop(0.45, "rgba(167, 139, 250, 0.35)");
+      g.addColorStop(1, "rgba(167, 139, 250, 0)");
+      bc.fillStyle = g; bc.fillRect(0, 0, 32, 32);
+    }
     let w = 0, h = 0, cx = 0, cy = 0, rx = 0, incl = 0.38, dpr = 1, angosto = false, radio = RADIO;
     let estrellas: { x: number; y: number; r: number; f: number }[] = [];
     const pulsos: Pulso[] = [];
@@ -91,7 +102,8 @@ export default function Universo({ lang }: { lang: Lang }) {
         if (!li) return;
         const s = 0.78 + 0.22 * (z + 1) / 2;
         li.style.transform = `translate3d(${pos[i].x}px, ${pos[i].y}px, 0) translate(-50%, -50%) scale(${s})`;
-        li.style.zIndex = String(z > 0 ? 3 : 1);
+        const capa = z > 0 ? "3" : "1";
+        if (li.style.zIndex !== capa) li.style.zIndex = capa;
         li.style.opacity = String(pl.pronto ? 0.45 : 0.55 + 0.45 * (z + 1) / 2);
       });
     };
@@ -123,15 +135,12 @@ export default function Universo({ lang }: { lang: Lang }) {
         const p = pos[q.p];
         const e = k * k * (3 - 2 * k);
         const x = p.x + (cx - p.x) * e, y = p.y + (cy - p.y) * e;
-        const g = ctx.createLinearGradient(p.x, p.y, x, y);
-        g.addColorStop(0, "rgba(167, 139, 250, 0)");
-        g.addColorStop(1, `rgba(196, 181, 253, ${0.55 * (1 - k)})`);
-        ctx.strokeStyle = g; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * (1 - k * 0.6)})`;
-        ctx.shadowColor = "#a78bfa"; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * (1 - k)})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + (p.x - x) * 0.35, y + (p.y - y) * 0.35); ctx.lineTo(x, y); ctx.stroke();
+        /* El brillo es un sprite pintado una vez: shadowBlur por cuadro es caro. */
+        ctx.globalAlpha = 1 - k * 0.6;
+        ctx.drawImage(brillo, x - 8, y - 8, 16, 16);
+        ctx.globalAlpha = 1;
       }
     };
 
