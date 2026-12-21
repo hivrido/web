@@ -16,6 +16,7 @@ import Hive from "../../components/immersive/Hive";
 import Pestanas from "./Pestanas";
 import DemoAgentes from "./DemoAgentes";
 import FichasAgentes from "./FichasAgentes";
+import MonedasPlanes from "./MonedasPlanes";
 import PiezasOferta, { type PiezaOferta } from "./PiezasOferta";
 import ColmenaViva from "./ColmenaViva";
 import ObservaDemo from "../../diseno-web/ObservaDemo";
@@ -91,19 +92,25 @@ function Hero({ lang, t, titulo, texto, otra }: P & { titulo: string; texto: str
             {t.idioma}
           </a>
         </div>
-        <h1 className="dw-hero-title">{titulo}</h1>
-        <p className="dw-hero-text">{texto}</p>
-        <div className="dw-hero-actions">
-          <BotonWa href={demo} className="dw-hero-btn" medida="demo_click" nombre="recepcion">
-            {t.ctaDemo} <Flecha />
-          </BotonWa>
-          <BotonWa href={agendar} className={demo ? "dw-hero-link" : "dw-hero-btn"} medida="demo_click" nombre="agendar">
-            {t.ctaAgendar} {demo ? null : <Flecha />}
-          </BotonWa>
+        <div className="ofx-hero-grid">
+          <div className="ofx-hero-copy">
+            <h1 className="dw-hero-title">{titulo}</h1>
+            <p className="dw-hero-text">{texto}</p>
+            <div className="dw-hero-actions">
+              <BotonWa href={demo} className="dw-hero-btn" medida="demo_click" nombre="recepcion">
+                {t.ctaDemo} <Flecha />
+              </BotonWa>
+              <BotonWa href={agendar} className={demo ? "dw-hero-link" : "dw-hero-btn"} medida="demo_click" nombre="agendar">
+                {t.ctaAgendar} {demo ? null : <Flecha />}
+              </BotonWa>
+            </div>
+            <ul className="dw-hero-proof">
+              {t.prueba.map((x) => <li key={x}>{x}</li>)}
+            </ul>
+          </div>
+          {/* Los planes, en monedas: el fichaje, el período y el precio */}
+          <MonedasPlanes lang={lang} />
         </div>
-        <ul className="dw-hero-proof">
-          {t.prueba.map((x) => <li key={x}>{x}</li>)}
-        </ul>
       </div>
     </section>
   );

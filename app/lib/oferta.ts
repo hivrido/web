@@ -315,6 +315,72 @@ export function ahorro(p: Paquete): { mes: number; instalacion: number } | null 
   return mes > 0 || instalacion > 0 ? { mes: Math.max(0, mes), instalacion: Math.max(0, instalacion) } : null;
 }
 
+/* ── Planes de agentes (las monedas del hero) ──────────────────────────────
+   Tres planes por cantidad de agentes. El anual son diez meses: dos de
+   regalo. `agentes` son ids de AREAS; "todos" incluye también los que se
+   sumen. Los roles («fichajes») son la forma comercial de nombrar a los
+   agentes: cada uno agrupa los ids que hacen ese trabajo. */
+
+export type Metal = "bronce" | "plata" | "oro";
+export type Plan = { id: string; metal: Metal; nombre: L; texto: L; mes: number; agentes: string[] | "todos"; destacado?: boolean };
+
+/** Meses que se pagan en el plan anual. */
+export const MESES_ANUAL = 10;
+
+export const PLANES: Plan[] = [
+  {
+    id: "bronce",
+    metal: "bronce",
+    nombre: { es: "Bronce", en: "Bronze" },
+    texto: { es: "Para arrancar: atención, agenda, cobros y comunidad.", en: "To get started: reception, bookings, collections and community." },
+    mes: 19,
+    agentes: ["recepcion", "correo", "agenda", "seguimiento", "cobranzas", "comunidad"],
+  },
+  {
+    id: "plata",
+    metal: "plata",
+    nombre: { es: "Plata", en: "Silver" },
+    texto: { es: "El equipo completo para crecer: ventas, contenido, pauta y administración.", en: "The full team to grow: sales, content, ads and admin." },
+    mes: 29,
+    agentes: [
+      "recepcion", "agenda", "seguimiento", "diseno", "video", "textos", "publicacion", "pauta",
+      "comunidad", "correo", "cobranzas", "resenas", "documentos", "monitores", "telefono",
+    ],
+    destacado: true,
+  },
+  {
+    id: "oro",
+    metal: "oro",
+    nombre: { es: "Oro", en: "Gold" },
+    texto: { es: "Todos los agentes, también los que armamos a medida para tu negocio.", en: "Every agent, including the ones we build for your business." },
+    mes: 99,
+    agentes: "todos",
+  },
+];
+
+export type Rol = { id: string; nombre: L; agentes: string[] };
+
+export const ROLES: Rol[] = [
+  { id: "recepcionista", nombre: { es: "Recepcionista", en: "Receptionist" }, agentes: ["recepcion"] },
+  { id: "secretario", nombre: { es: "Secretario", en: "Assistant" }, agentes: ["correo"] },
+  { id: "community", nombre: { es: "Community manager", en: "Community manager" }, agentes: ["comunidad"] },
+  { id: "publicista", nombre: { es: "Publicista", en: "Ad specialist" }, agentes: ["pauta"] },
+  { id: "administrativo", nombre: { es: "Administrativo", en: "Back office" }, agentes: ["documentos"] },
+  { id: "cobranza", nombre: { es: "Seguimiento y cobranza", en: "Follow-up & collections" }, agentes: ["seguimiento", "cobranzas"] },
+  { id: "agenda", nombre: { es: "Agenda y citas", en: "Bookings & appointments" }, agentes: ["agenda"] },
+];
+
+/** Cuántos agentes trae un plan: con "todos", los de AREAS. */
+export function agentesDe(p: Plan): number {
+  return p.agentes === "todos" ? AREAS.reduce((n, a) => n + a.agentes.length, 0) : p.agentes.length;
+}
+
+/** Si el plan trae todo lo que hace ese rol. */
+export function planCubre(p: Plan, r: Rol): boolean {
+  const lista = p.agentes;
+  return lista === "todos" || r.agentes.every((id) => lista.includes(id));
+}
+
 /* ── Servicios del equipo Hivrido (a cotizar) ──────────────────────────── */
 
 export type Servicio = { id: string; nombre: L; incluye: L; status: Status };
@@ -900,6 +966,23 @@ export const T = {
         publicado: "Publicado", reporteV: "Reporte",
       },
     },
+    planes: {
+      titulo: "Elegí tu plan",
+      fichaje: "Elegí tu fichaje",
+      fichajeAyuda: "¿Qué puesto querés cubrir primero?",
+      periodos: { mes: "Mensual", anio: "Anual" },
+      regalo: "2 meses gratis",
+      porMes: "/ mes",
+      porAnio: "/ año",
+      equivale: (m: string) => `Equivale a ${m} por mes`,
+      agentes: (n: number) => `${n} agentes`,
+      todos: "Todos los agentes",
+      incluye: "Fichajes incluidos",
+      masElegido: "Más elegido",
+      noCubre: (r: string, p: string) => `${r} entra desde el plan ${p}.`,
+      cta: (p: string) => `Quiero el plan ${p}`,
+      plan: (n: string) => `Plan ${n}`,
+    },
     fichas: {
       titulo: "Los agentes, por área",
       texto: "Elegí un área para ver qué hace cada agente.",
@@ -981,6 +1064,7 @@ export const T = {
       rubro: (n: string) => `Hola Hivrido! Quiero un equipo de agentes para ${n.toLowerCase()}.`,
       fundador: "Hola Hivrido! Quiero ser cliente fundador de los Agentes Hivrido.",
       area: (n: string) => `Hola Hivrido! Quiero contratar agentes de ${n.toLowerCase()}.`,
+      plan: (p: string, periodo: string, rol: string) => `Hola Hivrido! Quiero el plan ${p} (${periodo.toLowerCase()}) de los Agentes Hivrido. Mi primer fichaje: ${rol}.`,
     },
   },
   en: {
@@ -1034,6 +1118,23 @@ export const T = {
         equipo: "Team", revision: "Review", ok: "OK", calendario: "Calendar", sab: "Sat 6 PM",
         publicado: "Published", reporteV: "Report",
       },
+    },
+    planes: {
+      titulo: "Pick your plan",
+      fichaje: "Pick your first hire",
+      fichajeAyuda: "Which role do you want covered first?",
+      periodos: { mes: "Monthly", anio: "Yearly" },
+      regalo: "2 months free",
+      porMes: "/ mo",
+      porAnio: "/ yr",
+      equivale: (m: string) => `That's ${m} a month`,
+      agentes: (n: number) => `${n} agents`,
+      todos: "Every agent",
+      incluye: "Hires included",
+      masElegido: "Most popular",
+      noCubre: (r: string, p: string) => `${r} comes with the ${p} plan and up.`,
+      cta: (p: string) => `I want the ${p} plan`,
+      plan: (n: string) => `${n} plan`,
     },
     fichas: {
       titulo: "The agents, by area",
@@ -1115,6 +1216,7 @@ export const T = {
       rubro: (n: string) => `Hi Hivrido! I'd like an agent team for ${n.toLowerCase()}.`,
       fundador: "Hi Hivrido! I'd like to be a founding client of Hivrido Agents.",
       area: (n: string) => `Hi Hivrido! I'd like to hire ${n.toLowerCase()} agents.`,
+      plan: (p: string, periodo: string, rol: string) => `Hi Hivrido! I'd like the ${p} plan (${periodo.toLowerCase()}) for Hivrido Agents. My first hire: ${rol}.`,
     },
   },
 } as const;
