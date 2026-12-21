@@ -370,6 +370,12 @@ export const ROLES: Rol[] = [
   { id: "agenda", nombre: { es: "Agenda y citas", en: "Bookings & appointments" }, agentes: ["agenda"] },
 ];
 
+/** «A, B y C» / «A, B and C». */
+export function lista(xs: string[], lang: Lang): string {
+  if (xs.length < 2) return xs.join("");
+  return `${xs.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${xs[xs.length - 1]}`;
+}
+
 /** Cuántos agentes trae un plan: con "todos", los de AREAS. */
 export function agentesDe(p: Plan): number {
   return p.agentes === "todos" ? AREAS.reduce((n, a) => n + a.agentes.length, 0) : p.agentes.length;
@@ -968,8 +974,8 @@ export const T = {
     },
     planes: {
       titulo: "Elegí tu plan",
-      fichaje: "Elegí tu fichaje",
-      fichajeAyuda: "¿Qué puesto querés cubrir primero?",
+      fichaje: "Elegí tus fichajes",
+      fichajeAyuda: "Marcá los puestos que querés cubrir.",
       periodos: { mes: "Mensual", anio: "Anual" },
       regalo: "2 meses gratis",
       porMes: "/ mes",
@@ -979,7 +985,7 @@ export const T = {
       todos: "Todos los agentes",
       incluye: "Fichajes incluidos",
       masElegido: "Más elegido",
-      noCubre: (r: string, p: string) => `${r} entra desde el plan ${p}.`,
+      noCubre: (r: string[], p: string) => `${lista(r, "es")} ${r.length > 1 ? "entran" : "entra"} desde el plan ${p}.`,
       cta: (p: string) => `Quiero el plan ${p}`,
       plan: (n: string) => `Plan ${n}`,
     },
@@ -1064,7 +1070,7 @@ export const T = {
       rubro: (n: string) => `Hola Hivrido! Quiero un equipo de agentes para ${n.toLowerCase()}.`,
       fundador: "Hola Hivrido! Quiero ser cliente fundador de los Agentes Hivrido.",
       area: (n: string) => `Hola Hivrido! Quiero contratar agentes de ${n.toLowerCase()}.`,
-      plan: (p: string, periodo: string, rol: string) => `Hola Hivrido! Quiero el plan ${p} (${periodo.toLowerCase()}) de los Agentes Hivrido. Mi primer fichaje: ${rol}.`,
+      plan: (p: string, periodo: string, rol: string) => `Hola Hivrido! Quiero el plan ${p} (${periodo.toLowerCase()}) de los Agentes Hivrido. Fichajes: ${rol}.`,
     },
   },
   en: {
@@ -1121,8 +1127,8 @@ export const T = {
     },
     planes: {
       titulo: "Pick your plan",
-      fichaje: "Pick your first hire",
-      fichajeAyuda: "Which role do you want covered first?",
+      fichaje: "Pick your hires",
+      fichajeAyuda: "Check the roles you want covered.",
       periodos: { mes: "Monthly", anio: "Yearly" },
       regalo: "2 months free",
       porMes: "/ mo",
@@ -1132,7 +1138,7 @@ export const T = {
       todos: "Every agent",
       incluye: "Hires included",
       masElegido: "Most popular",
-      noCubre: (r: string, p: string) => `${r} comes with the ${p} plan and up.`,
+      noCubre: (r: string[], p: string) => `${lista(r, "en")} ${r.length > 1 ? "come" : "comes"} with the ${p} plan and up.`,
       cta: (p: string) => `I want the ${p} plan`,
       plan: (n: string) => `${n} plan`,
     },
@@ -1216,7 +1222,7 @@ export const T = {
       rubro: (n: string) => `Hi Hivrido! I'd like an agent team for ${n.toLowerCase()}.`,
       fundador: "Hi Hivrido! I'd like to be a founding client of Hivrido Agents.",
       area: (n: string) => `Hi Hivrido! I'd like to hire ${n.toLowerCase()} agents.`,
-      plan: (p: string, periodo: string, rol: string) => `Hi Hivrido! I'd like the ${p} plan (${periodo.toLowerCase()}) for Hivrido Agents. My first hire: ${rol}.`,
+      plan: (p: string, periodo: string, rol: string) => `Hi Hivrido! I'd like the ${p} plan (${periodo.toLowerCase()}) for Hivrido Agents. Hires: ${rol}.`,
     },
   },
 } as const;

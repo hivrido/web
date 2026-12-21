@@ -592,7 +592,6 @@
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--m1) 80%, transparent));
 }
-.ofx-moneda-emblema path + path { fill: var(--m4); stroke: none; opacity: 0.85; }
 .ofx-moneda-monto {
   display: flex;
   align-items: baseline;
@@ -702,3 +701,20 @@
   .ofx-mon-periodo button { padding: 8px 11px; letter-spacing: 0.1em; }
   .ofx-mon-regalo { margin-left: 4px; padding: 2px 6px; font-size: 0.5rem; }
 }
+/* Los fichajes se marcan varios: cada uno lleva su casilla. */
+.ofx-mon-ayuda { margin: -4px 0 2px; font-size: 0.78rem; color: var(--ofx-tenue); }
+.ofx-mon-roles button { display: inline-flex; align-items: center; gap: 7px; }
+.ofx-mon-tilde {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  transition: background 0.25s, border-color 0.25s;
+}
+.ofx-mon-roles button.is-activo .ofx-mon-tilde {
+  border-color: #fff;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c026d3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.2 4.2L19 7'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+/* La corona: rellena en el metal oscuro, con el filo claro del relieve. */
+.ofx-moneda-emblema { width: 38%; fill: var(--m4); stroke: color-mix(in srgb, var(--m1) 60%, transparent); stroke-width: 0.8; opacity: 0.88; }

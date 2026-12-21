@@ -1,22 +1,21 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { MESES_ANUAL, PLANES, ROLES, T, agentesDe, planCubre, usd, wa, whatsappNumber, type Lang } from "../../lib/oferta";
+import { MESES_ANUAL, PLANES, ROLES, T, agentesDe, lista, planCubre, usd, wa, whatsappNumber, type Lang, type Plan } from "../../lib/oferta";
 import "../../components/ui/boton-flujo.css";
 
 /**
  * Los planes del hero como monedas de metal —bronce, plata y oro— con el
- * emblema de la colmena en relieve. Arriba se elige el primer «fichaje» (el
- * puesto que se quiere cubrir) y el período; la moneda elegida gira y se
+ * corona en relieve. Arriba se marcan los «fichajes» (los puestos que se
+ * quieren cubrir, uno o varios) y el período; la moneda elegida gira y se
  * levanta, y abajo se lee qué trae y se contrata por WhatsApp con el plan, el
- * período y el fichaje ya escritos en el mensaje.
+ * período y los fichajes ya escritos en el mensaje.
  *
  * Precios, agentes y roles salen de PLANES y ROLES en app/lib/oferta.ts.
  */
 
-/* El emblema: un hexágono de colmena con un destello en el centro. */
-const HEX = "M12 1.6 21 6.8v10.4L12 22.4 3 17.2V6.8L12 1.6Z";
-const DESTELLO = "M12 6.2c.4 3.3 2.5 5.4 5.8 5.8-3.3.4-5.4 2.5-5.8 5.8-.4-3.3-2.5-5.4-5.8-5.8 3.3-.4 5.4-2.5 5.8-5.8Z";
+/* El emblema: la corona. */
+const CORONA = "M2 7.5l5.2 4.2L12 4l4.8 7.7L22 7.5l-2.3 12H4.3L2 7.5Z";
 
 function Check({ si }: { si: boolean }) {
   return (
@@ -31,34 +30,37 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
   const tp = t.planes;
   const [plan, setPlan] = useState(PLANES.findIndex((p) => p.destacado));
   const [anual, setAnual] = useState(false);
-  const [rol, setRol] = useState(0);
+  /* Los fichajes marcados, por índice en ROLES: siempre al menos uno. */
+  const [roles, setRoles] = useState<number[]>([0]);
 
   const p = PLANES[plan];
-  const r = ROLES[rol];
-  const cubre = planCubre(p, r);
-  const desde = PLANES.find((x) => planCubre(x, r));
+  const elegidos = roles.map((i) => ROLES[i]);
+  const cubreTodo = (x: Plan) => elegidos.every((r) => planCubre(x, r));
+  const faltan = elegidos.filter((r) => !planCubre(p, r));
+  const desde = PLANES.find(cubreTodo);
+  const nombres = elegidos.map((r) => r.nombre[lang]);
+  const alternar = (i: number) =>
+    setRoles((xs) => (xs.includes(i) ? (xs.length > 1 ? xs.filter((x) => x !== i) : xs) : [...xs, i].sort((a, b) => a - b)));
   const precio = anual ? p.mes * MESES_ANUAL : p.mes;
   const periodo = anual ? tp.periodos.anio : tp.periodos.mes;
-  const href = wa(whatsappNumber, t.msj.plan(p.nombre[lang], periodo, r.nombre[lang]));
+  const href = wa(whatsappNumber, t.msj.plan(p.nombre[lang], periodo, lista(nombres, lang)));
 
   return (
     <div className="ofx-mon">
       {/* El fichaje: el puesto que se quiere cubrir primero */}
       <div className="ofx-mon-fichaje">
         <p className="ofx-mon-rot" id="ofx-fichaje">{tp.fichaje}</p>
-        <div className="ofx-mon-roles" role="radiogroup" aria-labelledby="ofx-fichaje">
-          {ROLES.map((x, i) => (
-            <button
-              key={x.id}
-              type="button"
-              role="radio"
-              aria-checked={i === rol}
-              className={i === rol ? "is-activo" : ""}
-              onClick={() => setRol(i)}
-            >
-              {x.nombre[lang]}
-            </button>
-          ))}
+        <p className="ofx-mon-ayuda">{tp.fichajeAyuda}</p>
+        <div className="ofx-mon-roles" role="group" aria-labelledby="ofx-fichaje">
+          {ROLES.map((x, i) => {
+            const on = roles.includes(i);
+            return (
+              <button key={x.id} type="button" role="checkbox" aria-checked={on} className={on ? "is-activo" : ""} onClick={() => alternar(i)}>
+                <span className="ofx-mon-tilde" aria-hidden="true" />
+                {x.nombre[lang]}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -83,7 +85,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
               aria-checked={i === plan}
               data-lumen="off"
               aria-label={`${tp.plan(x.nombre[lang])}, ${usd(monto, lang)} ${anual ? tp.porAnio : tp.porMes}`}
-              className={`ofx-moneda is-${x.metal}${i === plan ? " is-activa" : ""}${planCubre(x, r) ? "" : " is-sin"}`}
+              className={`ofx-moneda is-${x.metal}${i === plan ? " is-activa" : ""}${cubreTodo(x) ? "" : " is-sin"}`}
               style={{ "--i": i } as CSSProperties}
               onClick={() => setPlan(i)}
             >
@@ -91,8 +93,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
               <span className="ofx-moneda-disco" key={`${i === plan}-${anual}`}>
                 <span className="ofx-moneda-cara">
                   <svg viewBox="0 0 24 24" className="ofx-moneda-emblema" aria-hidden="true">
-                    <path d={HEX} />
-                    <path d={DESTELLO} />
+                    <path d={CORONA} />
                   </svg>
                   <span className="ofx-moneda-monto"><small>USD</small>{monto.toLocaleString(lang === "es" ? "es-AR" : "en-US")}</span>
                 </span>
@@ -121,16 +122,16 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
           {ROLES.map((x) => {
             const si = planCubre(p, x);
             return (
-              <li key={x.id} className={`${si ? "" : "is-no"}${x.id === r.id ? " is-elegido" : ""}`}>
+              <li key={x.id} className={`${si ? "" : "is-no"}${elegidos.includes(x) ? " is-elegido" : ""}`}>
                 <Check si={si} />
                 {x.nombre[lang]}
               </li>
             );
           })}
         </ul>
-        {!cubre && desde ? <p className="ofx-mon-aviso">{tp.noCubre(r.nombre[lang], desde.nombre[lang])}</p> : null}
+        {faltan.length && desde ? <p className="ofx-mon-aviso">{tp.noCubre(faltan.map((r) => r.nombre[lang]), desde.nombre[lang])}</p> : null}
         {href ? (
-          <a className="boton-flujo ofx-mon-cta" href={href} target="_blank" rel="noopener noreferrer" data-medir="quote_click" data-medir-item={`plan:${p.id}:${anual ? "anual" : "mensual"}:${r.id}`}>
+          <a className="boton-flujo ofx-mon-cta" href={href} target="_blank" rel="noopener noreferrer" data-medir="quote_click" data-medir-item={`plan:${p.id}:${anual ? "anual" : "mensual"}:${elegidos.map((r) => r.id).join("+")}`}>
             {tp.cta(p.nombre[lang])}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M5 12h14M12 5l7 7-7 7" />
