@@ -431,6 +431,18 @@ const nextPaint = () =>
     addEventListener('keydown', dismiss, { once: true });
     // Las flechas y las marcas también mueven el anillo
     for (const b of [el.prev, el.next, $('ticks')]) b?.addEventListener('click', dismiss, { once: true });
+    // En celular vertical la pista va debajo de la ficha: justo encima del
+    // pie del HUD, que cambia de alto según el título de cada tarjeta.
+    const pie = $('hudFoot');
+    const vertical = matchMedia('(max-width: 1023px) and (min-height: 561px)');
+    const ubicar = () => {
+      el.hint.style.top = vertical.matches && pie
+        ? Math.round(pie.getBoundingClientRect().top - el.hint.offsetHeight - 14) + 'px'
+        : '';
+    };
+    if (pie) new ResizeObserver(ubicar).observe(pie);
+    vertical.addEventListener('change', ubicar);
+    ubicar();
   } else {
     el.hint.classList.add('gone');
   }
