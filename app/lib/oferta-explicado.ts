@@ -30,6 +30,8 @@ export type Conversacion = {
   publicado: L;
   /** El aviso que llega más tarde: un turno, una reserva, una visita. */
   aviso: L;
+  /** Lo que sigue al aviso, si lo hay: el cobro ya en marcha. */
+  cobro?: L;
 };
 
 /* ── La semana, antes y después ──────────────────────────────────────── */
@@ -60,6 +62,10 @@ const ESTETICA_CHAT: Conversacion = {
   aviso: {
     es: "Nueva clienta: Laura pidió turno para el miércoles 17 h. Ya está agendado y le mandamos el recordatorio.",
     en: "New client: Laura booked for Wednesday at 5 pm. It's on your calendar and we sent her a reminder.",
+  },
+  cobro: {
+    es: "Ya se le envió el link de pago y los datos para la transferencia. Te informo en cuanto confirme el pago.",
+    en: "We've sent her the payment link and the bank transfer details. I'll let you know as soon as she pays.",
   },
 };
 
@@ -404,7 +410,7 @@ export const TEXTOS_EXPLICADO = {
   es: {
     uso: {
       eyebrow: "Así se usa",
-      titulo: ["Le mandás un audio.", "Del resto nos ocupamos."],
+      titulo: ["Le mandás un audio.", "Del resto, despreocupate."],
       eje: "Es como tener una asistente: le mandás un audio por WhatsApp y ella diseña, publica, contesta, agenda y cobra. Vos solo decís «dale».",
       nota: "Los agentes de IA y el equipo de Hivrido hacen el trabajo; vos aprobás desde tu WhatsApp.",
       contacto: "Hivrido",
@@ -445,7 +451,7 @@ export const TEXTOS_EXPLICADO = {
   en: {
     uso: {
       eyebrow: "How it works for you",
-      titulo: ["Send a voice note.", "We'll handle the rest."],
+      titulo: ["Send a voice note.", "Don't worry about the rest."],
       eje: "It's like having an assistant: you send a voice note on WhatsApp and she designs, posts, replies, books and collects. All you say is “go ahead.”",
       nota: "Hivrido's AI agents and team do the work; you approve it from your WhatsApp.",
       contacto: "Hivrido",

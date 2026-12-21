@@ -4,7 +4,7 @@
  * «Así se usa»: una conversación de WhatsApp de ejemplo, hecha con HTML y CSS,
  * que se reproduce burbuja por burbuja al entrar en pantalla: el audio del
  * dueño, la pieza para aprobar, el «dale», la confirmación y, más tarde, el
- * aviso de un turno.
+ * aviso de un turno y, si la conversación lo trae, el cobro en marcha.
  *
  * Las burbujas son texto real dentro de un figure: el lector de pantalla las
  * lee en orden, y el figcaption aclara que es un ejemplo ilustrativo. Sin
@@ -94,6 +94,14 @@ export default function ChatDemo({ lang, chat, rubro }: { lang: Lang; chat: Conv
         {/* 5 · Más tarde, el aviso */}
         <p className="ofx-chat-sep" style={v({ "--d": 7.1 })}><span>{u.masTarde}</span></p>
         <div className="ofx-burbuja is-aviso" style={v({ "--d": 7.6 })}><p>{chat.aviso[lang]}</p></div>
+
+        {/* 6 · El cobro, ya en marcha */}
+        {chat.cobro ? (
+          <>
+            <div className="ofx-escribe" style={v({ "--d": 8.5 })} aria-hidden="true"><i /><i /><i /></div>
+            <div className="ofx-burbuja is-aviso is-cobro" style={v({ "--d": 9.4 })}><p>{chat.cobro[lang]}</p></div>
+          </>
+        ) : null}
       </div>
 
       <figcaption className="ofx-chat-pie">{u.caption}</figcaption>
