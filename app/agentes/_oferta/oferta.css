@@ -129,53 +129,6 @@
 
 /* ── Paquetes ── */
 .ofx-paquetes-bloque { margin-top: 80px; }
-.ofx-paquetes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.ofx-paquete {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 34px 28px 30px;
-  border: 1px solid var(--ofx-linea);
-  background: var(--bg);
-}
-.ofx-paquete.is-destacado {
-  border-color: rgba(167, 139, 250, 0.5);
-  background: linear-gradient(170deg, rgba(124, 58, 237, 0.18), var(--bg) 65%);
-  box-shadow: 0 0 60px -20px rgba(124, 58, 237, 0.65);
-}
-.ofx-etiqueta {
-  position: absolute;
-  top: -11px;
-  left: 28px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #f3dc9b, var(--ofx-oro));
-  font-family: var(--font-display);
-  font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #1a1206;
-}
-.ofx-paquete h4 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: #fff; }
-.ofx-precio { margin: 4px 0 0; color: var(--ofx-tenue); font-size: 0.9rem; }
-.ofx-precio b { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: #fff; }
-.ofx-instalacion {
-  margin: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--ofx-linea);
-  font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ofx-oro);
-}
-.ofx-incluye { margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--ofx-texto); }
-.ofx-ahorro { margin: 0; font-size: 0.85rem; line-height: 1.5; color: #c4b5fd; }
-.ofx-btn { margin-top: auto; align-self: flex-start; }
-.ofx-paquete .ofx-btn, .ofx-card .ofx-btn { margin-top: auto; }
-.ofx .dw-hero-btn.ofx-btn { min-height: 48px; padding: 14px 28px; }
 
 /* ── Servicios y productos ── */
 .ofx-grilla {
@@ -364,13 +317,11 @@
 
 /* ── Responsive ── */
 @media (max-width: 1024px) {
-  .ofx-paquetes { grid-template-columns: repeat(2, 1fr); }
   .ofx-confianza { grid-template-columns: repeat(2, 1fr); }
   .ofx-rubro-dos { grid-template-columns: 1fr; gap: 40px; }
 }
 @media (max-width: 768px) {
   .ofx-sec { padding: 84px 0; }
-  .ofx-paquetes { grid-template-columns: 1fr; }
   .ofx-tabs-lista { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding: 0 20px 4px; scrollbar-width: none; }
   .ofx-tabs-lista::-webkit-scrollbar { display: none; }
   .ofx-tabs-lista button { flex: none; }
@@ -466,3 +417,44 @@
 /* El título de «Cómo funciona» es más largo que GROW DIGITAL: un punto más
    chico y repartido parejo entre las líneas. */
 .ofx-cap .gd-titulo { font-size: clamp(2.2rem, 4.2vw, 3.6rem); text-wrap: balance; }
+
+/* ── Paquetes, servicios y productos: piezas 3D (PiezasOferta.tsx) ──
+   El cuerpo es el de servicios-vivos.css; acá, el precio con su «/ mes»,
+   la etiqueta dorada y cómo se apaga lo que todavía no está. */
+.ofx .ofx-pz-lista { margin-top: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ofx-pz { min-height: 340px; }
+.ofx-pz .svx-titulo { padding-top: 30px; font-size: clamp(1.15rem, 1.6vw, 1.4rem); }
+.ofx-pz-precio { display: grid; justify-items: end; gap: 2px; min-width: 0; }
+.ofx-pz-precio small { font-size: 0.78rem; color: var(--ofx-tenue); transform: translateZ(10px); }
+.ofx-pz .svx-num.ofx-pz-etiqueta {
+  color: #1a1206;
+  border: 0;
+  background: linear-gradient(135deg, #f4dc9b, var(--ofx-oro) 55%, #c9a84c);
+  box-shadow: 0 0 22px -4px rgba(232, 201, 122, 0.7);
+}
+/* El destacado: el haz del borde pasa a oro y la pieza respira más luz. */
+.ofx-pz.is-destacado { --svx-v: #b8860b; --svx-m: #e8c97a; }
+.ofx-pz.is-destacado .svx-cifra { filter: drop-shadow(0 1px 0 #8a6a1c) drop-shadow(0 2px 0 #5e4512) drop-shadow(0 10px 18px rgba(232, 201, 122, 0.45)); }
+.ofx-pz.is-pronto .svx-titulo,
+.ofx-pz.is-pronto .svx-desc { opacity: 0.72; }
+.ofx-pz.is-pronto .svx-num.ofx-pz-etiqueta { background: transparent; color: var(--ofx-oro); border: 1px solid rgba(232, 201, 122, 0.5); box-shadow: none; }
+.ofx-pz .svx-num { white-space: nowrap; flex-shrink: 0; }
+.ofx-pz-precio .svx-cifra { white-space: nowrap; }
+.ofx-pz-cinta {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  z-index: 2;
+  padding: 6px 16px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1a1206;
+  background: linear-gradient(135deg, #f4dc9b, var(--ofx-oro) 55%, #c9a84c);
+  box-shadow: 0 0 24px -4px rgba(232, 201, 122, 0.75), 0 2px 0 #8a6a1c;
+  transform: translateX(-50%) translateZ(60px);
+}

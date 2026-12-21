@@ -16,6 +16,7 @@ import Hive from "../../components/immersive/Hive";
 import Pestanas from "./Pestanas";
 import DemoAgentes from "./DemoAgentes";
 import FichasAgentes from "./FichasAgentes";
+import PiezasOferta, { type PiezaOferta } from "./PiezasOferta";
 import ColmenaViva from "./ColmenaViva";
 import ObservaDemo from "../../diseno-web/ObservaDemo";
 import CapituloHome from "../../components/sections/CapituloHome";
@@ -183,98 +184,78 @@ function Agentes({ lang, t }: P) {
   );
 }
 
+/* Paquetes, servicios y productos: piezas 3D de la casa (PiezasOferta), de
+   la misma familia que las fichas de las áreas. */
 function Paquetes({ lang, t, recomendado }: P & { recomendado?: string }) {
+  const items: PiezaOferta[] = PAQUETES.map((p) => {
+    const esReco = recomendado ? p.id === recomendado : !!p.destacado;
+    const etiqueta = recomendado ? (esReco ? t.recomendado : undefined) : p.destacado ? t.masElegido : undefined;
+    const ah = ahorro(p);
+    const href = p.status === "disponible" ? wa(whatsappNumber, t.msj.paquete(p.nombre[lang])) : null;
+    const tags = [p.instalacion ? `${t.instalacion}: ${usd(p.instalacion, lang)}` : t.sinInstalacion];
+    if (ah) tags.push(t.ahorras(usd(ah.mes, lang), ah.instalacion ? usd(ah.instalacion, lang) : ""));
+    return {
+      id: p.id,
+      titulo: p.nombre[lang],
+      texto: p.incluye[lang],
+      cifra: usd(p.mes, lang),
+      cifraSub: t.porMes,
+      etiqueta: p.status === "proximamente" ? t.fichas.pronto : etiqueta,
+      tags,
+      destacado: esReco,
+      pronto: p.status === "proximamente",
+      cta: href ? { href, label: t.contratar, medir: "quote_click", item: `paquete:${p.id}` } : null,
+    };
+  });
   return (
     <div className="ofx-paquetes-bloque" data-precios>
       <h3 className="ofx-sub">{t.paquetesTitulo}</h3>
-      <div className="ofx-paquetes">
-        {PAQUETES.map((p) => {
-          const esReco = recomendado ? p.id === recomendado : !!p.destacado;
-          const etiqueta = recomendado ? (esReco ? t.recomendado : null) : p.destacado ? t.masElegido : null;
-          const ah = ahorro(p);
-          const href = p.status === "disponible" ? wa(whatsappNumber, t.msj.paquete(p.nombre[lang])) : null;
-          return (
-            <article key={p.id} className={`ofx-paquete${esReco ? " is-destacado" : ""}`}>
-              {etiqueta ? <span className="ofx-etiqueta">{etiqueta}</span> : null}
-              <h4>{p.nombre[lang]}<Pronto status={p.status} t={t} /></h4>
-              <p className="ofx-precio">
-                <b>{usd(p.mes, lang)}</b> <span>{t.porMes}</span>
-              </p>
-              <p className="ofx-instalacion">
-                {p.instalacion ? `${t.instalacion}: ${usd(p.instalacion, lang)}` : t.sinInstalacion}
-              </p>
-              <p className="ofx-incluye">{p.incluye[lang]}</p>
-              {ah ? (
-                <p className="ofx-ahorro">
-                  {t.ahorras(usd(ah.mes, lang), ah.instalacion ? usd(ah.instalacion, lang) : "")}
-                </p>
-              ) : null}
-              <BotonWa
-                href={href}
-                className={esReco ? "dw-hero-btn ofx-btn" : "dw-hero-link ofx-btn"}
-                medida="quote_click"
-                nombre={`paquete:${p.id}`}
-              >
-                {t.contratar}
-              </BotonWa>
-            </article>
-          );
-        })}
-      </div>
+      <PiezasOferta items={items} />
     </div>
   );
 }
 
 function Servicios({ lang, t }: P) {
+  const items: PiezaOferta[] = SERVICIOS.map((s) => {
+    const href = s.status === "disponible" ? wa(whatsappNumber, t.msj.servicio(s.nombre[lang])) : null;
+    return {
+      id: s.id,
+      titulo: s.nombre[lang],
+      texto: s.incluye[lang],
+      etiqueta: s.status === "proximamente" ? t.fichas.pronto : undefined,
+      tags: [t.aCotizar],
+      pronto: s.status === "proximamente",
+      cta: href ? { href, label: t.pedirCotizacion, medir: "quote_click", item: `servicio:${s.id}` } : null,
+    };
+  });
   return (
     <>
       <p className="ofx-intro">{t.serviciosTexto}</p>
-      <ul className="ofx-grilla">
-        {SERVICIOS.map((s) => (
-          <li key={s.id} className="ofx-card">
-            <h4>{s.nombre[lang]}<Pronto status={s.status} t={t} /></h4>
-            <p>{s.incluye[lang]}</p>
-            <p className="ofx-card-precio">{t.aCotizar}</p>
-            {s.status === "disponible" ? (
-              <BotonWa
-                href={wa(whatsappNumber, t.msj.servicio(s.nombre[lang]))}
-                className="dw-hero-link ofx-btn"
-                medida="quote_click"
-                nombre={`servicio:${s.id}`}
-              >
-                {t.pedirCotizacion}
-              </BotonWa>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <PiezasOferta items={items} />
     </>
   );
 }
 
 function Productos({ lang, t }: P) {
+  const items: PiezaOferta[] = PRODUCTOS.map((p) => {
+    const href = p.status === "disponible" ? wa(whatsappNumber, t.msj.producto(p.nombre[lang])) : null;
+    return {
+      id: p.id,
+      titulo: p.nombre[lang],
+      texto: p.texto[lang],
+      cifra: p.precio != null ? usd(p.precio, lang) : undefined,
+      etiqueta: p.status === "proximamente" ? t.fichas.pronto : undefined,
+      tags: p.precio != null || p.status === "proximamente" ? undefined : [t.consultar],
+      pronto: p.status === "proximamente",
+      cta: href
+        ? { href, label: p.precio != null ? t.contratar : t.consultar, medir: "quote_click", item: `producto:${p.id}` }
+        : null,
+    };
+  });
   return (
     <>
       <p className="ofx-intro">{t.productosTexto}</p>
-      <ul className="ofx-grilla">
-        {PRODUCTOS.map((p) => (
-          <li key={p.id} className={`ofx-card${p.status === "proximamente" ? " is-pronto" : ""}`}>
-            <h4>{p.nombre[lang]}<Pronto status={p.status} t={t} /></h4>
-            <p>{p.texto[lang]}</p>
-            <p className="ofx-card-precio">{p.precio != null ? usd(p.precio, lang) : t.consultar}</p>
-            {p.status === "disponible" ? (
-              <BotonWa
-                href={wa(whatsappNumber, t.msj.producto(p.nombre[lang]))}
-                className="dw-hero-link ofx-btn"
-                medida="quote_click"
-                nombre={`producto:${p.id}`}
-              >
-                {p.precio != null ? t.contratar : t.consultar}
-              </BotonWa>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <PiezasOferta items={items} />
     </>
   );
 }
