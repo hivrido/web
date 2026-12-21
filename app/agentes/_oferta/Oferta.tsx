@@ -19,7 +19,7 @@ import Universo from "./Universo";
 import { AsiSeUsa, CuentaTiempo, Semana } from "./Explicado";
 import { EXPLICADO_GENERAL, explicadoDe } from "../../lib/oferta-explicado";
 import FichasAgentes from "./FichasAgentes";
-import MonedasPlanes from "./MonedasPlanes";
+import ArmaColmena from "./ArmaColmena";
 import PiezasOferta, { type PiezaOferta } from "./PiezasOferta";
 import type { TipoFondo } from "../../components/ui/FondoFicha";
 import ColmenaViva from "./ColmenaViva";
@@ -78,7 +78,7 @@ function BotonWa({
 
 /* ── Hero ── */
 
-function Hero({ lang, t, titulo, texto, otra }: P & { titulo: string; texto: string; otra: string }) {
+function Hero({ lang, t, titulo, texto, otra, pagina }: P & { titulo: string; texto: string; otra: string; pagina?: string }) {
   const demo = wa(demoWhatsappNumber, t.msj.demo);
   const agendar = wa(whatsappNumber, t.msj.agendar);
   return (
@@ -107,8 +107,8 @@ function Hero({ lang, t, titulo, texto, otra }: P & { titulo: string; texto: str
               {t.prueba.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
-          {/* Los planes, en monedas: el fichaje, el período y el precio */}
-          <MonedasPlanes lang={lang} />
+          {/* El celular que arma la colmena del negocio y la manda por WhatsApp */}
+          <ArmaColmena lang={lang} pagina={pagina} />
         </div>
       </div>
     </section>
@@ -481,6 +481,7 @@ export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
         titulo={rubro.titulo[lang]}
         texto={rubro.subtitulo[lang]}
         otra={`${RUTA[lang === "es" ? "en" : "es"]}/${rubro.slug}/`}
+        pagina={rubro.slug}
       />
       <AsiSeUsa lang={lang} datos={explicado} rubro={rubro.slug} />
       <Semana lang={lang} datos={explicado} rubro={rubro.slug} />

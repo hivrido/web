@@ -315,13 +315,13 @@ export function ahorro(p: Paquete): { mes: number; instalacion: number } | null 
   return mes > 0 || instalacion > 0 ? { mes: Math.max(0, mes), instalacion: Math.max(0, instalacion) } : null;
 }
 
-/* ── Planes de agentes (las monedas del hero) ──────────────────────────────
+/* ── Planes de agentes (las monedas de «Armá tu colmena») ──────────────────
    Cuatro planes por cantidad de agentes: 19, 29, 99 y 199 USD por mes, los
    únicos precios que se ven de entrada (el uso se cobra aparte y no se
    anuncia acá). El anual son diez meses —dos de regalo— y se muestra como
-   precio por mes, para que nunca aparezca un número mayor. `agentes` son ids de AREAS; "todos" incluye también los que se
-   sumen. Los roles («fichajes») son la forma comercial de nombrar a los
-   agentes: cada uno agrupa los ids que hacen ese trabajo. */
+   precio por mes, para que nunca aparezca un número mayor. `agentes` son ids
+   de AREAS; "todos" incluye también los que se sumen. El plan Gratis no está
+   acá: vive con el cuestionario (app/lib/arma-colmena.ts). */
 
 export type Metal = "plata" | "oro" | "diamante" | "black";
 export type Plan = { id: string; metal: Metal; nombre: L; texto: L; mes: number; agentes: string[] | "todos"; destacado?: boolean };
@@ -370,35 +370,6 @@ export const PLANES: Plan[] = [
     agentes: "todos",
   },
 ];
-
-export type Rol = { id: string; nombre: L; agentes: string[] };
-
-export const ROLES: Rol[] = [
-  { id: "recepcionista", nombre: { es: "Recepcionista", en: "Receptionist" }, agentes: ["recepcion"] },
-  { id: "secretario", nombre: { es: "Secretario", en: "Assistant" }, agentes: ["correo"] },
-  { id: "community", nombre: { es: "Community manager", en: "Community manager" }, agentes: ["comunidad"] },
-  { id: "publicista", nombre: { es: "Publicista", en: "Ad specialist" }, agentes: ["pauta"] },
-  { id: "administrativo", nombre: { es: "Administrativo", en: "Back office" }, agentes: ["documentos"] },
-  { id: "cobranza", nombre: { es: "Seguimiento y cobranza", en: "Follow-up & collections" }, agentes: ["seguimiento", "cobranzas"] },
-  { id: "agenda", nombre: { es: "Agenda y citas", en: "Bookings & appointments" }, agentes: ["agenda"] },
-];
-
-/** «A, B y C» / «A, B and C». */
-export function lista(xs: string[], lang: Lang): string {
-  if (xs.length < 2) return xs.join("");
-  return `${xs.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${xs[xs.length - 1]}`;
-}
-
-/** Cuántos agentes trae un plan: con "todos", los de AREAS. */
-export function agentesDe(p: Plan): number {
-  return p.agentes === "todos" ? AREAS.reduce((n, a) => n + a.agentes.length, 0) : p.agentes.length;
-}
-
-/** Si el plan trae todo lo que hace ese rol. */
-export function planCubre(p: Plan, r: Rol): boolean {
-  const lista = p.agentes;
-  return lista === "todos" || r.agentes.every((id) => lista.includes(id));
-}
 
 /* ── Servicios del equipo Hivrido (a cotizar) ──────────────────────────── */
 
@@ -1007,25 +978,13 @@ export const T = {
       },
     },
     planes: {
-      titulo: "Elegí tu plan",
-      fichaje: "Elegí tus fichajes",
-      fichajeAyuda: "Marcá los puestos que querés cubrir.",
-      fuera: (p: string) => `no entra en el plan ${p}`,
-      leyenda: "Atenuado: no entra en el plan elegido.",
       periodos: { mes: "Mensual", anio: "Anual" },
       regalo: "2 meses gratis",
       porMes: "/ mes",
-      porAnio: "/ año",
       facturado: "Facturado anual · 2 meses gratis",
-      agentes: (n: number) => `${n} agentes`,
-      todos: "Todos los agentes",
-      incluye: "Fichajes incluidos",
-      masElegido: "Más elegido",
       todosIncluyen: "Todos los planes incluyen",
       limites: ["Avisos por WhatsApp"],
       herramientas: "Trabajamos con las mejores herramientas de IA del mercado, elegidas para cada tarea. Vos no tenés que contratar ni aprender ninguna.",
-      noCubre: (r: string[], p: string) => `${lista(r, "es")} ${r.length > 1 ? "entran" : "entra"} desde el plan ${p}.`,
-      cta: (p: string) => `Quiero el plan ${p}`,
       plan: (n: string) => `Plan ${n}`,
     },
     fichas: {
@@ -1152,7 +1111,6 @@ export const T = {
       rubro: (n: string) => `Hola Hivrido! Quiero un equipo de agentes para ${n.toLowerCase()}.`,
       fundador: "Hola Hivrido! Quiero ser cliente fundador de los Agentes Hivrido.",
       area: (n: string) => `Hola Hivrido! Quiero contratar agentes de ${n.toLowerCase()}.`,
-      plan: (p: string, periodo: string, rol: string) => `Hola Hivrido! Quiero el plan ${p} (${periodo.toLowerCase()}) de los Agentes Hivrido. Fichajes: ${rol}.`,
     },
   },
   en: {
@@ -1208,25 +1166,13 @@ export const T = {
       },
     },
     planes: {
-      titulo: "Pick your plan",
-      fichaje: "Pick your hires",
-      fichajeAyuda: "Check the roles you want covered.",
-      fuera: (p: string) => `not in the ${p} plan`,
-      leyenda: "Dimmed: not in the selected plan.",
       periodos: { mes: "Monthly", anio: "Yearly" },
       regalo: "2 months free",
       porMes: "/ mo",
-      porAnio: "/ yr",
       facturado: "Billed yearly · 2 months free",
-      agentes: (n: number) => `${n} agents`,
-      todos: "Every agent",
-      incluye: "Hires included",
-      masElegido: "Most popular",
       todosIncluyen: "Every plan includes",
       limites: ["WhatsApp alerts"],
       herramientas: "We work with the best AI tools on the market, chosen for each task. You don't need to subscribe to or learn any of them.",
-      noCubre: (r: string[], p: string) => `${lista(r, "en")} ${r.length > 1 ? "come" : "comes"} with the ${p} plan and up.`,
-      cta: (p: string) => `I want the ${p} plan`,
       plan: (n: string) => `${n} plan`,
     },
     fichas: {
@@ -1352,7 +1298,6 @@ export const T = {
       rubro: (n: string) => `Hi Hivrido! I'd like an agent team for ${n.toLowerCase()}.`,
       fundador: "Hi Hivrido! I'd like to be a founding client of Hivrido Agents.",
       area: (n: string) => `Hi Hivrido! I'd like to hire ${n.toLowerCase()} agents.`,
-      plan: (p: string, periodo: string, rol: string) => `Hi Hivrido! I'd like the ${p} plan (${periodo.toLowerCase()}) for Hivrido Agents. Hires: ${rol}.`,
     },
   },
 } as const;

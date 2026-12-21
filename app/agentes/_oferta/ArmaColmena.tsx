@@ -1,0 +1,744 @@
+"use client";
+
+/**
+ * «Armá tu colmena»: el celular del hero de Agentes. Es un cuestionario por
+ * pantallas —rubro, las preguntas de ese rubro, las universales— que termina
+ * en la colmena armada para ese negocio, la elección del plan y los datos para
+ * mandarla por WhatsApp.
+ *
+ * - Las preguntas de una sola respuesta avanzan solas al contestarlas.
+ * - El plan va al final. Gratis apaga la colmena salvo el agente básico, y
+ *   se ve: los hexágonos se apagan uno por uno. Cualquier plan pago la deja
+ *   entera y suma la revisión con un experto.
+ * - El mensaje de WhatsApp lleva todo: datos, respuestas, agentes y plan.
+ *
+ * Preguntas, agentes, el motor y los textos viven en app/lib/arma-colmena.ts;
+ * los planes pagos y sus precios, en PLANES (app/lib/oferta.ts).
+ */
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  AUTONOMIA,
+  DIRECTOR,
+  INICIAL_POR_PAGINA,
+  PLAN_GRATIS,
+  RUBROS_HB,
+  TEXTOS_HB,
+  UNIVERSALES,
+  componerColmena,
+  mensajeColmena,
+  planRecomendado,
+  preguntasDe,
+  respondida,
+  rubroHB,
+  type AgenteHB,
+  type Datos,
+  type PreguntaHB,
+  type Respuestas,
+} from "../../lib/arma-colmena";
+import { MESES_ANUAL, PLANES, T, usd, wa, whatsappNumber, type Lang } from "../../lib/oferta";
+import { medir } from "../../lib/medir";
+import "../../components/ui/boton-flujo.css";
+import "./arma-colmena.css";
+
+type Pantalla =
+  | { id: "intro" }
+  | { id: "rubro" }
+  | { id: "preguntas"; qs: PreguntaHB[]; ultima: boolean }
+  | { id: "colmena" }
+  | { id: "plan" }
+  | { id: "datos" }
+  | { id: "listo" };
+
+/* Las cuatro etapas de la barra de progreso. */
+const ETAPA: Record<Pantalla["id"], number> = { intro: 0, rubro: 0, preguntas: 0, colmena: 1, plan: 2, datos: 3, listo: 3 };
+
+/** Lo que tarda en avanzar sola una pregunta de una respuesta: se llega a ver la marca. */
+const AUTO_MS = 320;
+
+const CORONA = "M2 7.5l5.2 4.2L12 4l4.8 7.7L22 7.5l-2.3 12H4.3L2 7.5Z";
+const HEXAGONO = "M7 3h10l5 9-5 9H7l-5-9 5-9Z";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const Flecha = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M5 12h14M12 5l7 7-7 7" />
+  </svg>
+);
+
+const valor = (v: Respuestas[string] | undefined) => (Array.isArray(v) ? v : v ? [v] : []);
+
+/** Las flechas recorren las opciones de un grupo (sin elegir: elegir avanza solo). */
+function flechas(e: KeyboardEvent<HTMLElement>) {
+  const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+  if (!d) return;
+  const bs = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"]')];
+  const i = bs.indexOf(document.activeElement as HTMLElement);
+  if (i < 0) return;
+  e.preventDefault();
+  bs[(i + d + bs.length) % bs.length].focus();
+}
+
+export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: string }) {
+  const tx = TEXTOS_HB[lang];
+  const tp = T[lang].planes;
+  const inicial = pagina ? INICIAL_POR_PAGINA[pagina] : undefined;
+
+  const [rubroId, setRubroId] = useState<string | null>(inicial?.rubro ?? null);
+  const [resp, setResp] = useState<Respuestas>(inicial?.resp ?? {});
+  const [paso, setPaso] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [planId, setPlanId] = useState<string | null>(null);
+  const [anual, setAnual] = useState(false);
+  const [datos, setDatos] = useState<Datos>({ nombre: "", negocio: "", email: "" });
+  const [intento, setIntento] = useState(false);
+
+  const timer = useRef<number | undefined>(undefined);
+  const movido = useRef(false);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const enviar = useRef<HTMLAnchorElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  const cuerpo = useRef<HTMLDivElement>(null);
+  const tarjetaPlan = useRef<HTMLDivElement>(null);
+
+  const rubro = rubroHB(rubroId);
+  const pantallas = useMemo<Pantalla[]>(() => {
+    const grupos = rubro ? preguntasDe(rubro) : [];
+    return [
+      { id: "intro" },
+      { id: "rubro" },
+      ...grupos.map((qs, i): Pantalla => ({ id: "preguntas", qs, ultima: i === grupos.length - 1 })),
+      { id: "colmena" },
+      { id: "plan" },
+      { id: "datos" },
+      { id: "listo" },
+    ];
+  }, [rubro]);
+  const pant = pantallas[Math.min(paso, pantallas.length - 1)];
+  const colmena = useMemo(() => (rubro ? componerColmena(rubro, resp) : []), [rubro, resp]);
+  const basico = colmena.find((a) => a.basico) ?? colmena[0];
+
+  /* El plan: el que se eligió o, mientras tanto, el que conviene. */
+  const recomendado = planRecomendado(resp);
+  const elegido = planId ?? recomendado;
+  const gratis = elegido === PLAN_GRATIS.id;
+  const plan = gratis ? null : (PLANES.find((p) => p.id === elegido) ?? null);
+  const planRec = PLANES.find((p) => p.id === recomendado) ?? PLANES[0];
+  const mesDe = (mes: number) => (anual ? Math.round((mes * MESES_ANUAL) / 12) : mes);
+  const precioDe = (mes: number) => `${usd(mesDe(mes), lang)} ${tp.porMes}`;
+
+  /* Los datos */
+  const nombreOk = datos.nombre.trim().length >= 2;
+  const emailOk = !datos.email.trim() || EMAIL.test(datos.email.trim());
+  const href =
+    rubro && nombreOk && emailOk
+      ? wa(
+          whatsappNumber,
+          mensajeColmena(lang, {
+            rubro,
+            resp,
+            colmena,
+            plan: plan ? { nombre: plan.nombre[lang], precio: precioDe(plan.mes) } : null,
+            anual,
+            datos,
+          }),
+        )
+      : null;
+
+  /* Al cambiar de pantalla, el foco va al título (solo si la persona ya tocó algo). */
+  useEffect(() => {
+    if (movido.current) titulo.current?.focus({ preventScroll: true });
+  }, [paso]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /* Mientras el celular está en pantalla, el botón flotante de WhatsApp del
+     sitio se esconde (en angostas tapaba el botón de abajo): este celular ya
+     termina en WhatsApp. */
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const html = document.documentElement;
+    const io = new IntersectionObserver(([e]) => html.classList.toggle("ac-en-pantalla", e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      html.classList.remove("ac-en-pantalla");
+    };
+  }, []);
+
+  const ir = (n: number, d: 1 | -1) => {
+    window.clearTimeout(timer.current);
+    movido.current = true;
+    setDir(d);
+    setPaso(n);
+  };
+  const atras = () => ir(paso - 1, -1);
+
+  /** Avanza y mide lo que hay que medir al salir de cada pantalla. */
+  const avanzar = (desde: Pantalla = pant, n = paso) => {
+    if (desde.id === "preguntas" && desde.ultima && rubro) medir("colmena_resultado", { rubro: rubro.id });
+    if (desde.id === "plan") medir("colmena_plan", { plan: elegido, periodo: anual ? "anual" : "mensual" });
+    ir(n + 1, 1);
+  };
+  const avanzarLuego = (desde: Pantalla, n: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => avanzar(desde, n), AUTO_MS);
+  };
+
+  const empezar = () => {
+    medir("colmena_inicio", { rubro: rubroId ?? "sin_rubro" });
+    /* En la página de un rubro, el rubro ya está elegido: se salta. */
+    ir(inicial && rubroId === inicial.rubro ? 2 : 1, 1);
+  };
+
+  const elegirRubro = (id: string) => {
+    if (id !== rubroId) {
+      setRubroId(id);
+      /* Las respuestas del rubro anterior no sirven; las universales sí. */
+      setResp((r) => {
+        const quedan = Object.fromEntries(Object.entries(r).filter(([k]) => UNIVERSALES.has(k)));
+        return inicial?.rubro === id ? { ...quedan, ...inicial.resp } : quedan;
+      });
+      setPlanId(null);
+    }
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => ir(2, 1), AUTO_MS);
+  };
+
+  const responder = (q: PreguntaHB, id: string, qs: PreguntaHB[]) => {
+    if (q.tipo === "varias") {
+      setResp((r) => {
+        const v = valor(r[q.id]);
+        return { ...r, [q.id]: v.includes(id) ? v.filter((x) => x !== id) : [...v, id] };
+      });
+      return;
+    }
+    const nuevo = { ...resp, [q.id]: id };
+    setResp(nuevo);
+    if (qs.every((x) => x.tipo === "una" && respondida(x, nuevo[x.id]))) avanzarLuego(pant, paso);
+  };
+
+  /* Al elegir un plan, la tarjeta de abajo —el aviso de Gratis y el botón para
+     subir— entra en la pantalla del celular sin mover la página. */
+  const elegirPlan = (id: string) => {
+    setPlanId(id);
+    requestAnimationFrame(() => {
+      const c = cuerpo.current;
+      const t = tarjetaPlan.current;
+      if (!c || !t) return;
+      const falta = t.offsetTop + t.offsetHeight + 16 - (c.scrollTop + c.clientHeight);
+      if (falta > 0) c.scrollTo({ top: c.scrollTop + falta, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
+
+  const otraVez = () => {
+    setRubroId(null);
+    setResp({});
+    setPlanId(null);
+    setIntento(false);
+    ir(1, -1);
+  };
+
+  /* Envío: si falta algo, se marca; si está todo, se abre WhatsApp. */
+  const alEnviar = (e: MouseEvent<HTMLAnchorElement>) => {
+    /* La campaña de origen, como en el resto de los enlaces de la página (Medicion.tsx). */
+    const q = new URLSearchParams(location.search);
+    const fuente = [q.get("utm_source"), q.get("utm_campaign")].filter(Boolean).join(" / ");
+    if (fuente) {
+      const url = new URL(e.currentTarget.href);
+      url.searchParams.set("text", `${url.searchParams.get("text") ?? ""}\n[${fuente}]`);
+      e.currentTarget.href = url.toString();
+    }
+    window.setTimeout(() => ir(pantallas.length - 1, 1), 60);
+  };
+  const marcarErrores = () => {
+    setIntento(true);
+    document.getElementById(!nombreOk ? "ac-nombre" : "ac-email")?.focus();
+  };
+  /* Enter en un campo: lo mismo que el botón. */
+  const confirmar = () => (href ? enviar.current?.click() : marcarErrores());
+
+  /* La barra: cuatro tramos; el primero se llena pregunta a pregunta. */
+  const etapa = ETAPA[pant.id];
+  /* Sin rubro todavía, la cuenta se estima con el primero: no salta de 4 a 10. */
+  const tramosNegocio = 1 + preguntasDe(rubro ?? RUBROS_HB[0]).length;
+  const llenado = (i: number) => (i < etapa ? 1 : i > etapa ? 0 : i === 0 ? Math.min(1, paso / tramosNegocio) : 1);
+  const total = tramosNegocio + 3;
+
+  /* El botón de abajo de cada pantalla */
+  const listaPantalla = pant.id === "preguntas" && pant.qs.every((q) => respondida(q, resp[q.id]));
+  let pie: React.ReactNode = null;
+  if (pant.id === "rubro") {
+    pie = (
+      <button type="button" className="boton-flujo ac-cta" disabled={!rubro} onClick={() => ir(2, 1)}>
+        {tx.continuar} <Flecha />
+      </button>
+    );
+  } else if (pant.id === "preguntas") {
+    pie = (
+      <button type="button" className="boton-flujo ac-cta" disabled={!listaPantalla} onClick={() => avanzar()}>
+        {pant.ultima ? tx.verColmena : tx.continuar} <Flecha />
+      </button>
+    );
+  } else if (pant.id === "colmena") {
+    pie = (
+      <button type="button" className="boton-flujo ac-cta" onClick={() => avanzar()}>
+        {tx.activar} <Flecha />
+      </button>
+    );
+  } else if (pant.id === "plan") {
+    pie = (
+      <button type="button" className="boton-flujo ac-cta" onClick={() => avanzar()}>
+        {tx.continuar} <Flecha />
+      </button>
+    );
+  } else if (pant.id === "datos") {
+    pie = href ? (
+      <a
+        ref={enviar}
+        className="boton-flujo ac-cta is-wa"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-medir="lead_colmena"
+        data-medir-item={`${rubro?.id}:${elegido}:${anual ? "anual" : "mensual"}`}
+        onClick={alEnviar}
+      >
+        {tx.enviar} <Flecha />
+      </a>
+    ) : (
+      <button type="button" className="boton-flujo ac-cta is-wa" onClick={marcarErrores}>
+        {tx.enviar} <Flecha />
+      </button>
+    );
+  }
+
+  return (
+    <div className="ac" role="region" aria-label={tx.rotulo} ref={caja}>
+      <div className="ac-pant">
+        {pant.id !== "intro" && pant.id !== "listo" ? (
+          <div className="ac-cab">
+            <button type="button" className="ac-atras" onClick={atras} aria-label={tx.volver}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+            </button>
+            <div className="ac-progreso">
+              <div className="ac-progreso-tx">
+                <span>{tx.etapas[etapa]}</span>
+                <span aria-hidden="true">{Math.min(paso, total)}/{total}</span>
+              </div>
+              <div
+                className="ac-tramos"
+                role="progressbar"
+                aria-label={tx.paso(Math.min(paso, total), total)}
+                aria-valuemin={1}
+                aria-valuemax={total}
+                aria-valuenow={Math.min(paso, total)}
+              >
+                {tx.etapas.map((x, i) => (
+                  <i key={x} style={{ "--p": llenado(i) } as CSSProperties} />
+                ))}
+              </div>
+            </div>
+            <span className="ac-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d={HEXAGONO} /></svg>
+            </span>
+          </div>
+        ) : null}
+
+        <div className={`ac-cuerpo is-${pant.id}`} key={paso} data-dir={dir} data-lenis-prevent ref={cuerpo}>
+          {pant.id === "intro" ? (
+            <div className="ac-intro">
+              <div className="ac-intro-hex" aria-hidden="true">
+                {[0, ...ANGULOS].map((g, i) => (
+                  <i key={i} style={{ "--i": i, "--x": i ? Math.cos((g * Math.PI) / 180) : 0, "--y": i ? Math.sin((g * Math.PI) / 180) : 0 } as CSSProperties} />
+                ))}
+              </div>
+              <p className="ac-eyebrow">{tx.introEyebrow}</p>
+              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.introTitulo}</h3>
+              <p className="ac-texto">{tx.introTexto}</p>
+              <ul className="ac-puntos">
+                {tx.introPuntos.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+              <button type="button" className="boton-flujo ac-cta" onClick={empezar}>
+                {tx.empezar} <Flecha />
+              </button>
+              <p className="ac-intro-planes">{tx.introPlanes}</p>
+            </div>
+          ) : null}
+
+          {pant.id === "rubro" ? (
+            <>
+              <h3 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-rubro">{tx.rubroTitulo}</h3>
+              <div className="ac-rubros" role="radiogroup" aria-labelledby="ac-q-rubro" onKeyDown={flechas}>
+                {RUBROS_HB.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={r.id === rubroId}
+                    className={`ac-rubro${r.id === rubroId ? " is-on" : ""}`}
+                    onClick={() => elegirRubro(r.id)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={r.icono} /></svg>
+                    <span>{r.nombre[lang]}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+
+          {pant.id === "preguntas"
+            ? pant.qs.map((q, n) => (
+                <Pregunta
+                  key={q.id}
+                  q={q}
+                  lang={lang}
+                  valor={resp[q.id]}
+                  titulo={n === 0 ? titulo : undefined}
+                  varias={tx.varias}
+                  onElegir={(id) => responder(q, id, pant.qs)}
+                  onTexto={(v) => setResp((r) => ({ ...r, [q.id]: v }))}
+                  onListo={() => listaPantalla && avanzar()}
+                />
+              ))
+            : null}
+
+          {pant.id === "colmena" && rubro ? (
+            <>
+              <p className="ac-eyebrow">{tx.colmenaEyebrow} · {rubro.nombre[lang]}</p>
+              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.conteo(colmena.length)}</h3>
+              <Mapa lang={lang} colmena={colmena} />
+              {resp.autonomia ? (
+                <p className="ac-chip">
+                  {tx.autonomia}: <b>{AUTONOMIA.opciones?.find((o) => o.id === resp.autonomia)?.texto[lang]}</b>
+                </p>
+              ) : null}
+              <ul className="ac-agentes">
+                <li className="is-director">
+                  <b>{DIRECTOR.nombre[lang]}</b>
+                  <span>{DIRECTOR.que[lang]}</span>
+                </li>
+                {colmena.map((a, i) => (
+                  <li key={a.id} style={{ "--i": i } as CSSProperties}>
+                    <b>{a.nombre[lang]}</b>
+                    <span>{a.que[lang]}</span>
+                  </li>
+                ))}
+              </ul>
+              {rubro.nota ? <p className="ac-nota">{rubro.nota[lang]}</p> : null}
+            </>
+          ) : null}
+
+          {pant.id === "plan" ? (
+            <>
+              <h3 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-plan">{tx.planTitulo}</h3>
+              <div className="ac-periodo" role="group" aria-label={tx.planTitulo}>
+                <button type="button" aria-pressed={!anual} className={anual ? "" : "is-on"} onClick={() => setAnual(false)}>
+                  {tp.periodos.mes}
+                </button>
+                <button type="button" aria-pressed={anual} className={anual ? "is-on" : ""} onClick={() => setAnual(true)}>
+                  {tp.periodos.anio} <span className="ac-regalo">{tp.regalo}</span>
+                </button>
+              </div>
+              <div className="ac-monedas" role="radiogroup" aria-labelledby="ac-q-plan" onKeyDown={flechas}>
+                <Moneda
+                  metal="gratis"
+                  nombre={PLAN_GRATIS.nombre[lang]}
+                  monto={0}
+                  lang={lang}
+                  activa={gratis}
+                  etiqueta={`${PLAN_GRATIS.nombre[lang]}, ${usd(0, lang)}`}
+                  onElegir={() => elegirPlan(PLAN_GRATIS.id)}
+                  i={0}
+                />
+                {PLANES.map((p, i) => (
+                  <Moneda
+                    key={p.id}
+                    metal={p.metal}
+                    nombre={p.nombre[lang]}
+                    monto={mesDe(p.mes)}
+                    lang={lang}
+                    activa={p.id === elegido}
+                    badge={p.id === recomendado ? tx.paraVos : undefined}
+                    etiqueta={`${tp.plan(p.nombre[lang])}, ${precioDe(p.mes)}${anual ? `, ${tp.facturado}` : ""}${p.id === recomendado ? `, ${tx.paraVos}` : ""}`}
+                    onElegir={() => elegirPlan(p.id)}
+                    i={i + 1}
+                  />
+                ))}
+              </div>
+
+              <Mapa lang={lang} colmena={colmena} apagada={gratis} chico />
+
+              <div className={`ac-plan${gratis ? " is-gratis" : ` is-${plan?.metal}`}`} aria-live="polite" ref={tarjetaPlan}>
+                {gratis ? (
+                  <>
+                    <p className="ac-aviso">{tx.gratisAviso(colmena.length - 1, basico?.nombre[lang] ?? "")}</p>
+                    <button type="button" className="ac-subir" onClick={() => elegirPlan(planRec.id)}>
+                      {tx.subir(planRec.nombre[lang], precioDe(planRec.mes))}
+                    </button>
+                  </>
+                ) : plan ? (
+                  <>
+                    <p className="ac-plan-cab">
+                      <b>{tp.plan(plan.nombre[lang])}</b> <span>{precioDe(plan.mes)}</span>
+                    </p>
+                    {anual ? <p className="ac-plan-anual">{tp.facturado}</p> : null}
+                    <p className="ac-ok">{tx.pagoOk}</p>
+                    <p className="ac-texto">{tx.experto}</p>
+                    {plan.agentes === "todos" ? <p className="ac-texto">{plan.texto[lang]}</p> : null}
+                    <p className="ac-incluye">
+                      <b>{tp.todosIncluyen}:</b> {tp.limites.join(" · ")}. {tp.herramientas}
+                    </p>
+                  </>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+
+          {pant.id === "datos" && rubro ? (
+            <div className="ac-datos">
+              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.datosTitulo}</h3>
+              <p className="ac-texto">{tx.datosTexto}</p>
+              <p className="ac-resumen">
+                <span>{rubro.nombre[lang]}</span>
+                <span>{tx.conteo(colmena.length)}</span>
+                <span>{gratis ? PLAN_GRATIS.nombre[lang] : plan ? `${plan.nombre[lang]} · ${precioDe(plan.mes)}` : ""}</span>
+              </p>
+              <Campo
+                id="ac-nombre"
+                label={tx.nombre}
+                value={datos.nombre}
+                auto="name"
+                error={intento && !nombreOk ? tx.errNombre : null}
+                onChange={(v) => setDatos((d) => ({ ...d, nombre: v }))}
+                onEnter={confirmar}
+              />
+              <Campo
+                id="ac-negocio"
+                label={tx.negocio}
+                value={datos.negocio}
+                auto="organization"
+                onChange={(v) => setDatos((d) => ({ ...d, negocio: v }))}
+                onEnter={confirmar}
+              />
+              <Campo
+                id="ac-email"
+                label={tx.email}
+                value={datos.email}
+                auto="email"
+                tipo="email"
+                error={intento && !emailOk ? tx.errEmail : null}
+                onChange={(v) => setDatos((d) => ({ ...d, email: v }))}
+                onEnter={confirmar}
+              />
+              <p className="ac-privado">{tx.privacidad}</p>
+            </div>
+          ) : null}
+
+          {pant.id === "listo" ? (
+            <div className="ac-listo">
+              <span className="ac-listo-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg>
+              </span>
+              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.listoTitulo(datos.nombre.trim().split(/\s+/)[0] ?? "")}</h3>
+              <p className="ac-texto">{tx.listoTexto}</p>
+              {href ? (
+                <a className="ac-link" href={href} target="_blank" rel="noopener noreferrer">
+                  {tx.reabrir}
+                </a>
+              ) : null}
+              <button type="button" className="ac-subir" onClick={otraVez}>{tx.otraVez}</button>
+            </div>
+          ) : null}
+        </div>
+
+        {pie ? <div className="ac-pie">{pie}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+/* ── Una pregunta ── */
+
+function Pregunta({
+  q, lang, valor: v, titulo, varias, onElegir, onTexto, onListo,
+}: {
+  q: PreguntaHB;
+  lang: Lang;
+  valor: Respuestas[string] | undefined;
+  titulo?: React.Ref<HTMLHeadingElement>;
+  varias: string;
+  onElegir: (id: string) => void;
+  onTexto: (v: string) => void;
+  onListo: () => void;
+}) {
+  const id = `ac-q-${q.id}`;
+  const marcadas = valor(v);
+  const conDetalle = q.opciones?.some((o) => o.detalle);
+  const corta = !conDetalle && (q.opciones?.length ?? 0) <= 3;
+
+  return (
+    <div className="ac-preg">
+      <h3 className="ac-h" ref={titulo} tabIndex={-1} id={id}>{q.titulo[lang]}</h3>
+      {q.ayuda ? <p className="ac-ayuda">{q.ayuda[lang]}</p> : null}
+      {q.tipo === "varias" ? <p className="ac-ayuda">{varias}</p> : null}
+
+      {q.tipo === "texto" ? (
+        <input
+          className="ac-input"
+          aria-labelledby={id}
+          value={typeof v === "string" ? v : ""}
+          placeholder={q.ejemplo?.[lang]}
+          maxLength={80}
+          autoComplete="off"
+          onChange={(e) => onTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") onListo();
+          }}
+        />
+      ) : (
+        <div
+          className={`ac-ops${q.tipo === "varias" ? " is-varias" : corta ? " is-corta" : conDetalle ? " is-detalle" : ""}`}
+          role={q.tipo === "varias" ? "group" : "radiogroup"}
+          aria-labelledby={id}
+          onKeyDown={flechas}
+        >
+          {q.opciones?.map((o) => {
+            const on = marcadas.includes(o.id);
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role={q.tipo === "varias" ? "checkbox" : "radio"}
+                aria-checked={on}
+                className={`ac-op${on ? " is-on" : ""}`}
+                onClick={() => onElegir(o.id)}
+              >
+                <span className="ac-marca" aria-hidden="true" />
+                <span className="ac-op-tx">
+                  {o.texto[lang]}
+                  {o.detalle ? <small>{o.detalle[lang]}</small> : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── El mapa de la colmena: el director al centro y los agentes alrededor ── */
+
+const ANGULOS = [-90, -30, 30, 90, 150, 210];
+
+/* El radio y el tamaño de los hexágonos los pone el CSS (--r, --w): acá solo
+   la dirección de cada uno. */
+function Mapa({ lang, colmena, apagada = false, chico = false }: { lang: Lang; colmena: AgenteHB[]; apagada?: boolean; chico?: boolean }) {
+  const nodos = colmena.slice(0, ANGULOS.length).map((a, i) => {
+    const rad = (ANGULOS[i] * Math.PI) / 180;
+    return { a, g: ANGULOS[i], x: Math.cos(rad), y: Math.sin(rad), off: apagada && !a.basico };
+  });
+  return (
+    <div className={`ac-mapa${chico ? " is-chico" : ""}${apagada ? " is-apagada" : ""}`} aria-hidden="true">
+      {nodos.map(({ a, g, off }, i) => (
+        <i key={a.id} className={`ac-linea${off ? " is-off" : ""}`} style={{ "--a": `${g}deg`, "--i": i } as CSSProperties} />
+      ))}
+      <span className={`ac-hex is-director${apagada ? " is-off" : ""}`}>
+        {chico ? null : <span>{DIRECTOR.corto[lang]}</span>}
+      </span>
+      {nodos.map(({ a, x, y, off }, i) => (
+        <span
+          key={a.id}
+          className={`ac-hex${a.basico ? " is-basico" : ""}${off ? " is-off" : ""}`}
+          style={{ "--x": x, "--y": y, "--i": i } as CSSProperties}
+        >
+          {chico ? null : <span>{a.corto[lang]}</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ── Una moneda de plan ── */
+
+function Moneda({
+  metal, nombre, monto, lang, activa, badge, etiqueta, onElegir, i,
+}: {
+  metal: string;
+  nombre: string;
+  monto: number;
+  lang: Lang;
+  activa: boolean;
+  badge?: string;
+  etiqueta: string;
+  onElegir: () => void;
+  i: number;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={activa}
+      aria-label={etiqueta}
+      data-lumen="off"
+      className={`ofx-moneda is-${metal}${activa ? " is-activa" : ""}`}
+      style={{ "--i": i } as CSSProperties}
+      onClick={onElegir}
+    >
+      {badge ? <span className="ofx-moneda-badge">{badge}</span> : null}
+      <span className="ofx-moneda-disco" key={String(activa)}>
+        <span className="ofx-moneda-cara">
+          <svg viewBox="0 0 24 24" className="ofx-moneda-emblema" aria-hidden="true">
+            <path d={CORONA} />
+          </svg>
+          <span className="ofx-moneda-monto">
+            <small>USD</small>
+            {monto.toLocaleString(lang === "es" ? "es-AR" : "en-US")}
+          </span>
+        </span>
+      </span>
+      <span className="ofx-moneda-nombre">{nombre}</span>
+    </button>
+  );
+}
+
+/* ── Un campo de los datos ── */
+
+function Campo({
+  id, label, value, auto, tipo = "text", error = null, onChange, onEnter,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  auto: string;
+  tipo?: "text" | "email";
+  error?: string | null;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+}) {
+  return (
+    <div className={`ac-campo${error ? " is-error" : ""}`}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type={tipo}
+        inputMode={tipo === "email" ? "email" : undefined}
+        autoComplete={auto}
+        value={value}
+        maxLength={80}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        enterKeyHint="send"
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            onEnter();
+          }
+        }}
+      />
+      {error ? <span className="ac-error" id={`${id}-error`}>{error}</span> : null}
+    </div>
+  );
+}
