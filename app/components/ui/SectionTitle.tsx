@@ -30,6 +30,10 @@ export default function SectionTitle({ eyebrow, lines, id }: Props) {
       return;
     }
 
+    /* El barrido de color de las palabras corre solo mientras el título se ve. */
+    const vista = new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting));
+    vista.observe(el);
+
     let ctx: { revert: () => void } | undefined;
     let observer: IntersectionObserver | undefined;
 
@@ -66,6 +70,7 @@ export default function SectionTitle({ eyebrow, lines, id }: Props) {
 
     return () => {
       clearTimeout(fallback);
+      vista.disconnect();
       observer?.disconnect();
       ctx?.revert();
     };

@@ -93,4 +93,10 @@
   .boton-flujo { animation: flujo-degrade 5s ease-in-out infinite alternate; }
   .boton-flujo::before { animation: flujo-haz 2.6s linear infinite; }
   .boton-flujo::after { animation: flujo-barrido 4.5s ease-in-out 3s infinite; }
+  /* Fuera de pantalla se detiene: la pieza que lo contiene lleva `.is-dormida`
+     (useInclinacion). En una grilla de fichas eran decenas de botones
+     repintándose en cada cuadro sin que nadie los viera. */
+  .is-dormida .boton-flujo,
+  .is-dormida .boton-flujo::before,
+  .is-dormida .boton-flujo::after { animation-play-state: paused; }
 }

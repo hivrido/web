@@ -2850,6 +2850,10 @@ html.lenis { height: auto; }
 }
 /* La segunda línea arranca el barrido desfasado */
 .epic-line:nth-child(2) .epic-word-inner { animation-delay: -2.4s; }
+/* El barrido corre solo con el título en pantalla (`.is-viendo`, SectionTitle):
+   es un repintado del texto por cuadro y una página larga tiene decenas de
+   palabras. */
+.epic-title:not(.is-viendo) .epic-word-inner { animation-play-state: paused; }
 
 @keyframes epicSheen {
   0%, 100% { background-position: 0% 50%; }
