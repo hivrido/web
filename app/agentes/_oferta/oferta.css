@@ -463,3 +463,6 @@
 @media (min-width: 900px) {
   .ofx-fichas .cr-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* El título de «Cómo funciona» es más largo que GROW DIGITAL: un punto más
+   chico y repartido parejo entre las líneas. */
+.ofx-cap .gd-titulo { font-size: clamp(2.2rem, 4.2vw, 3.6rem); text-wrap: balance; }

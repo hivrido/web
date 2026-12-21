@@ -861,7 +861,7 @@ export const T = {
     prueba: ["Todo pasa por el CRM de Hivrido", "Nada sale sin tu OK", "Español e inglés"],
     como: {
       kicker: "Cómo funciona",
-      titulo: "Pedís y aprobás",
+      titulo: "De tu WhatsApp a resuelto",
       meta: "El CRM de Hivrido hace el resto",
       cuerpo:
         "Pedís por WhatsApp una pieza, una campaña o un trámite. El CRM de Hivrido crea la tarea y la asigna, y agentes y equipo la resuelven. Vos aprobás o pedís cambios desde el mismo chat: nada sale sin tu OK. Se publica o se ejecuta, y recibís el reporte.",
@@ -996,7 +996,7 @@ export const T = {
     prueba: ["Everything runs through Hivrido's CRM", "Nothing goes out without your OK", "English and Spanish"],
     como: {
       kicker: "How it works",
-      titulo: "Ask and approve",
+      titulo: "From your WhatsApp to done",
       meta: "Hivrido's CRM handles the rest",
       cuerpo:
         "Ask on WhatsApp for a post, a campaign or an errand. Hivrido's CRM creates the task and assigns it, and agents and team get it done. You approve or request changes in the same chat: nothing goes out without your OK. It's published or carried out, and you get the report.",
