@@ -616,6 +616,27 @@ export type Pregunta = { p: L; r: L };
 
 export const FAQ: Pregunta[] = [
   {
+    p: { es: "No entiendo de tecnología, ¿lo puedo usar?", en: "I'm not good with technology. Can I use it?" },
+    r: {
+      es: "Si sabés mandar un audio de WhatsApp, ya sabés usarlo.",
+      en: "If you can send a WhatsApp voice note, you already know how to use it.",
+    },
+  },
+  {
+    p: { es: "¿Y si publica algo que no me gusta?", en: "What if it posts something I don't like?" },
+    r: {
+      es: "No sale nada sin que digas que sí. Podés pedir cambios con otro audio.",
+      en: "Nothing goes out until you say yes. You can ask for changes with another voice note.",
+    },
+  },
+  {
+    p: { es: "Yo ya lo hago sola, ¿para qué lo quiero?", en: "I already do it myself. Why would I want this?" },
+    r: {
+      es: "Para que sigas decidiendo vos, pero sin pasar las noches diseñando y contestando.",
+      en: "So you keep making the decisions, without spending your nights designing and replying.",
+    },
+  },
+  {
     p: { es: "¿La IA habla con mis clientes?", en: "Does the AI talk to my customers?" },
     r: {
       es: "Sí, en la recepción y la comunidad, con la información de tu negocio y el tono que definas. Siempre aclara que es un asistente de IA y te pasa la conversación cuando hace falta.",
@@ -1000,8 +1021,9 @@ export const T = {
       todos: "Todos los agentes",
       incluye: "Fichajes incluidos",
       masElegido: "Más elegido",
-      todosIncluyen: "Todos los planes incluyen PRO",
-      limites: ["ChatGPT, Gemini, Grok, Meta, Claude, Perplexity, Midjourney, ElevenLabs, Seedance", "Avisos por WhatsApp"],
+      todosIncluyen: "Todos los planes incluyen",
+      limites: ["Avisos por WhatsApp"],
+      herramientas: "Trabajamos con las mejores herramientas de IA del mercado, elegidas para cada tarea. Vos no tenés que contratar ni aprender ninguna.",
       noCubre: (r: string[], p: string) => `${lista(r, "es")} ${r.length > 1 ? "entran" : "entra"} desde el plan ${p}.`,
       cta: (p: string) => `Quiero el plan ${p}`,
       plan: (n: string) => `Plan ${n}`,
@@ -1200,8 +1222,9 @@ export const T = {
       todos: "Every agent",
       incluye: "Hires included",
       masElegido: "Most popular",
-      todosIncluyen: "Every plan includes PRO",
-      limites: ["ChatGPT, Gemini, Grok, Meta, Claude, Perplexity, Midjourney, ElevenLabs, Seedance", "WhatsApp alerts"],
+      todosIncluyen: "Every plan includes",
+      limites: ["WhatsApp alerts"],
+      herramientas: "We work with the best AI tools on the market, chosen for each task. You don't need to subscribe to or learn any of them.",
       noCubre: (r: string[], p: string) => `${lista(r, "en")} ${r.length > 1 ? "come" : "comes"} with the ${p} plan and up.`,
       cta: (p: string) => `I want the ${p} plan`,
       plan: (n: string) => `${n} plan`,

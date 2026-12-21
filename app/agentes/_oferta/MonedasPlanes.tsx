@@ -118,7 +118,7 @@ export default function MonedasPlanes({ lang }: { lang: Lang }) {
           <span className="ofx-mon-cuenta">{p.agentes === "todos" ? tp.todos : tp.agentes(agentesDe(p))}</span>
         </div>
         <p className="ofx-mon-texto">{p.texto[lang]}</p>
-        <p className="ofx-mon-limites"><b>{tp.todosIncluyen}:</b> {tp.limites.join(" · ")}</p>
+        <p className="ofx-mon-limites"><b>{tp.todosIncluyen}:</b> {tp.limites.join(" · ")}. {tp.herramientas}</p>
         {faltan.length && desde ? <p className="ofx-mon-aviso">{tp.noCubre(faltan.map((r) => r.nombre[lang]), desde.nombre[lang])}</p> : null}
         {href ? (
           <a className="boton-flujo ofx-mon-cta" href={href} target="_blank" rel="noopener noreferrer" data-medir="quote_click" data-medir-item={`plan:${p.id}:${anual ? "anual" : "mensual"}:${elegidos.map((r) => r.id).join("+")}`}>

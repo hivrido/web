@@ -16,6 +16,8 @@ import Pestanas from "./Pestanas";
 import DemoAgentes from "./DemoAgentes";
 import DemoControl from "./DemoControl";
 import Universo from "./Universo";
+import { AsiSeUsa, CuentaTiempo, Semana } from "./Explicado";
+import { EXPLICADO_GENERAL, explicadoDe } from "../../lib/oferta-explicado";
 import FichasAgentes from "./FichasAgentes";
 import MonedasPlanes from "./MonedasPlanes";
 import PiezasOferta, { type PiezaOferta } from "./PiezasOferta";
@@ -450,9 +452,12 @@ export function PaginaOferta({ lang }: { lang: Lang }) {
     <div className="ofx" lang={lang}>
       <Medicion />
       <Hero {...p} titulo={t.heroTitulo} texto={t.heroTexto} otra={`${RUTA[lang === "es" ? "en" : "es"]}/`} />
+      <AsiSeUsa lang={lang} datos={EXPLICADO_GENERAL} rubro="general" />
+      <Semana lang={lang} datos={EXPLICADO_GENERAL} rubro="general" />
       <Cinta lang={lang} />
       <ComoFunciona {...p} />
       <Oferta {...p} />
+      <CuentaTiempo lang={lang} />
       <Rubros {...p} />
       <Integraciones {...p} />
       <Confianza {...p} />
@@ -467,6 +472,7 @@ export function PaginaOferta({ lang }: { lang: Lang }) {
 export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
   const t = T[lang];
   const p = { lang, t };
+  const explicado = explicadoDe(rubro.slug);
   return (
     <div className="ofx" lang={lang}>
       <Medicion />
@@ -476,6 +482,8 @@ export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
         texto={rubro.subtitulo[lang]}
         otra={`${RUTA[lang === "es" ? "en" : "es"]}/${rubro.slug}/`}
       />
+      <AsiSeUsa lang={lang} datos={explicado} rubro={rubro.slug} />
+      <Semana lang={lang} datos={explicado} rubro={rubro.slug} />
       <Cinta lang={lang} />
 
       <section className="ofx-sec" aria-label={rubro.nombre[lang]}>
@@ -510,6 +518,7 @@ export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
 
       <ComoFunciona {...p} />
       <Oferta {...p} recomendado={rubro.recomendado} />
+      <CuentaTiempo lang={lang} />
       <Integraciones {...p} />
       <Confianza {...p} />
       <Fundadores {...p} />
