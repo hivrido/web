@@ -579,6 +579,10 @@ la request llegue a la app.
   compartió públicamente. Apunta directo a su lugar actual para no encadenar
   dos saltos. `/series` y `/peliculas` van a `/play/#series` y `/play/#peliculas`.
 - **`/movie/okupas` → `/okupas/` (301).** Misma razón.
+- **`/agentes` ya no redirige (desde el 21/12/2026).** Era un 301 a
+  `/colmena-agentes/`; hoy es la página Agentes Hivrido (`app/agentes/`). Se
+  borró de `vercel.json` y la regla de proyecto quedó **deshabilitada**, no
+  borrada. `/colmena-agentes/` sigue como destino de campañas.
 - **`/cine-video` → `/web/` (301).** La sección Cine & Video se dio de baja
   (tarjeta del anillo, menú, página y tarjeta de `/orbital`), pero su URL
   estuvo en el sitemap: un link viejo vuelve a la institucional en lugar de un

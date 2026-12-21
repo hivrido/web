@@ -72,16 +72,6 @@
       "permanent": true
     },
     {
-      "source": "/agentes",
-      "destination": "/colmena-agentes/",
-      "permanent": true
-    },
-    {
-      "source": "/agentes/",
-      "destination": "/colmena-agentes/",
-      "permanent": true
-    },
-    {
       "source": "/agentes-ia",
       "destination": "/colmena-agentes/",
       "permanent": true
