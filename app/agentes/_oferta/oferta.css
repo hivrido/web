@@ -550,7 +550,7 @@
    un disco con anillo y emblema en relieve, que gira y se levanta al
    elegirla. Las monedas no pasan por Lumen: miden más de lo que enciende. */
 .ofx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.ofx-hero-grid .dw-hero-title { font-size: clamp(2rem, 4.4vw, 3.6rem); }
+.ofx-hero-grid .dw-hero-title { font-size: clamp(2.4rem, 5.4vw, 4.6rem); }
 .ofx-hero-grid .dw-hero-actions { margin-bottom: 36px; }
 @media (max-width: 1024px) {
   .ofx-hero-grid { grid-template-columns: minmax(0, 1fr); }
