@@ -928,13 +928,13 @@ export const T = {
   es: {
     seoTitulo: "Agentes de IA y equipo creativo para tu negocio | Hivrido",
     seoDescripcion:
-      "Agentes de IA y el equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
+      "Agentes de IA del equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
     eyebrow: "Agentes Hivrido",
     /* La línea de arriba del hero: la marca y lo que la define. */
     heroEyebrow: ["HIVRIDO", "La unión del humano con la inteligencia artificial"],
     heroTitulo: "Resolvé todo con un audio de WhatsApp.",
     heroTexto:
-      "Agentes de IA y el equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
+      "Agentes de IA del equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
     ctaDemo: "Probá la recepción por WhatsApp",
     ctaAgendar: "Agendar una demo",
     prueba: ["Nada sale sin tu OK", "Español e inglés"],
