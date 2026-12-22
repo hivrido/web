@@ -15,6 +15,10 @@
  * - El plan va al final. Gratis apaga la colmena salvo el agente básico, y
  *   se ve: los hexágonos se apagan uno por uno. Cualquier plan pago la deja
  *   entera y suma la revisión con un experto.
+ * - «Construir agentes» arma la colmena a la vista: un agente por vez, el
+ *   director al final y «¡Listo!», como al firmar la cesión. A los pocos
+ *   segundos pasa sola a los datos, el último paso; «Atrás» desde ahí
+ *   vuelve al plan.
  * - Cada pantalla entra entera en el celular: nada se desplaza por dentro.
  *   El scroll propio del cuerpo queda solo de respaldo, para letra agrandada.
  * - El mensaje de WhatsApp lleva todo: datos, respuestas, agentes y plan.
@@ -23,7 +27,7 @@
  * los planes pagos y sus precios, en PLANES (app/lib/oferta.ts).
  */
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import {
   AUTONOMIA,
   DIRECTOR,
@@ -54,16 +58,24 @@ type Pantalla =
   | { id: "preguntas"; qs: PreguntaHB[]; ultima: boolean }
   | { id: "colmena" }
   | { id: "plan" }
+  | { id: "armando" }
   | { id: "datos" }
   | { id: "listo" };
 
 /* Las cuatro etapas de la barra de progreso. */
-const ETAPA: Record<Pantalla["id"], number> = { intro: 0, rubro: 0, preguntas: 0, colmena: 1, plan: 2, datos: 3, listo: 3 };
+const ETAPA: Record<Pantalla["id"], number> = { intro: 0, rubro: 0, preguntas: 0, colmena: 1, plan: 2, armando: 2, datos: 3, listo: 3 };
 
 /** Lo que tarda en avanzar sola una pregunta de una respuesta: se llega a ver la marca. */
 const AUTO_MS = 320;
 /** Lo que queda encendido cada agente mientras la colmena se presenta sola. */
 const GIRO_MS = 2600;
+/** La construcción: lo que tarda en armarse cada agente (con Gratis se arma
+    uno solo, más despacio), la espera hasta que la pantalla termina de
+    entrar y lo que queda a la vista el «¡Listo!» antes de pasar a los datos. */
+const RITMO_MS = 340;
+const RITMO_GRATIS_MS = 700;
+const ARRANQUE_MS = 350;
+const LISTO_MS = 1300;
 
 const CORONA = "M2 7.5l5.2 4.2L12 4l4.8 7.7L22 7.5l-2.3 12H4.3L2 7.5Z";
 const HEXAGONO = "M7 3h10l5 9-5 9H7l-5-9 5-9Z";
@@ -123,6 +135,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
       ...grupos.map((qs, i): Pantalla => ({ id: "preguntas", qs, ultima: i === grupos.length - 1 })),
       { id: "colmena" },
       { id: "plan" },
+      { id: "armando" },
       { id: "datos" },
       { id: "listo" },
     ];
@@ -224,7 +237,8 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     setFoco(0);
     setSolo(true);
   };
-  const atras = () => ir(paso - 1, -1);
+  /* Desde los datos, «Atrás» vuelve al plan: la construcción no se repite sola. */
+  const atras = () => ir(paso - (pantallas[paso - 1]?.id === "armando" ? 2 : 1), -1);
 
   /** Avanza y mide lo que hay que medir al salir de cada pantalla. */
   const avanzar = (desde: Pantalla = pant, n = paso) => {
@@ -328,7 +342,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
   } else if (pant.id === "plan") {
     pie = (
       <button type="button" className="boton-flujo ac-cta" onClick={() => avanzar()}>
-        {tx.continuar} <Flecha />
+        {tx.construir} <Flecha />
       </button>
     );
   } else if (pant.id === "datos") {
@@ -355,7 +369,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
   return (
     <div className="ac" role="region" aria-label={tx.rotulo} ref={caja}>
       <div className="ac-pant">
-        {pant.id !== "intro" && pant.id !== "listo" ? (
+        {pant.id !== "intro" && pant.id !== "armando" && pant.id !== "listo" ? (
           <div className="ac-cab">
             <button type="button" className="ac-atras" onClick={atras}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
@@ -558,6 +572,18 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
             </>
           ) : null}
 
+          {pant.id === "armando" && rubro ? (
+            <Armando
+              lang={lang}
+              colmena={colmena}
+              gratis={gratis}
+              plan={tp.plan(gratis ? PLAN_GRATIS.nombre[lang] : (plan?.nombre[lang] ?? ""))}
+              basico={basico}
+              titulo={titulo}
+              onFin={() => ir(paso + 1, 1)}
+            />
+          ) : null}
+
           {pant.id === "datos" && rubro ? (
             <div className="ac-datos">
               <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.datosTitulo}</h3>
@@ -697,6 +723,19 @@ function Pregunta({
    todos, porque es el que los coordina. */
 
 const ANGULOS = [-90, -30, 30, 90, 150, 210];
+/* Con cuatro o cinco agentes, los lugares se reparten parejo —las cuatro
+   diagonales, y arriba el quinto— para que el panal quede centrado y no
+   cargado hacia la derecha. Siempre en el sentido del reloj. */
+const LUGARES: Partial<Record<number, number[]>> = { 4: [-30, 30, 150, 210], 5: [-90, -30, 30, 150, 210] };
+
+/** Cada agente alrededor del director: su ángulo y la dirección, en radios. */
+const rodear = (colmena: AgenteHB[]) => {
+  const angulos = LUGARES[colmena.length] ?? ANGULOS;
+  return colmena.slice(0, angulos.length).map((a, i) => {
+    const rad = (angulos[i] * Math.PI) / 180;
+    return { a, g: angulos[i], x: Math.cos(rad), y: Math.sin(rad) };
+  });
+};
 
 /* El radio y el tamaño de los hexágonos los pone el CSS (--r, --w): acá solo
    la dirección de cada uno. */
@@ -710,10 +749,7 @@ function Mapa({
   extraDirector?: string;
   onFoco: (i: number) => void;
 }) {
-  const nodos = colmena.slice(0, ANGULOS.length).map((a, i) => {
-    const rad = (ANGULOS[i] * Math.PI) / 180;
-    return { a, g: ANGULOS[i], x: Math.cos(rad), y: Math.sin(rad) };
-  });
+  const nodos = rodear(colmena);
   const etiqueta = (a: Pick<AgenteHB, "nombre" | "que">, extra?: string) => `${a.nombre[lang]}: ${a.que[lang]}${extra ? ` ${extra}` : ""}`;
   return (
     <div className="ac-mapa" role="group" aria-label={rotulo}>
@@ -770,6 +806,143 @@ function Tira({ colmena, apagada }: { colmena: AgenteHB[]; apagada: boolean }) {
           <span className={`ac-hex${a ? (a.basico ? " is-basico" : "") : " is-director"}${apagada && !a?.basico ? " is-off" : ""}`} />
         </span>
       ))}
+    </div>
+  );
+}
+
+/* ── La construcción: del plan a los datos ──
+   El panal de la colmena, armándose. Cada agente del plan espera tenue, se
+   carga de abajo hacia arriba, salta encendido con su tilde y tiende su
+   enlace al centro; el director cierra: se enciende, se dibuja la tilde,
+   salen las ondas y llega el «¡Listo!». Con Gratis se arma solo el básico y
+   el resto queda apagado, como en la tira del plan. Con movimiento reducido
+   se ve armada de entrada. Al terminar avisa con onFin. */
+
+function Armando({
+  lang, colmena, gratis, plan, basico, titulo, onFin,
+}: {
+  lang: Lang;
+  colmena: AgenteHB[];
+  gratis: boolean;
+  plan: string;
+  basico?: AgenteHB;
+  titulo: React.Ref<HTMLHeadingElement>;
+  onFin: () => void;
+}) {
+  const tx = TEXTOS_HB[lang];
+  const nodos = rodear(colmena);
+  /* El orden en que se arman: los agentes, desde arriba y en el sentido del
+     reloj, y el director al final. */
+  const orden: Pick<AgenteHB, "id" | "nombre">[] = gratis ? (basico ? [basico] : []) : [...nodos.map(({ a }) => a), DIRECTOR];
+  const pasos = orden.length;
+  const ritmo = gratis ? RITMO_GRATIS_MS : RITMO_MS;
+  /* Esta pantalla solo existe después de tocar «Construir agentes»: ya hay window. */
+  const [quieto] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  /* Cuántos van armados; el siguiente es el que se está cargando. -1: la
+     pantalla todavía está entrando. */
+  const [hechos, setHechos] = useState(quieto ? pasos : -1);
+  const listo = hechos >= pasos;
+  const terminar = useEffectEvent(onFin);
+
+  useEffect(() => {
+    let t = 0;
+    const seguir = (h: number) => {
+      if (h > pasos) {
+        terminar();
+        return;
+      }
+      setHechos(h);
+      t = window.setTimeout(() => seguir(h + 1), h < pasos ? ritmo : LISTO_MS);
+    };
+    t = window.setTimeout(() => seguir(quieto ? pasos + 1 : 0), quieto ? LISTO_MS : ARRANQUE_MS);
+    return () => window.clearTimeout(t);
+  }, [quieto, pasos, ritmo]);
+
+  const estado = (id: string) => {
+    const i = orden.findIndex((x) => x.id === id);
+    return i < 0 ? " is-fuera" : i < hechos ? " is-hecho" : i === hechos ? " is-armando" : " is-espera";
+  };
+  const cuenta = Math.max(hechos, 0);
+  const actual = orden[Math.min(cuenta, pasos - 1)];
+  const cierre = gratis ? tx.armadoGratis(basico?.nombre[lang] ?? "") : tx.armadoTexto(colmena.length);
+
+  return (
+    <div
+      className={`ac-arma${listo ? " is-listo" : ""}${gratis ? " is-gratis" : ""}`}
+      style={{ "--ritmo": `${ritmo}ms`, "--pasos": pasos, "--arranque": `${ARRANQUE_MS}ms` } as CSSProperties}
+    >
+      <p className="ac-eyebrow">{plan}</p>
+      <h3 className="ac-h" ref={titulo} tabIndex={-1}>
+        {!listo ? tx.armandoTitulo : gratis ? tx.armadoTituloGratis : tx.armadoTitulo}
+      </h3>
+
+      <div className="ac-mapa" aria-hidden="true" style={{ "--avance": pasos ? cuenta / pasos : 1 } as CSSProperties}>
+        {nodos.map(({ a, g }, i) => (
+          <i
+            key={a.id}
+            className={`ac-linea${!gratis && i < hechos ? " is-hecho" : ""}${!gratis && listo ? " is-foco" : ""}`}
+            style={{ "--a": `${g}deg` } as CSSProperties}
+          />
+        ))}
+        {listo && !gratis ? (
+          <span className="ac-arma-ondas">
+            <i />
+            <i />
+            <i />
+          </span>
+        ) : null}
+        <span className={`ac-nodo is-centro${estado(DIRECTOR.id)}`}>
+          <span className={`ac-hex is-director${gratis ? " is-off" : ""}`}>
+            <span>{DIRECTOR.corto[lang]}</span>
+          </span>
+          {gratis ? null : (
+            <svg className="ac-arma-tilde" viewBox="0 0 24 24">
+              <path d="m5 12.5 4.2 4.2L19 7" />
+            </svg>
+          )}
+        </span>
+        {nodos.map(({ a, x, y }) => {
+          const e = estado(a.id);
+          return (
+            <span key={a.id} className={`ac-nodo${e}`} style={{ "--x": x, "--y": y } as CSSProperties}>
+              <span className={`ac-hex${a.basico ? " is-basico" : ""}${e === " is-fuera" ? " is-off" : ""}`}>
+                <span>{a.corto[lang]}</span>
+              </span>
+            </span>
+          );
+        })}
+      </div>
+
+      {/* La ficha de carga y el «¡Listo!» ocupan el mismo lugar: uno deja paso al otro */}
+      <div className="ac-arma-estado" aria-hidden="true">
+        <div className="ac-foco ac-arma-carga">
+          <p className="ac-arma-cab">
+            <span className="ac-arma-giro">
+              <svg viewBox="0 0 24 24">
+                <path d={HEXAGONO} />
+              </svg>
+            </span>
+            {actual?.id === DIRECTOR.id ? tx.conectando : tx.configurando}
+            <span className="ac-arma-cuenta">
+              {Math.min(cuenta + 1, pasos)}/{pasos}
+            </span>
+          </p>
+          <p className="ac-arma-nombre" key={actual?.id}>
+            {actual?.nombre[lang]}
+          </p>
+          <p className="ac-arma-barra">
+            <i />
+            <span>{pasos ? Math.round((cuenta / pasos) * 100) : 100} %</span>
+          </p>
+        </div>
+        <div className="ac-arma-listo">
+          <p className="ac-arma-listo-t">{tx.listoCorto}</p>
+          <p className="ac-arma-listo-s">{cierre}</p>
+        </div>
+      </div>
+      <p className="ac-oculto" role="status">
+        {listo ? `${tx.listoCorto} ${cierre}` : ""}
+      </p>
     </div>
   );
 }
