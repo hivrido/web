@@ -31,7 +31,6 @@ Los cuatro datos entre corchetes del encargo llegaron sin completar; son los de 
 | Artistas | `/artistas/` + 13 fichas: `amplax`, `kareen-nahirr`, `jairito-veras`, `enzo-arancibia`, `nahuel-m17`, `nicolas`, `florencia-martinez`, `kevo-kbron`, `alan-torres`, `uriel-g3`, `fasterdakill`, `flavia-rotela`, `zurdosound` |
 | Convocatorias | `/casting/` · `/origen/` · `/cesion/` (+ `POST /api/cesion`) |
 | Sistema | `/sitemap.xml` (35 URLs) · `/robots.txt` |
-| Fuera de alcance | `/alejandradelfino/` (sitio de un tercero alojado en el dominio) |
 
 Redirecciones vigentes (`vercel.json`): `/play`, `/movie` → `/` · `/movie/okupas` → `/okupas/` · `/firma` → `/cesion/` · `/casting/cuchillo-paz`, `/suscribite` → `/casting/` · `/cine-video` → `/web/`.
 `/colmenas-agentes/` hoy responde **404** en producción.

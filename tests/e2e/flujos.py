@@ -290,7 +290,7 @@ class Flujos(unittest.TestCase):
             if "text/html" not in r.headers.get("content-type", ""):
                 continue
             for href in re.findall(r'<a[^>]+href="(/[^"#?]*)', r.text()):
-                if href.startswith("//") or href.startswith("/alejandradelfino") or href in vistos:
+                if href.startswith("//") or href in vistos:
                     continue
                 cola.append(href)
         self.assertGreaterEqual(len(vistos), 35, "el rastreo tiene que llegar a casi todo el sitio")
