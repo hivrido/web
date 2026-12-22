@@ -167,7 +167,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
             rubro,
             resp,
             colmena,
-            plan: plan ? { nombre: plan.nombre[lang], precio: precioDe(plan.mes) } : null,
+            plan: plan ? { id: plan.id, nombre: plan.nombre[lang], precio: precioDe(plan.mes) } : null,
             anual,
             datos,
           }),

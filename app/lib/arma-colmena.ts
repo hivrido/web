@@ -54,6 +54,9 @@ export type RubroHB = {
   agentes: AgenteHB[];
   /** Aclaración que se muestra con la colmena. */
   nota?: L;
+  /** Objetivos con otro nombre en este rubro (por id de opción), y a qué
+      agentes apuntan: a un artista no le sirve «Conseguir clientes». */
+  objetivos?: Record<string, { texto: L; etiquetas: Etiqueta[] }>;
 };
 
 export type Respuestas = Record<string, string | string[]>;
@@ -245,6 +248,11 @@ export const RUBROS_HB: RubroHB[] = [
         ],
       },
     ],
+    objetivos: {
+      clientes: { texto: { es: "Conseguir audiencia", en: "Grow my audience" }, etiquetas: ["redes", "contenido", "pauta"] },
+      ventas: { texto: { es: "Aumentar exposición", en: "Increase exposure" }, etiquetas: ["prensa", "pauta", "ventas"] },
+      atencion: { texto: { es: "Comunicación con el público", en: "Connect with my fans" }, etiquetas: ["redes", "atencion"] },
+    },
     agentes: [
       ag("redes", ["Redes y comunidad", "Social & community"], ["Comunidad", "Community"], ["Publica y responde a tus seguidores con tu tono.", "Posts and replies to your followers in your voice."], ["redes", "atencion"], true),
       ag("manager", ["Manager IA", "AI manager"], ["Manager", "Manager"], ["Ordena lanzamientos, fechas y propuestas.", "Organizes releases, dates and offers."], ["admin", "agenda"]),
@@ -552,11 +560,18 @@ export const INICIAL_POR_PAGINA: Record<string, { rubro: string; resp?: Respuest
 };
 
 /** Las preguntas que hace un rubro, en orden: si vende servicios o productos, las propias y las universales. */
+/** Los objetivos tal como los ve ese rubro. */
+export function objetivosDe(r: RubroHB): PreguntaHB {
+  const propios = r.objetivos;
+  if (!propios) return OBJETIVOS;
+  return { ...OBJETIVOS, opciones: OBJETIVOS.opciones?.map((o) => (propios[o.id] ? { ...o, ...propios[o.id] } : o)) };
+}
+
 export function preguntasDe(r: RubroHB): PreguntaHB[][] {
   return [
     ...(r.ofrece ? [[OFRECE]] : []),
     ...r.preguntas.map((q) => [q]),
-    [OBJETIVOS],
+    [objetivosDe(r)],
     [EQUIPO, CONSULTAS],
     [AUTONOMIA],
   ];
@@ -591,7 +606,8 @@ export function componerColmena(r: RubroHB, resp: Respuestas): AgenteHB[] {
   for (const q of r.preguntas) {
     for (const v of valores(resp[q.id])) for (const id of q.opciones?.find((o) => o.id === v)?.agentes ?? []) sumar(id, 3);
   }
-  const etiquetas = new Set(valores(resp.objetivos).flatMap((v) => OBJETIVOS.opciones?.find((o) => o.id === v)?.etiquetas ?? []));
+  const objetivos = objetivosDe(r);
+  const etiquetas = new Set(valores(resp.objetivos).flatMap((v) => objetivos.opciones?.find((o) => o.id === v)?.etiquetas ?? []));
   for (const a of r.agentes) {
     sumar(a.id, a.etiquetas.filter((e) => etiquetas.has(e)).length);
     if (resp.consultas === "muchas" && a.etiquetas.includes("atencion")) sumar(a.id, 1);
@@ -634,7 +650,7 @@ export type Datos = { nombre: string; negocio: string; email: string };
 export function mensajeColmena(
   lang: Lang,
   /** `plan` null es Gratis. */
-  d: { rubro: RubroHB; resp: Respuestas; colmena: AgenteHB[]; plan: { nombre: string; precio: string } | null; anual: boolean; datos: Datos },
+  d: { rubro: RubroHB; resp: Respuestas; colmena: AgenteHB[]; plan: { id: string; nombre: string; precio: string } | null; anual: boolean; datos: Datos },
 ): string {
   const t = TEXTOS_HB[lang].msj;
   const texto = (q: PreguntaHB) => {
@@ -642,33 +658,42 @@ export function mensajeColmena(
     if (q.tipo === "texto") return typeof v === "string" ? v.trim() : "";
     return valores(v).map((id) => q.opciones?.find((o) => o.id === id)?.texto[lang]).filter(Boolean).join(", ");
   };
-  const linea = (q: PreguntaHB) => (texto(q) ? `${q.rotulo[lang]}: ${texto(q)}` : null);
+  /* Cada dato en su renglón, con el rótulo en cursiva y el valor a la vista. */
+  const campo = (rotulo: string, valor: string) => `▸ _${rotulo}:_ ${valor}`;
+  const linea = (q: PreguntaHB) => (texto(q) ? campo(q.rotulo[lang], texto(q)) : null);
   const basico = d.colmena.find((a) => a.basico) ?? d.colmena[0];
+  const RAYA = "━━━━━━━━━━━━━━";
 
   return [
-    t.saludo,
+    `✨ *${t.saludo}* 🐝`,
+    t.bajada,
     "",
-    `*${t.datos}*`,
-    `${t.nombre}: ${d.datos.nombre.trim()}`,
-    d.datos.negocio.trim() ? `${t.negocio}: ${d.datos.negocio.trim()}` : null,
-    d.datos.email.trim() ? `Email: ${d.datos.email.trim()}` : null,
+    `👤 *${t.datos.toUpperCase()}*`,
+    campo(t.nombre, d.datos.nombre.trim()),
+    d.datos.negocio.trim() ? campo(t.negocio, d.datos.negocio.trim()) : null,
+    d.datos.email.trim() ? campo("Email", d.datos.email.trim()) : null,
     "",
-    `*${t.miNegocio}*`,
-    `${t.rubro}: ${d.rubro.nombre[lang]}`,
+    `🏢 *${t.miNegocio.toUpperCase()}*`,
+    campo(t.rubro, d.rubro.nombre[lang]),
     ...preguntasDe(d.rubro).flat().map(linea),
     "",
-    `*${t.colmena(d.colmena.length)}*`,
-    `• ${DIRECTOR.nombre[lang]}`,
-    ...d.colmena.map((a) => `• ${a.nombre[lang]}`),
+    `🐝 *${t.colmena(d.colmena.length).toUpperCase()}*`,
+    `👑 ${DIRECTOR.nombre[lang]}`,
+    ...d.colmena.map((a) => `🟣 ${a.nombre[lang]}`),
     "",
+    RAYA,
     d.plan
-      ? `*${t.plan}:* ${d.plan.nombre} · ${d.plan.precio}${d.anual ? ` (${t.anual})` : ""}`
-      : `*${t.plan}:* ${PLAN_GRATIS.nombre[lang]} (${t.soloBasico(basico.nombre[lang])})`,
-    d.plan ? t.quiero : t.quieroGratis,
+      ? `${EMOJI_PLAN[d.plan.id] ?? "💜"} *${t.plan} ${d.plan.nombre}* · ${d.plan.precio}${d.anual ? ` (${t.anual})` : ""}`
+      : `🌱 *${t.plan} ${PLAN_GRATIS.nombre[lang]}* · ${t.soloBasico(basico.nombre[lang])}`,
+    RAYA,
+    "",
+    d.plan ? `🚀 ${t.quiero}` : `🚀 ${t.quieroGratis}`,
   ]
     .filter((x) => x !== null)
     .join("\n");
 }
+
+const EMOJI_PLAN: Record<string, string> = { plata: "🥈", oro: "🥇", diamante: "💎", black: "🖤" };
 
 /* ── Textos ──────────────────────────────────────────────────────────── */
 
@@ -678,7 +703,7 @@ export const TEXTOS_HB = {
     rotulo: "Armá tu colmena de agentes",
     introEyebrow: "Diagnóstico gratis · 1 minuto",
     introTitulo: "¿Qué agentes necesita tu negocio?",
-    introTexto: "Respondé unas preguntas según tu rubro y te mostramos tu colmena: quién atiende, quién publica, quién vende y quién ordena.",
+    introTexto: "Construí tus agentes en minutos y disfrutá el placer de dedicar ese tiempo a todo lo que te gusta hacer.",
     introPuntos: ["Preguntas para tu rubro", "Tu colmena al instante", "Te la mandamos por WhatsApp"],
     introPlanes: "Gratis o desde USD 19 por mes",
     empezar: "Empezar",
@@ -724,7 +749,8 @@ export const TEXTOS_HB = {
     reabrir: "¿No se abrió? Abrir WhatsApp",
     otraVez: "Armar otra colmena",
     msj: {
-      saludo: "Hola Hivrido! Armé mi colmena de agentes en la web.",
+      saludo: "¡Hola Hivrido! Armé mi colmena de agentes",
+      bajada: "La construí en la web y quiero ponerla a trabajar.",
       datos: "Mis datos",
       nombre: "Nombre",
       negocio: "Negocio",
@@ -734,8 +760,8 @@ export const TEXTOS_HB = {
       plan: "Plan",
       anual: "anual",
       soloBasico: (b: string) => `solo lo básico: ${b}`,
-      quiero: "Quiero activarla.",
-      quieroGratis: "Quiero empezar con lo básico.",
+      quiero: "¡Quiero activarla!",
+      quieroGratis: "¡Quiero empezar con lo básico!",
     },
   },
   en: {
@@ -743,7 +769,7 @@ export const TEXTOS_HB = {
     rotulo: "Build your agent hive",
     introEyebrow: "Free assessment · 1 minute",
     introTitulo: "Which agents does your business need?",
-    introTexto: "Answer a few questions about your field and we'll show you your hive: who answers, who posts, who sells and who keeps things in order.",
+    introTexto: "Build your agents in minutes and enjoy spending that time on everything you love to do.",
     introPuntos: ["Questions for your field", "Your hive, instantly", "Sent to you on WhatsApp"],
     introPlanes: "Free, or from USD 19 a month",
     empezar: "Start",
@@ -788,7 +814,8 @@ export const TEXTOS_HB = {
     reabrir: "Didn't open? Open WhatsApp",
     otraVez: "Build another hive",
     msj: {
-      saludo: "Hi Hivrido! I built my agent hive on your website.",
+      saludo: "Hi Hivrido! I built my agent hive",
+      bajada: "I put it together on your website and I want it working.",
       datos: "My details",
       nombre: "Name",
       negocio: "Business",
@@ -798,8 +825,8 @@ export const TEXTOS_HB = {
       plan: "Plan",
       anual: "yearly",
       soloBasico: (b: string) => `basics only: ${b}`,
-      quiero: "I'd like to activate it.",
-      quieroGratis: "I'd like to start with the basics.",
+      quiero: "I'd like to activate it!",
+      quieroGratis: "I'd like to start with the basics!",
     },
   },
 } as const;
