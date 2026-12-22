@@ -648,6 +648,9 @@ type Stage = {
   spin: { start: number; from: number; dur: number } | null;
   render: () => void;
   schedule?: () => void;
+  /** La compilación en paralelo en curso: liberar el renderer antes de que
+      termine deja a three consultando programas que ya no existen. */
+  compilando?: Promise<void>;
 };
 
 export function EmblemCoin({
@@ -871,6 +874,13 @@ export function EmblemCoin({
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      const pendiente = stage.current?.compilando;
+      renderer.domElement.remove();
+      stage.current = null;
+      if (pendiente) void pendiente.then(liberar);
+      else liberar();
+    };
+    function liberar() {
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {
           if (o instanceof THREE.Mesh) o.geometry.dispose();
@@ -883,9 +893,7 @@ export function EmblemCoin({
       envRT.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
-      renderer.domElement.remove();
-      stage.current = null;
-    };
+    }
   }, [segs]);
 
   React.useEffect(() => {
@@ -989,7 +997,9 @@ export function EmblemCoin({
       // primer cuadro ya no los compila de golpe en el hilo principal.
       {
         const { renderer, scene, camera } = stage.current;
-        await renderer.compileAsync(scene, camera).catch(() => {});
+        const compilando = renderer.compileAsync(scene, camera).then(() => {}, () => {});
+        stage.current.compilando = compilando;
+        await compilando;
         if (cancelled || !stage.current) return;
       }
       if (!firstFace.current) {

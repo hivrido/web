@@ -314,9 +314,23 @@ export function MascotCards({
     };
     const paintChar = (i: number, canvas: HTMLCanvasElement | null, cp: CharParams) => {
       if (!canvas) return;
+      const w = canvas.width, h = canvas.height;
+      /* Con una sola tarjeta y sin miniaturas, el lienzo del motor se muestra
+         tal cual en lugar del 2D: copiarlo cuadro a cuadro con drawImage le
+         pedía los píxeles a la GPU en cada cuadro y frenaba el hilo principal. */
+      const gl = st.renderer?.canvas;
+      if (gl && st.list.length === 1 && !thumbRefs.current.some(Boolean) && canvas === canvasRefs.current[0]) {
+        if (gl.parentNode !== canvas.parentNode) {
+          gl.style.cssText = canvas.style.cssText;
+          gl.setAttribute("aria-hidden", "true");
+          canvas.after(gl);
+          canvas.style.visibility = "hidden";
+        }
+        st.renderer!.draw(cp, w, h);
+        return;
+      }
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const w = canvas.width, h = canvas.height;
       if (st.renderer) {
         st.renderer.draw(cp, w, h);
         ctx.clearRect(0, 0, w, h);
@@ -479,6 +493,7 @@ export function MascotCards({
       raf = 0;
       st.kick = () => {};
       vivo = false;
+      st.renderer?.canvas.remove();
       st.renderer?.dispose();
       st.renderer = null;
       st.thumbsDone = "";

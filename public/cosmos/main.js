@@ -432,13 +432,16 @@ const nextPaint = () =>
     // Las flechas y las marcas también mueven el anillo
     for (const b of [el.prev, el.next, $('ticks')]) b?.addEventListener('click', dismiss, { once: true });
     // En celular vertical la pista va debajo de la ficha: justo encima del
-    // pie del HUD, que cambia de alto según el título de cada tarjeta.
+    // pie del HUD, que cambia de alto según el título de cada tarjeta. Se
+    // corre con translate (la variable de Tailwind) y no con top: mover top
+    // ya pintado era un salto de layout que el navegador contaba (CLS 0,18).
+    // offsetTop de un fijo no incluye transformaciones: es la base sin correr.
     const pie = $('hudFoot');
     const vertical = matchMedia('(max-width: 1023px) and (min-height: 561px)');
     const ubicar = () => {
-      el.hint.style.top = vertical.matches && pie
-        ? Math.round(pie.getBoundingClientRect().top - el.hint.offsetHeight - 14) + 'px'
-        : '';
+      if (!(vertical.matches && pie)) { el.hint.style.removeProperty('--tw-translate-y'); return; }
+      const destino = pie.getBoundingClientRect().top - el.hint.offsetHeight - 14;
+      el.hint.style.setProperty('--tw-translate-y', Math.round(destino - el.hint.offsetTop) + 'px');
     };
     if (pie) new ResizeObserver(ubicar).observe(pie);
     vertical.addEventListener('change', ubicar);

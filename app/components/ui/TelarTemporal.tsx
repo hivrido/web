@@ -43,6 +43,7 @@ export default function TelarTemporal({ className = "" }: { className?: string }
 
     let vivo = true;
     let limpiar = () => {};
+    let compilando: Promise<void> | null = null;
 
     const arrancar = async () => {
       const { LoomEngine, INTRO, isSoftwareRenderer, pickQuality } = await import("./telar/motor");
@@ -70,7 +71,9 @@ export default function TelarTemporal({ className = "" }: { className?: string }
       // A pocos cuadros por segundo la intro quedaría un minuto en negro.
       if (software || quieto) motor.seek(4, INTRO.settle);
 
-      await motor.renderer.compileAsync(motor.scene, motor.camera).catch(() => {});
+      compilando = motor.renderer.compileAsync(motor.scene, motor.camera).then(() => {}, () => {});
+      await compilando;
+      compilando = null;
       if (!vivo) return;
 
       if (quieto) {
@@ -92,7 +95,10 @@ export default function TelarTemporal({ className = "" }: { className?: string }
       vivo = false;
       if (conIdle) window.cancelIdleCallback(espera);
       else window.clearTimeout(espera);
-      limpiar();
+      /* Con los shaders todavía compilando, three sigue consultándolos:
+         liberar recién cuando termina. */
+      if (compilando) void compilando.then(() => limpiar());
+      else limpiar();
     };
   }, []);
 

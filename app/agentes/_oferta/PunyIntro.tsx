@@ -13,8 +13,10 @@ import type { CharParams, GlossRenderer } from "../../components/ui/mascot-gloss
  *
  * Primero se pinta su versión en 2D (el respaldo del motor, que no necesita
  * WebGL); el motor brillante se pide con el celular a la vista y en un
- * momento libre, y lo reemplaza. Sin WebGL o con pocos recursos queda el
- * respaldo; con movimiento reducido, un cuadro quieto.
+ * momento libre, y su propio lienzo reemplaza al 2D: se muestra tal cual, sin
+ * copiarlo cuadro a cuadro (esa copia le pedía los píxeles a la GPU en cada
+ * cuadro y costaba más que todo el resto de la página). Sin WebGL o con pocos
+ * recursos queda el respaldo; con movimiento reducido, un cuadro quieto.
  */
 
 const PUNY = AGENTES_MASCOTA.puny;
@@ -57,8 +59,7 @@ export default function PunyIntro() {
     const medir = () => {
       const r = canvas.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      return [Math.max(1, Math.round(r.width * dpr)), Math.max(1, Math.round(r.height * dpr))] as const;
     };
 
     const pintar = (t: number) => {
@@ -78,13 +79,11 @@ export default function PunyIntro() {
         glint: Math.pow(Math.max(0, 1 - gd / 0.62), 1.4) * 0.8,
         cols: PUNY.colors.map(mod.hexRgb) as [number, number, number][],
       };
-      medir();
-      const { width: w, height: h } = canvas;
+      const [w, h] = medir();
       if (gloss) {
         gloss.draw(cp, w, h);
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(gloss.canvas, 0, 0);
       } else {
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         mod.drawFallback(ctx, w, h, PUNY.colors, cp.squish, cp.bob);
       }
     };
@@ -113,6 +112,11 @@ export default function PunyIntro() {
         if (cancelado) { r?.dispose(); return; }
         gloss = r;
         motorCargado = true;
+        if (r) {
+          r.canvas.className = "ac-puny-gl";
+          canvas.after(r.canvas);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
         pintar((performance.now() - t0) / 1000);
       });
     };
@@ -162,6 +166,7 @@ export default function PunyIntro() {
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointermove", mueve);
       rebote.current = () => {};
+      gloss?.canvas.remove();
       gloss?.dispose();
     };
   }, []);

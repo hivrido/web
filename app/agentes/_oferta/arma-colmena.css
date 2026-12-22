@@ -219,6 +219,8 @@
   pointer-events: none;
 }
 .ac-puny canvas { display: block; width: 100%; height: 100%; }
+/* El lienzo del motor, encima del 2D, que queda tapado. */
+.ac-puny .ac-puny-gl { position: absolute; inset: 0; }
 .ac-intro .ac-texto { margin: 4px 0 10px; }
 .ac-puntos { display: grid; gap: 7px; margin: 4px 0 20px; padding: 0; list-style: none; text-align: left; }
 .ac-puntos li {

@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   experimental: {
     /* El CSS va dentro del HTML en vez de en <link>: eran dos hojas que
        bloqueaban el primer pintado ~450 ms en 4G. */
-    inlineCss: true,
+    inlineCss: false,
   },
   /* El anillo institucional es public/web/index.html, no una página de Next:
      Next no resuelve el index de una carpeta de public/, y sin una página que
