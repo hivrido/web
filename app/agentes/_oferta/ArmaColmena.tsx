@@ -49,6 +49,7 @@ import {
 } from "../../lib/arma-colmena";
 import { MESES_ANUAL, PLANES, T, usd, wa, whatsappNumber, type Lang } from "../../lib/oferta";
 import { medir } from "../../lib/medir";
+import PunyIntro from "./PunyIntro";
 import "../../components/ui/boton-flujo.css";
 import "./arma-colmena.css";
 
@@ -402,11 +403,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
         <div className={`ac-cuerpo is-${pant.id}`} key={paso} data-dir={dir} ref={cuerpo}>
           {pant.id === "intro" ? (
             <div className="ac-intro">
-              <div className="ac-intro-hex" aria-hidden="true">
-                {[0, ...ANGULOS].map((g, i) => (
-                  <i key={i} style={{ "--i": i, "--x": i ? Math.cos((g * Math.PI) / 180) : 0, "--y": i ? Math.sin((g * Math.PI) / 180) : 0 } as CSSProperties} />
-                ))}
-              </div>
+              <PunyIntro />
               <p className="ac-eyebrow">{tx.introEyebrow}</p>
               <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.introTitulo}</h3>
               <p className="ac-texto">{tx.introTexto}</p>
