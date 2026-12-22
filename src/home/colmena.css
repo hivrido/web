@@ -200,6 +200,14 @@
   border: 1px solid rgba(255, 10, 130, 0.3); border-radius: clamp(10px, 1.4vw, 18px);
 }
 .hh-colmena-ficha[hidden] { display: none; }
+/* Entra entera en el recuadro, sin barra: la ficha es contenedor de su propio
+   alto y titular, textos, botones y espacios se achican con él (cqh) cuando
+   el recuadro es bajo, como en /agentes. El scroll queda solo de respaldo. */
+.hh-colmena-ficha { container-type: size; gap: 0; padding: clamp(16px, 2.2vw, 30px) clamp(18px, 2.6vw, 34px); scrollbar-width: none; }
+.hh-colmena-ficha::-webkit-scrollbar { display: none; }
+.hh-colmena-ficha > :not(:first-child) { margin-top: clamp(4px, 2.5cqh, 12px); }
+.hh-colmena-ficha > .hh-colmena-cta { margin-top: clamp(8px, 4cqh, 26px); }
+@media (max-width: 400px) { .hh-colmena-ficha .hh-colmena-desc { font-size: 13px; } }
 @media (prefers-reduced-motion: no-preference) {
   .hh-colmena-ficha:not([hidden]) { animation: hh-col-ficha 0.38s var(--hh-ease) both; }
 }
@@ -209,7 +217,7 @@
 /* Cerrar: el mismo de los paneles del anillo, redondo, con la luz que gira
    por el borde y la cruz que rota al pasar. */
 .hh-colmena-cerrar {
-  position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  position: relative; width: clamp(34px, 11cqh, 44px); height: clamp(34px, 11cqh, 44px); display: grid; place-items: center; cursor: pointer; border-radius: 50%;
   border: 1px solid rgba(255, 10, 130, 0.65); background: color-mix(in srgb, var(--cm) 20%, rgba(10, 8, 18, 0.72));
   color: #fff; font-size: 17px; line-height: 1;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 0 26px -8px var(--cm);
@@ -230,15 +238,15 @@
    del capítulo. */
 .hh-colmena-ficha h4 {
   margin: 0; text-wrap: balance;
-  font-family: var(--hh-disp); font-weight: 800; font-size: clamp(1.35rem, 2.3vw, 2.15rem); line-height: 1.12; letter-spacing: 0.01em;
+  font-family: var(--hh-disp); font-weight: 800; font-size: clamp(1.05rem, min(2.3vw, 6.4cqh), 2.15rem); line-height: 1.12; letter-spacing: 0.01em;
   background: linear-gradient(100deg, #fff, var(--ac, var(--cm)) 30%, #a78bfa 55%, #ff1b8d 78%, #fff);
   background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
 }
 @media (prefers-reduced-motion: no-preference) { .hh-colmena-ficha h4 { animation: hh-frase 8s ease-in-out infinite alternate; } }
-.hh-colmena-desc { font-size: 14px; line-height: 1.7; color: var(--hh-gris); white-space: pre-line; }
+.hh-colmena-desc { font-size: clamp(12px, 3.5cqh, 14px); line-height: clamp(1.4em, 5.1cqh, 1.7em); color: var(--hh-gris); white-space: pre-line; }
 .hh-colmena-dato { display: flex; align-items: flex-start; gap: 20px; }
-.hh-colmena-dato b { display: block; font-family: var(--hh-disp); font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 900; line-height: 1; color: var(--hh-lila); }
+.hh-colmena-dato b { display: block; font-family: var(--hh-disp); font-size: clamp(1.1rem, min(2.6vw, 6.4cqh), 1.8rem); font-weight: 900; line-height: 1; color: var(--hh-lila); }
 .hh-colmena-ficha small { display: block; font-family: var(--hh-disp); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hh-tenue); margin-top: 6px; }
 .hh-colmena-barra { flex: 1; padding-top: 2px; }
 .hh-colmena-barra > div { display: flex; justify-content: space-between; }
@@ -248,13 +256,13 @@
 .hh-colmena-barra i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #ff0a82, #7b00ff); transition: width 0.9s ease-out; }
 .hh-colmena-tags { display: flex; flex-wrap: wrap; gap: 7px; }
 .hh-colmena-tags button {
-  font-family: var(--hh-disp); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 14px; cursor: pointer; border-radius: 999px;
+  font-family: var(--hh-disp); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: clamp(4px, 1.7cqh, 7px) 14px; cursor: pointer; border-radius: 999px;
   border: 1px solid rgba(255, 10, 130, 0.3); color: rgba(255, 10, 130, 0.8); background: rgba(255, 10, 130, 0.04);
   transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 .hh-colmena-tags button:hover { border-color: rgba(255, 10, 130, 0.8); color: var(--cm); background: rgba(255, 10, 130, 0.1); }
 .hh-colmena-cta {
-  position: relative; justify-self: start; margin-top: 14px; padding: 15px 28px; border-radius: 999px; color: #fff !important;
+  position: relative; justify-self: start; margin-top: clamp(2px, 2.6cqh, 14px); padding: clamp(10px, 3.6cqh, 15px) 28px; border-radius: 999px; color: #fff !important;
   background: linear-gradient(100deg, #ff0a82, #c026d3 45%, #7c3aed); box-shadow: 0 0 28px -8px var(--cm);
   font-family: var(--hh-disp); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   transition: box-shadow 0.3s, transform 0.3s;
