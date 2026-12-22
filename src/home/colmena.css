@@ -206,7 +206,7 @@
 .hh-colmena-ficha { container-type: size; gap: 0; padding: clamp(16px, 2.2vw, 30px) clamp(18px, 2.6vw, 34px); scrollbar-width: none; }
 .hh-colmena-ficha::-webkit-scrollbar { display: none; }
 .hh-colmena-ficha > :not(:first-child) { margin-top: clamp(4px, 2.5cqh, 12px); }
-.hh-colmena-ficha > .hh-colmena-cta { margin-top: clamp(8px, 4cqh, 26px); }
+.hh-colmena-ficha > .hh-colmena-cta { margin-top: clamp(18px, 7cqh, 36px); }
 @media (max-width: 400px) { .hh-colmena-ficha .hh-colmena-desc { font-size: 13px; } }
 @media (prefers-reduced-motion: no-preference) {
   .hh-colmena-ficha:not([hidden]) { animation: hh-col-ficha 0.38s var(--hh-ease) both; }
