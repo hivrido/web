@@ -1,134 +1,174 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { deviceTier } from "../../components/immersive/quality";
-import type { PeekBlob } from "../../components/ui/peek-blob";
+import { AGENTES_MASCOTA } from "../../lib/agentes-mascotas";
+import type { CharParams, GlossRenderer } from "../../components/ui/mascot-gloss";
 
 /**
- * PUNY en la pantalla de inicio de «Armá tu colmena»: el mismo personaje del
- * núcleo de la colmena de la portada (app/components/ui/peek-blob.ts), en su
- * hexágono violeta. Respira, parpadea y mira solo; con mouse sigue al
- * puntero, y al tocarlo se agacha y vuelve a asomar.
+ * PUNY en la pantalla de inicio de «Armá tu colmena»: la gota con cuerpo de
+ * /colmena-agentes (app/components/ui/mascot-gloss.ts), sola, sin la tarjeta.
+ * Flota, parpadea y mira alrededor; con mouse sigue al puntero, y al tocarlo
+ * rebota.
  *
- * Debajo del lienzo va su dibujo fijo, en la pose de reposo: es lo que se ve
- * mientras el motor llega y lo único que queda en equipos sin WebGL o con
- * pocos recursos. El motor se pide recién con el celular a la vista y en un
- * momento libre, para no competir con la primera pintura de la página.
+ * Primero se pinta su versión en 2D (el respaldo del motor, que no necesita
+ * WebGL); el motor brillante se pide con el celular a la vista y en un
+ * momento libre, y lo reemplaza. Sin WebGL o con pocos recursos queda el
+ * respaldo; con movimiento reducido, un cuadro quieto.
  */
 
-const OPCIONES = {
-  color: "#7c3aed",
-  eyeColor: "#ffffff",
-  background: "#7c3aed",
-  glow: "#7c3aed",
-  borde: 0,
-  textColor: "#ffd1ea",
-  wordmark: "PUNY",
-  font: '"Orbitron", system-ui, sans-serif',
-  energy: 0.62,
-  aberration: 1.1,
-  floor: 0.3,
-  zoom: 1.85,
-  alzarOjos: 80,
-  alcance: 2.3,
-};
-
-/* La mirada hacia el puntero satura a esta distancia, en px. */
-const ALCANCE_MIRADA = 200;
-/* Sin moverse el puntero, vuelve a mirar por su cuenta. */
+const PUNY = AGENTES_MASCOTA.puny;
+/* Un ciclo de respiración y mirada, y cada cuánto parpadea, en segundos. */
+const CICLO = 6;
+const PARPADEO = 3.4;
+/* La mirada hacia el puntero satura a esta distancia, en px; sin moverse el
+   puntero, vuelve a mirar por su cuenta. */
+const ALCANCE_MIRADA = 220;
 const MIRADA_LIBRE_MS = 2500;
-/* Con el motor ya cargado —al volver al inicio desde otra pantalla—, PUNY
-   se crea apenas se ve, sin esperar un momento libre. */
+/* Con el motor ya cargado —al volver al inicio desde otra pantalla—, PUNY se
+   crea apenas se ve, sin esperar un momento libre. */
 let motorCargado = false;
+
+type Resorte = { x: number; v: number };
+const resorte = (s: Resorte, objetivo: number, k: number, c: number, dt: number) => {
+  s.v += ((objetivo - s.x) * k - s.v * c) * dt;
+  s.x += s.v * dt;
+};
 
 export default function PunyIntro() {
   const cv = useRef<HTMLCanvasElement>(null);
-  const puny = useRef<PeekBlob | null>(null);
-  const [vivo, setVivo] = useState(false);
-  const ojo = useId();
+  const rebote = useRef(() => {});
 
   useEffect(() => {
     const canvas = cv.current;
-    if (!canvas || deviceTier() === 0) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let visible = false;
-    let cancelado = false;
+    const bajo = deviceTier() === 0;
+
+    let gloss: GlossRenderer | null = null;
+    let mod: typeof import("../../components/ui/mascot-gloss") | null = null;
+    let visible = false, cancelado = false, raf = 0, ultimo = -1;
     let cancelarEspera: (() => void) | null = null;
-    let libre = 0;
+    let apuntado = 0, haciaX = 0, haciaY = 0;
+    const lx: Resorte = { x: 0, v: 0 }, ly: Resorte = { x: 0, v: 0 }, sq: Resorte = { x: 0, v: 0 };
+    const t0 = performance.now();
 
-    const sync = () => puny.current?.setRunning(visible && !document.hidden);
+    const medir = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    };
 
-    const crear = () => {
-      import("../../components/ui/peek-blob").then(({ crearPeekBlob }) => {
+    const pintar = (t: number) => {
+      if (!mod) return;
+      const th = (2 * Math.PI * t) / CICLO;
+      const tb = t % PARPADEO;
+      const hue = (quieto ? 0 : 0.12 * Math.sin(th)) + 0.6 * lx.x + 0.4 * ly.x;
+      const gd = Math.hypot(lx.x, ly.x * 1.2 + 0.1);
+      const cp: CharParams = {
+        shape: mod.SHAPES[PUNY.shape],
+        phase: quieto ? 0.6 : th,
+        look: [lx.x, ly.x],
+        blink: quieto ? 0 : Math.max(0, 1 - Math.abs(tb - PARPADEO * 0.26) / 0.085),
+        squish: Math.max(-1.2, Math.min(1.2, sq.x * 0.12)),
+        bob: quieto ? 0 : Math.sin(th),
+        hue,
+        glint: Math.pow(Math.max(0, 1 - gd / 0.62), 1.4) * 0.8,
+        cols: PUNY.colors.map(mod.hexRgb) as [number, number, number][],
+      };
+      medir();
+      const { width: w, height: h } = canvas;
+      if (gloss) {
+        gloss.draw(cp, w, h);
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(gloss.canvas, 0, 0);
+      } else {
+        mod.drawFallback(ctx, w, h, PUNY.colors, cp.squish, cp.bob);
+      }
+    };
+
+    const cuadro = (now: number) => {
+      raf = 0;
+      if (!visible || document.hidden || quieto || bajo) return;
+      const t = (now - t0) / 1000;
+      const dt = ultimo < 0 ? 0.016 : Math.min(0.05, t - ultimo);
+      ultimo = t;
+      const libre = now - apuntado > MIRADA_LIBRE_MS;
+      const th = (2 * Math.PI * t) / CICLO;
+      resorte(lx, libre ? 0.45 * Math.sin(th + 0.5) : haciaX, 90, 14, dt);
+      resorte(ly, libre ? 0.25 * Math.sin(th * 2) : haciaY, 90, 14, dt);
+      resorte(sq, 0, 260, 9, dt);
+      pintar(t);
+      raf = requestAnimationFrame(cuadro);
+    };
+    const sync = () => {
+      if (visible && !document.hidden && !raf && !quieto && !bajo) { ultimo = -1; raf = requestAnimationFrame(cuadro); }
+    };
+
+    const crearMotor = () => {
+      if (!mod || bajo) return;
+      mod.GlossRenderer.crear().then((r) => {
+        if (cancelado) { r?.dispose(); return; }
+        gloss = r;
         motorCargado = true;
-        if (cancelado) return;
-        puny.current = crearPeekBlob(canvas, { ...OPCIONES, quieto });
-        if (!puny.current) return;
-        setVivo(true);
-        sync();
+        pintar((performance.now() - t0) / 1000);
       });
     };
 
+    /* El respaldo 2D y el motor viven en el mismo módulo: llega con el
+       celular cerca de la pantalla, y el motor espera un momento libre. */
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && !cancelarEspera) {
-        if (motorCargado) {
-          crear();
-          cancelarEspera = () => {};
-        } else if (typeof window.requestIdleCallback === "function") {
-          const id = window.requestIdleCallback(crear, { timeout: 1200 });
-          cancelarEspera = () => window.cancelIdleCallback(id);
-        } else {
-          const id = window.setTimeout(crear, 400);
-          cancelarEspera = () => window.clearTimeout(id);
-        }
+        cancelarEspera = () => {};
+        import("../../components/ui/mascot-gloss").then((m) => {
+          if (cancelado) return;
+          mod = m;
+          pintar(0.1);
+          if (motorCargado) crearMotor();
+          else if (typeof window.requestIdleCallback === "function") {
+            const id = window.requestIdleCallback(crearMotor, { timeout: 1200 });
+            cancelarEspera = () => window.cancelIdleCallback(id);
+          } else {
+            const id = window.setTimeout(crearMotor, 400);
+            cancelarEspera = () => window.clearTimeout(id);
+          }
+          sync();
+        });
       }
       sync();
-    });
+    }, { rootMargin: "200px 0px" });
     io.observe(canvas);
     document.addEventListener("visibilitychange", sync);
 
-    /* Con mouse, mira al puntero mientras se mueve. */
     const mueve = (e: PointerEvent) => {
-      if (!puny.current || !visible || e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || !visible) return;
       const r = canvas.getBoundingClientRect();
       const lim = (v: number) => Math.max(-1, Math.min(1, v / ALCANCE_MIRADA));
-      puny.current.mirar([lim(e.clientX - (r.left + r.width / 2)), lim(e.clientY - (r.top + r.height / 2))]);
-      window.clearTimeout(libre);
-      libre = window.setTimeout(() => puny.current?.mirar(null), MIRADA_LIBRE_MS);
+      haciaX = lim(e.clientX - (r.left + r.width / 2));
+      haciaY = -lim(e.clientY - (r.top + r.height / 2));
+      apuntado = performance.now();
     };
-    if (!quieto) window.addEventListener("pointermove", mueve, { passive: true });
+    if (!quieto && !bajo) window.addEventListener("pointermove", mueve, { passive: true });
+    rebote.current = () => { sq.v -= 14; sync(); };
 
     return () => {
       cancelado = true;
       cancelarEspera?.();
+      if (raf) cancelAnimationFrame(raf);
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointermove", mueve);
-      window.clearTimeout(libre);
-      puny.current?.dispose();
-      puny.current = null;
+      rebote.current = () => {};
+      gloss?.dispose();
     };
   }, []);
 
   return (
-    <div className={`ac-puny${vivo ? " is-vivo" : ""}`} aria-hidden="true" onPointerDown={() => puny.current?.agachar()}>
-      <svg className="ac-puny-fijo" viewBox="0 0 96 110">
-        <defs>
-          <radialGradient id={ojo} cx="0.42" cy="0.36" r="0.7">
-            <stop offset="0.55" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#d8c8ff" />
-          </radialGradient>
-        </defs>
-        <polygon points="48,0 96,27.5 96,82.5 48,110 0,82.5 0,27.5" fill="#7c3aed" />
-        <text x="48" y="35.5" textAnchor="middle">PUNY</text>
-        <ellipse cx="36.1" cy="69.2" rx="13.2" ry="18.1" transform="rotate(-27.1 36.1 69.2)" fill={`url(#${ojo})`} />
-        <ellipse cx="75.5" cy="64" rx="11.8" ry="17.3" transform="rotate(6 75.5 64)" fill={`url(#${ojo})`} />
-      </svg>
-      <canvas ref={cv} className="ac-puny-lienzo" />
-      <svg className="ac-puny-marco" viewBox="0 0 96 110">
-        <polygon points="48,1.2 95,28.1 95,81.9 48,108.8 1,81.9 1,28.1" />
-      </svg>
+    <div className="ac-puny" aria-hidden="true" onPointerDown={() => rebote.current()}>
+      <canvas ref={cv} />
     </div>
   );
 }
