@@ -1049,7 +1049,7 @@ export const T = {
     control: {
       meta: "Cada paso queda a la vista",
       cuerpo:
-        "Los agentes trabajan rápido, pero la última palabra es tuya. Antes de salir, cada pieza pasa por una persona del equipo y espera tu OK. Todo queda registrado en el CRM y se publica por los canales oficiales de cada plataforma.",
+        "Los agentes trabajan rápido, pero la última palabra es tuya.",
       escenas: ["Revisión", "Tu OK", "Registro"],
       revisionTitulo: "Revisión humana",
       revisor: "Equipo",
@@ -1238,7 +1238,7 @@ export const T = {
     control: {
       meta: "Every step in plain sight",
       cuerpo:
-        "The agents work fast, but you have the final say. Before anything goes out, a person on our team reviews it and it waits for your OK. Everything is logged in the CRM and published through each platform's official channels.",
+        "The agents work fast, but you have the final say.",
       escenas: ["Review", "Your OK", "Log"],
       revisionTitulo: "Human review",
       revisor: "Team",

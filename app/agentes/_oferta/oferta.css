@@ -429,6 +429,19 @@
   .ofx-cap.is-inv .gd-grid { grid-template-columns: minmax(0, 1fr); }
   .ofx-cap.is-inv .gd-copy { order: -1; }
 }
+/* El celular, más alto que en la home: al lado de una copia larga, la caja
+   apaisada de GROW (16/11) lo dejaba petiso. Tope 100/94: chip y brazo de
+   los conectores miden en em del lienzo, que crece con el alto, y con la
+   caja más alta los más largos («API oficial», «WhatsApp») se cortan contra
+   el borde. */
+@media (min-width: 861px) {
+  .ofx-cap .hh-cap-media.hh-app { aspect-ratio: 100 / 94; }
+}
+/* En tablet GROW estira la caja a todo el ancho y el celular no entraba en
+   la pantalla: vuelve al ancho de la portada. */
+@media (max-width: 860px) {
+  .ofx-cap .gd-demo .hh-app-caja { width: min(100%, 520px); margin-inline: auto; }
+}
 
 /* Los cuatro compromisos, numerados como los pasos de la casa. */
 .ofx-cpuntos { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid rgba(167, 139, 250, 0.14); }
