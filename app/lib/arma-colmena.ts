@@ -3,10 +3,12 @@
  *
  * Dos capas de preguntas: las universales (qué querés conseguir, cómo
  * trabajás, cuánta autonomía) y las de cada rubro, que aparecen según lo que
- * se eligió. Las opciones de las preguntas de rubro suman a agentes concretos
- * y los objetivos suman por etiqueta; `componerColmena` arma con eso una
- * colmena de 4 a 6 agentes más el director. Al final se elige el plan —con
- * Gratis, que deja solo lo básico— y todo sale armado en un WhatsApp.
+ * se eligió. Las que preguntan la especialidad o el tipo de negocio admiten
+ * varias respuestas: casi nadie hace una sola cosa. Las opciones de las
+ * preguntas de rubro suman a agentes concretos y los objetivos suman por
+ * etiqueta; `componerColmena` arma con eso una colmena de 4 a 6 agentes más
+ * el director. Al final se elige el plan —con Gratis, que deja solo lo
+ * básico— y todo sale armado en un WhatsApp.
  *
  * Los planes pagos y sus precios salen de PLANES (oferta.ts).
  */
@@ -160,9 +162,9 @@ export const RUBROS_HB: RubroHB[] = [
     icono: "M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7Zm14 0-3 6a3 3 0 0 0 6 0l-3-6Z",
     preguntas: [
       {
-        id: "especialidad", tipo: "una",
-        titulo: { es: "¿Qué especialidad trabajás?", en: "What's your practice area?" },
-        rotulo: { es: "Especialidad", en: "Practice area" },
+        id: "especialidad", tipo: "varias",
+        titulo: { es: "¿Qué especialidades trabajás?", en: "What are your practice areas?" },
+        rotulo: { es: "Especialidades", en: "Practice areas" },
         opciones: [
           op("migraciones", "Migraciones", "Immigration"), op("familia", "Familia", "Family"), op("laboral", "Laboral", "Employment"),
           op("penal", "Penal", "Criminal"), op("empresas", "Empresas y comercial", "Corporate & commercial"),
@@ -212,7 +214,7 @@ export const RUBROS_HB: RubroHB[] = [
     icono: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
     preguntas: [
       {
-        id: "tipo", tipo: "una",
+        id: "tipo", tipo: "varias",
         titulo: { es: "¿Qué tipo de artista sos?", en: "What kind of artist are you?" },
         rotulo: { es: "Tipo", en: "Type" },
         opciones: [
@@ -269,12 +271,12 @@ export const RUBROS_HB: RubroHB[] = [
     icono: "M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z",
     preguntas: [
       {
-        id: "foco", tipo: "una",
+        id: "foco", tipo: "varias",
         titulo: { es: "¿A qué te dedicás?", en: "What's your focus?" },
         rotulo: { es: "Foco", en: "Focus" },
         opciones: [
           op("ventas", "Ventas", "Sales"), op("alquileres", "Alquileres", "Rentals"), op("administracion", "Administración", "Property management"),
-          op("desarrollos", "Desarrollos", "Developments"), op("todo", "Un poco de todo", "A bit of everything"),
+          op("desarrollos", "Desarrollos", "Developments"),
         ],
       },
       {
@@ -354,7 +356,7 @@ export const RUBROS_HB: RubroHB[] = [
     icono: "M3 18V7m0 6h18v5m0-5a3 3 0 0 0-3-3h-7v3M7.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
     preguntas: [
       {
-        id: "tipo", tipo: "una",
+        id: "tipo", tipo: "varias",
         titulo: { es: "¿Qué ofrecés?", en: "What do you offer?" },
         rotulo: { es: "Tipo", en: "Type" },
         opciones: [
@@ -440,8 +442,8 @@ export const RUBROS_HB: RubroHB[] = [
     ofrece: true,
     preguntas: [
       {
-        id: "actividad", tipo: "una",
-        titulo: { es: "¿Cuál es tu actividad?", en: "What do you do?" },
+        id: "actividad", tipo: "varias",
+        titulo: { es: "¿A qué te dedicás?", en: "What do you do?" },
         rotulo: { es: "Actividad", en: "Field" },
         opciones: [
           op("contador", "Contador/a", "Accountant"), op("consultor", "Consultor/a", "Consultant"), op("coach", "Coach o terapeuta", "Coach or therapist"),
@@ -479,9 +481,9 @@ export const RUBROS_HB: RubroHB[] = [
     icono: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z",
     preguntas: [
       {
-        id: "tipo", tipo: "una",
-        titulo: { es: "¿Qué tipo de centro tenés?", en: "What kind of practice do you run?" },
-        rotulo: { es: "Tipo", en: "Type" },
+        id: "tipo", tipo: "varias",
+        titulo: { es: "¿Qué especialidades atendés?", en: "Which specialties do you offer?" },
+        rotulo: { es: "Especialidades", en: "Specialties" },
         opciones: [
           op("estetica", "Estética", "Aesthetics"), op("consultorio", "Consultorio médico", "Medical practice"), op("odonto", "Odontología", "Dental"),
           op("bienestar", "Kinesiología o bienestar", "Physio or wellness"), op("psico", "Psicología", "Psychology"), op("otro", "Otro", "Other"),
@@ -542,9 +544,9 @@ export const rubroHB = (id: string | null) => RUBROS_HB.find((r) => r.id === id)
 export const INICIAL_POR_PAGINA: Record<string, { rubro: string; resp?: Respuestas }> = {
   abogados: { rubro: "legal" },
   inmobiliarias: { rubro: "inmobiliaria" },
-  contratistas: { rubro: "profesional", resp: { actividad: "tecnico" } },
-  "salud-estetica": { rubro: "salud", resp: { tipo: "estetica" } },
-  restaurantes: { rubro: "hotel", resp: { tipo: "restaurante" } },
+  contratistas: { rubro: "profesional", resp: { actividad: ["tecnico"] } },
+  "salud-estetica": { rubro: "salud", resp: { tipo: ["estetica"] } },
+  restaurantes: { rubro: "hotel", resp: { tipo: ["restaurante"] } },
   comercios: { rubro: "ecommerce" },
   profesionales: { rubro: "profesional" },
 };
@@ -687,9 +689,9 @@ export const TEXTOS_HB = {
     varias: "Podés marcar varias",
     rubroTitulo: "¿Cuál describe mejor tu actividad?",
     verColmena: "Ver mi colmena",
-    colmenaEyebrow: "Tu colmena personalizada",
     conteo: (n: number) => `${n} agentes + 1 director`,
     autonomia: "Autonomía",
+    mapaRotulo: "Tu colmena: tocá cada agente para ver qué hace",
     activar: "Activar mi colmena",
     planTitulo: "Elegí cómo activarla",
     paraVos: "Para vos",
@@ -742,9 +744,9 @@ export const TEXTOS_HB = {
     varias: "Pick as many as you like",
     rubroTitulo: "What best describes what you do?",
     verColmena: "See my hive",
-    colmenaEyebrow: "Your custom hive",
     conteo: (n: number) => `${n} agents + 1 director`,
     autonomia: "Autonomy",
+    mapaRotulo: "Your hive: tap each agent to see what it does",
     activar: "Activate my hive",
     planTitulo: "Choose how to activate it",
     paraVos: "For you",

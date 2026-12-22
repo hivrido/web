@@ -10,9 +10,13 @@
  * - «Atrás», arriba a la izquierda, vuelve una pantalla con todo lo
  *   contestado a la vista, para cambiar lo que haga falta. Cambiar el rubro
  *   borra solo las respuestas propias del rubro anterior.
+ * - La colmena es un panal que se presenta solo: enciende un agente por vez
+ *   y abajo se lee qué hace. Tocar un hexágono lo elige y frena el recorrido.
  * - El plan va al final. Gratis apaga la colmena salvo el agente básico, y
  *   se ve: los hexágonos se apagan uno por uno. Cualquier plan pago la deja
  *   entera y suma la revisión con un experto.
+ * - Cada pantalla entra entera en el celular: nada se desplaza por dentro.
+ *   El scroll propio del cuerpo queda solo de respaldo, para letra agrandada.
  * - El mensaje de WhatsApp lleva todo: datos, respuestas, agentes y plan.
  *
  * Preguntas, agentes, el motor y los textos viven en app/lib/arma-colmena.ts;
@@ -58,6 +62,8 @@ const ETAPA: Record<Pantalla["id"], number> = { intro: 0, rubro: 0, preguntas: 0
 
 /** Lo que tarda en avanzar sola una pregunta de una respuesta: se llega a ver la marca. */
 const AUTO_MS = 320;
+/** Lo que queda encendido cada agente mientras la colmena se presenta sola. */
+const GIRO_MS = 2600;
 
 const CORONA = "M2 7.5l5.2 4.2L12 4l4.8 7.7L22 7.5l-2.3 12H4.3L2 7.5Z";
 const HEXAGONO = "M7 3h10l5 9-5 9H7l-5-9 5-9Z";
@@ -95,6 +101,10 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
   const [anual, setAnual] = useState(false);
   const [datos, setDatos] = useState<Datos>({ nombre: "", negocio: "", email: "" });
   const [intento, setIntento] = useState(false);
+  /* El agente encendido en la colmena (0 es el director) y si el panal sigue
+     presentándose solo: deja de hacerlo apenas la persona toca uno. */
+  const [foco, setFoco] = useState(0);
+  const [solo, setSolo] = useState(true);
 
   const timer = useRef<number | undefined>(undefined);
   const movido = useRef(false);
@@ -102,7 +112,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
   const enviar = useRef<HTMLAnchorElement>(null);
   const caja = useRef<HTMLDivElement>(null);
   const cuerpo = useRef<HTMLDivElement>(null);
-  const tarjetaPlan = useRef<HTMLDivElement>(null);
+  const visible = useRef(false);
 
   const rubro = rubroHB(rubroId);
   const pantallas = useMemo<Pantalla[]>(() => {
@@ -120,6 +130,8 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
   const pant = pantallas[Math.min(paso, pantallas.length - 1)];
   const colmena = useMemo(() => (rubro ? componerColmena(rubro, resp) : []), [rubro, resp]);
   const basico = colmena.find((a) => a.basico) ?? colmena[0];
+  const enFoco = colmena[foco - 1] ?? DIRECTOR;
+  const autonomia = AUTONOMIA.opciones?.find((o) => o.id === resp.autonomia)?.texto[lang];
 
   /* El plan: el que se eligió o, mientras tanto, el que conviene. */
   const recomendado = planRecomendado(resp);
@@ -178,7 +190,13 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     const el = caja.current;
     if (!el) return;
     const html = document.documentElement;
-    const io = new IntersectionObserver(([e]) => html.classList.toggle("ac-en-pantalla", e.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e.isIntersecting;
+        html.classList.toggle("ac-en-pantalla", e.isIntersecting);
+      },
+      { threshold: 0.25 },
+    );
     io.observe(el);
     return () => {
       io.disconnect();
@@ -186,11 +204,25 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     };
   }, []);
 
+  /* El recorrido de la colmena: pasa al siguiente agente solo con el celular a
+     la vista y la pestaña abierta. Con movimiento reducido no gira: se toca. */
+  const enColmena = pant.id === "colmena";
+  const nodos = colmena.length + 1;
+  useEffect(() => {
+    if (!enColmena || !solo || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => {
+      if (visible.current && !document.hidden) setFoco((f) => (f + 1) % nodos);
+    }, GIRO_MS);
+    return () => window.clearInterval(t);
+  }, [enColmena, solo, nodos]);
+
   const ir = (n: number, d: 1 | -1) => {
     window.clearTimeout(timer.current);
     movido.current = true;
     setDir(d);
     setPaso(n);
+    setFoco(0);
+    setSolo(true);
   };
   const atras = () => ir(paso - 1, -1);
 
@@ -236,19 +268,6 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     const nuevo = { ...resp, [q.id]: id };
     setResp(nuevo);
     if (qs.every((x) => x.tipo === "una" && respondida(x, nuevo[x.id]))) avanzarLuego(pant, paso);
-  };
-
-  /* Al elegir un plan, la tarjeta de abajo —el aviso de Gratis y el botón para
-     subir— entra en la pantalla del celular sin mover la página. */
-  const elegirPlan = (id: string) => {
-    setPlanId(id);
-    requestAnimationFrame(() => {
-      const c = cuerpo.current;
-      const t = tarjetaPlan.current;
-      if (!c || !t) return;
-      const falta = t.offsetTop + t.offsetHeight + 16 - (c.scrollTop + c.clientHeight);
-      if (falta > 0) c.scrollTo({ top: c.scrollTop + falta, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    });
   };
 
   const otraVez = () => {
@@ -426,33 +445,46 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
 
           {pant.id === "colmena" && rubro ? (
             <>
-              <p className="ac-eyebrow">{tx.colmenaEyebrow} · {rubro.nombre[lang]}</p>
+              {/* «Tu colmena» ya lo dice la barra de arriba: acá va el rubro */}
+              <p className="ac-eyebrow">{rubro.nombre[lang]}</p>
               <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.conteo(colmena.length)}</h3>
-              <Mapa lang={lang} colmena={colmena} />
-              {resp.autonomia ? (
-                <p className="ac-chip">
-                  {tx.autonomia}: <b>{AUTONOMIA.opciones?.find((o) => o.id === resp.autonomia)?.texto[lang]}</b>
-                </p>
-              ) : null}
-              <ul className="ac-agentes">
-                <li className="is-director">
-                  <b>{DIRECTOR.nombre[lang]}</b>
-                  <span>{DIRECTOR.que[lang]}</span>
-                </li>
-                {colmena.map((a, i) => (
-                  <li key={a.id} style={{ "--i": i } as CSSProperties}>
-                    <b>{a.nombre[lang]}</b>
-                    <span>{a.que[lang]}</span>
-                  </li>
-                ))}
-              </ul>
+              <Mapa
+                lang={lang}
+                colmena={colmena}
+                foco={foco}
+                rotulo={tx.mapaRotulo}
+                extraDirector={autonomia ? `${tx.autonomia}: ${autonomia}.` : undefined}
+                onFoco={(i) => {
+                  setFoco(i);
+                  setSolo(false);
+                }}
+              />
+              {/* Lo que hace el agente encendido. Mientras la colmena gira sola,
+                  la línea de abajo se llena hasta el próximo. Los lectores de
+                  pantalla lo oyen en cada hexágono. */}
+              <div className={`ac-foco${solo ? " is-solo" : ""}`} aria-hidden="true" style={{ "--giro": `${GIRO_MS}ms` } as CSSProperties}>
+                <div className="ac-foco-in" key={foco}>
+                  <p className="ac-foco-cab">
+                    <b>{enFoco.nombre[lang]}</b>
+                    <span>
+                      {foco + 1}/{nodos}
+                    </span>
+                  </p>
+                  <p className="ac-foco-tx">
+                    {enFoco.que[lang]}
+                    {foco === 0 && autonomia ? <b> {tx.autonomia}: {autonomia}.</b> : null}
+                  </p>
+                </div>
+              </div>
               {rubro.nota ? <p className="ac-nota">{rubro.nota[lang]}</p> : null}
             </>
           ) : null}
 
           {pant.id === "plan" ? (
             <>
-              <h3 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-plan">{tx.planTitulo}</h3>
+              {/* El título no se ve: el celular no tiene lugar y las monedas se
+                  explican solas. Sigue nombrando al grupo y recibe el foco. */}
+              <h3 className="ac-h ac-oculto" ref={titulo} tabIndex={-1} id="ac-q-plan">{tx.planTitulo}</h3>
               {/* Un solo interruptor: cada toque pasa de mensual a anual y vuelve */}
               <button
                 type="button"
@@ -476,7 +508,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
                   lang={lang}
                   activa={gratis}
                   etiqueta={`${PLAN_GRATIS.nombre[lang]}, ${usd(0, lang)}`}
-                  onElegir={() => elegirPlan(PLAN_GRATIS.id)}
+                  onElegir={() => setPlanId(PLAN_GRATIS.id)}
                   i={0}
                 />
                 {PLANES.map((p, i) => (
@@ -489,28 +521,31 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
                     activa={p.id === elegido}
                     badge={p.id === recomendado ? tx.paraVos : undefined}
                     etiqueta={`${tp.plan(p.nombre[lang])}, ${precioDe(p.mes)}${anual ? `, ${tp.facturado}` : ""}${p.id === recomendado ? `, ${tx.paraVos}` : ""}`}
-                    onElegir={() => elegirPlan(p.id)}
+                    onElegir={() => setPlanId(p.id)}
                     i={i + 1}
                   />
                 ))}
               </div>
 
-              <Mapa lang={lang} colmena={colmena} apagada={gratis} chico />
+              <Tira colmena={colmena} apagada={gratis} />
 
-              <div className={`ac-plan${gratis ? " is-gratis" : ` is-${plan?.metal}`}`} aria-live="polite" ref={tarjetaPlan}>
+              <div className={`ac-plan${gratis ? " is-gratis" : ` is-${plan?.metal}`}`} aria-live="polite">
                 {gratis ? (
                   <>
                     <p className="ac-aviso">{tx.gratisAviso(colmena.length - 1, basico?.nombre[lang] ?? "")}</p>
-                    <button type="button" className="ac-subir" onClick={() => elegirPlan(planRec.id)}>
+                    <button type="button" className="ac-subir" onClick={() => setPlanId(planRec.id)}>
                       {tx.subir(planRec.nombre[lang], precioDe(planRec.mes))}
                     </button>
                   </>
                 ) : plan ? (
                   <>
-                    <p className="ac-plan-cab">
-                      <b>{tp.plan(plan.nombre[lang])}</b> <span>{precioDe(plan.mes)}</span>
-                    </p>
-                    {anual ? <p className="ac-plan-anual">{tp.facturado}</p> : null}
+                    <div className="ac-plan-cab">
+                      <p>
+                        <b>{tp.plan(plan.nombre[lang])}</b>
+                        {anual ? <small>{tp.facturado}</small> : null}
+                      </p>
+                      <span>{precioDe(plan.mes)}</span>
+                    </div>
                     <p className="ac-ok">{tx.pagoOk}</p>
                     <p className="ac-texto">{tx.experto}</p>
                     {plan.agentes === "todos" ? <p className="ac-texto">{plan.texto[lang]}</p> : null}
@@ -656,32 +691,83 @@ function Pregunta({
   );
 }
 
-/* ── El mapa de la colmena: el director al centro y los agentes alrededor ── */
+/* ── El mapa de la colmena: el director al centro y los agentes alrededor ──
+   Cada hexágono es un botón. El que está en foco se agranda y brilla, y se
+   enciende su enlace con el director; con el director en foco se encienden
+   todos, porque es el que los coordina. */
 
 const ANGULOS = [-90, -30, 30, 90, 150, 210];
 
 /* El radio y el tamaño de los hexágonos los pone el CSS (--r, --w): acá solo
    la dirección de cada uno. */
-function Mapa({ lang, colmena, apagada = false, chico = false }: { lang: Lang; colmena: AgenteHB[]; apagada?: boolean; chico?: boolean }) {
+function Mapa({
+  lang, colmena, foco, rotulo, extraDirector, onFoco,
+}: {
+  lang: Lang;
+  colmena: AgenteHB[];
+  foco: number;
+  rotulo: string;
+  extraDirector?: string;
+  onFoco: (i: number) => void;
+}) {
   const nodos = colmena.slice(0, ANGULOS.length).map((a, i) => {
     const rad = (ANGULOS[i] * Math.PI) / 180;
-    return { a, g: ANGULOS[i], x: Math.cos(rad), y: Math.sin(rad), off: apagada && !a.basico };
+    return { a, g: ANGULOS[i], x: Math.cos(rad), y: Math.sin(rad) };
   });
+  const etiqueta = (a: Pick<AgenteHB, "nombre" | "que">, extra?: string) => `${a.nombre[lang]}: ${a.que[lang]}${extra ? ` ${extra}` : ""}`;
   return (
-    <div className={`ac-mapa${chico ? " is-chico" : ""}${apagada ? " is-apagada" : ""}`} aria-hidden="true">
-      {nodos.map(({ a, g, off }, i) => (
-        <i key={a.id} className={`ac-linea${off ? " is-off" : ""}`} style={{ "--a": `${g}deg`, "--i": i } as CSSProperties} />
-      ))}
-      <span className={`ac-hex is-director${apagada ? " is-off" : ""}`}>
-        {chico ? null : <span>{DIRECTOR.corto[lang]}</span>}
-      </span>
-      {nodos.map(({ a, x, y, off }, i) => (
-        <span
+    <div className="ac-mapa" role="group" aria-label={rotulo}>
+      {nodos.map(({ a, g }, i) => (
+        <i
           key={a.id}
-          className={`ac-hex${a.basico ? " is-basico" : ""}${off ? " is-off" : ""}`}
+          className={`ac-linea${foco === 0 || foco === i + 1 ? " is-foco" : ""}`}
+          style={{ "--a": `${g}deg`, "--i": i } as CSSProperties}
+          aria-hidden="true"
+        />
+      ))}
+      <button
+        type="button"
+        data-lumen="off"
+        className={`ac-nodo${foco === 0 ? " is-foco" : ""}`}
+        aria-pressed={foco === 0}
+        aria-label={etiqueta(DIRECTOR, extraDirector)}
+        onClick={() => onFoco(0)}
+      >
+        <span className="ac-hex is-director" aria-hidden="true">
+          <span>{DIRECTOR.corto[lang]}</span>
+        </span>
+      </button>
+      {nodos.map(({ a, x, y }, i) => (
+        <button
+          key={a.id}
+          type="button"
+          data-lumen="off"
+          className={`ac-nodo${foco === i + 1 ? " is-foco" : ""}`}
           style={{ "--x": x, "--y": y, "--i": i } as CSSProperties}
+          aria-pressed={foco === i + 1}
+          aria-label={etiqueta(a)}
+          onClick={() => onFoco(i + 1)}
         >
-          {chico ? null : <span>{a.corto[lang]}</span>}
+          <span className={`ac-hex${a.basico ? " is-basico" : ""}`} aria-hidden="true">
+            <span>{a.corto[lang]}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ── La tira del plan: la misma colmena en una fila de panal, con el director
+   al medio. Con Gratis se apagan todos menos el básico, uno detrás de otro. */
+
+function Tira({ colmena, apagada }: { colmena: AgenteHB[]; apagada: boolean }) {
+  const mitad = Math.ceil(colmena.length / 2);
+  const fila = [...colmena.slice(0, mitad), null, ...colmena.slice(mitad)];
+  return (
+    <div className={`ac-tira${apagada ? " is-apagada" : ""}`} style={{ "--n": fila.length } as CSSProperties} aria-hidden="true">
+      {fila.map((a, i) => (
+        <span key={a?.id ?? DIRECTOR.id} className="ac-nodo" style={{ "--i": i, "--y": i % 2 } as CSSProperties}>
+          <span className={`ac-hex${a ? (a.basico ? " is-basico" : "") : " is-director"}${apagada && !a?.basico ? " is-off" : ""}`} />
         </span>
       ))}
     </div>
