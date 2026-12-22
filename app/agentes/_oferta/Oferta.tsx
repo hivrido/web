@@ -86,7 +86,10 @@ function Hero({ lang, t, titulo, texto, otra, pagina }: P & { titulo: string; te
       <Hive />
       <div className="section-container">
         <div className="ofx-hero-top">
-          <p className="dw-hero-eyebrow">{t.eyebrow}</p>
+          <p className="dw-hero-eyebrow ofx-hero-marca">
+            <b>{t.heroEyebrow[0]}</b>
+            <span>{t.heroEyebrow[1]}</span>
+          </p>
           <a className="ofx-idioma" href={otra} hrefLang={lang === "es" ? "en" : "es"} lang={lang === "es" ? "en" : "es"}>
             {t.idioma}
           </a>

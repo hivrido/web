@@ -930,6 +930,8 @@ export const T = {
     seoDescripcion:
       "Agentes de IA y el equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
     eyebrow: "Agentes Hivrido",
+    /* La línea de arriba del hero: la marca y lo que la define. */
+    heroEyebrow: ["HIVRIDO", "La unión del humano con la inteligencia artificial"],
     heroTitulo: "Resolvé todo con tu WhatsApp.",
     heroTexto:
       "Agentes de IA y el equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
@@ -1118,6 +1120,7 @@ export const T = {
     seoDescripcion:
       "Hivrido's AI agents and creative team produce your content, post it, run your ads, answer your customers and handle your admin. You approve everything from WhatsApp.",
     eyebrow: "Hivrido Agents",
+    heroEyebrow: ["HIVRIDO", "The union of human and artificial intelligence"],
     heroTitulo: "Get it all done from your WhatsApp.",
     heroTexto:
       "Hivrido's AI agents and creative team produce your content, post it, run your ads, answer your customers and handle your admin. You approve everything from WhatsApp.",
