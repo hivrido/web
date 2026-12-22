@@ -74,29 +74,38 @@
    cualquier clase de acá abajo la pisa. */
 .ac :where(p) { margin: 0; padding: 0; font-size: inherit; line-height: 1.5; color: inherit; }
 
-/* ── Cabecera: volver, la barra en cuatro tramos y la marca ── */
+/* ── Cabecera: atrás, la barra en cuatro tramos y la marca ── */
 .ac-cab {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 6px 18px 10px;
 }
+/* «Atrás» lleva texto: una flecha sola en un círculo no se leía como la
+   forma de volver a cambiar una respuesta. */
 .ac-atras {
+  position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   height: 32px;
-  padding: 0;
-  border: 1px solid var(--ac-borde);
-  border-radius: 50%;
-  background: var(--ac-vidrio);
-  color: rgba(255, 255, 255, 0.8);
+  padding: 0 12px 0 8px;
+  border: 1px solid rgba(195, 139, 255, 0.34);
+  border-radius: 99px;
+  background: rgba(124, 58, 237, 0.13);
+  color: rgba(255, 255, 255, 0.9);
+  font: 700 0.56rem/1 var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.25s, border-color 0.25s;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
 }
-.ac-atras svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ac-atras.lumen-pulso { color: #fff; border-color: rgba(195, 139, 255, 0.55); }
+/* El área de toque llega a 44 px de alto sin agrandar la pastilla. */
+.ac-atras::after { content: ""; position: absolute; inset: -6px -4px; }
+.ac-atras svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ac-atras.lumen-pulso { color: #fff; border-color: rgba(195, 139, 255, 0.62); background: rgba(124, 58, 237, 0.26); }
+.ac-atras:focus-visible { outline: 2px solid var(--violet-light); outline-offset: 2px; }
 .ac-progreso { flex: 1; display: grid; gap: 6px; min-width: 0; }
 .ac-progreso-tx {
   display: flex;
@@ -131,14 +140,16 @@
 .ac-logo { flex: none; width: 22px; height: 22px; }
 .ac-logo svg { width: 100%; height: 100%; fill: none; stroke: #c38bff; stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(195, 139, 255, 0.7)); }
 
-/* ── El cuerpo: la pantalla de turno, con su propio scroll ── */
+/* ── El cuerpo: la pantalla de turno, con su propio scroll ──
+   Sin overscroll-behavior: contain. En el borde, el gesto tiene que seguir
+   en la página; con contain, en táctil la página no se movía si el dedo
+   arrancaba sobre el celular. La rueda con Lenis la resuelve el componente. */
 .ac-cuerpo {
   --d: 1;
   position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 8px 20px 18px;
   scrollbar-width: thin;
   scrollbar-color: rgba(195, 139, 255, 0.35) transparent;

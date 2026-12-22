@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { CATALOG, FACETS } from "../../lib/catalog";
 import PosterCard from "./PosterCard";
 import { medir } from "../../lib/medir";
+import { trabarScroll } from "../../lib/trabar-scroll";
 
 /* Estado compartido mínimo: quién abre el buscador no tiene por qué ser
    pariente de quien lo dibuja. */
@@ -59,12 +60,10 @@ export default function SearchOverlay() {
   /* Con la capa abierta la página de atrás no se mueve. */
   useEffect(() => {
     if (!open) return;
-    const html = document.documentElement;
-    const prev = html.style.overflow;
-    html.style.overflow = "hidden";
+    const soltar = trabarScroll();
     const t = setTimeout(() => inputRef.current?.focus(), 60);
     return () => {
-      html.style.overflow = prev;
+      soltar();
       clearTimeout(t);
     };
   }, [open]);

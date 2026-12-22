@@ -7,6 +7,7 @@ import SectionTitle from "../ui/SectionTitle";
 import MatrixCol from "../ui/MatrixCol";
 import { useScramble } from "../ui/useScramble";
 import { whatsapp } from "../../lib/contacto";
+import { trabarScroll } from "../../lib/trabar-scroll";
 
 // Colores bicolores: Violeta Hivrido + Fucsia Fuxxia
 const COLORS = {
@@ -283,9 +284,9 @@ export default function Services() {
     });
   }, []);
 
+  /* El modal abierto congela el fondo. */
   useEffect(() => {
-    document.body.style.overflow = active !== null ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (active !== null) return trabarScroll();
   }, [active]);
 
   useEffect(() => {

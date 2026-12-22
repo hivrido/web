@@ -57,9 +57,18 @@
   --font-display: var(--font-display);
 }
 
+/* Un solo scroll, el del documento. Con html y body a height: 100% y
+   overflow-x: hidden (que lleva overflow-y a auto), los dos quedaban como
+   contenedores de scroll anidados del alto de la pantalla: en táctil el dedo
+   movía a veces el body y a veces el html, el recorrido quedaba repartido y al
+   volver para arriba se trababa en el borde de uno. ScrollTrigger y la
+   medición escuchan el scroll de window y no se enteraban de los movimientos
+   del body. En escritorio no se notaba porque Lenis deja el html en auto.
+   El body recorta lo que se sale a los costados con clip, que no lo vuelve
+   contenedor de scroll; hidden queda de respaldo para navegadores sin clip.
+   Por lo mismo, para congelar el fondo de un modal se traba el html. */
 html {
   overflow-x: hidden;
-  height: 100%;
   scroll-behavior: smooth;
 }
 
@@ -71,9 +80,9 @@ body {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 400;
-  height: 100%;
   text-align: center;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 * { box-sizing: border-box; }
@@ -1951,8 +1960,7 @@ body:has(.fixed-column) { --col-w: 320px; }
 }
 .stat-item:hover::before { height: 100%; }
 
-/* ── Lenis smooth scroll ── */
-html.lenis { height: auto; }
+/* ── Lenis smooth scroll ── (el html ya no tiene alto fijo: ver arriba) */
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 /* ── Mobile UX fixes ── */

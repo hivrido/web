@@ -935,7 +935,7 @@ export const T = {
       "Agentes de IA y el equipo de Hivrido crean tu contenido, publican, hacen la pauta, atienden a tus clientes y ordenan tu administración. Vos aprobás todo desde WhatsApp.",
     ctaDemo: "Probá la recepción por WhatsApp",
     ctaAgendar: "Agendar una demo",
-    prueba: ["Todo pasa por el CRM de Hivrido", "Nada sale sin tu OK", "Español e inglés"],
+    prueba: ["Nada sale sin tu OK", "Español e inglés"],
     como: {
       kicker: "Cómo funciona",
       titulo: "Resolvé con tu WhatsApp",
@@ -1123,7 +1123,7 @@ export const T = {
       "Hivrido's AI agents and creative team produce your content, post it, run your ads, answer your customers and handle your admin. You approve everything from WhatsApp.",
     ctaDemo: "Try reception on WhatsApp",
     ctaAgendar: "Book a demo",
-    prueba: ["Everything runs through Hivrido's CRM", "Nothing goes out without your OK", "English and Spanish"],
+    prueba: ["Nothing goes out without your OK", "English and Spanish"],
     como: {
       kicker: "How it works",
       titulo: "Get it done from your WhatsApp",

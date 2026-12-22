@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import SignaturePad from "signature_pad";
 import { VERSIONES, VERSION_ACTUAL } from "@/app/lib/cesion/textos";
 import { medir } from "@/app/lib/medir";
+import { trabarScroll } from "@/app/lib/trabar-scroll";
 
 type ApiFirma = { vacio: () => boolean; png: () => string | null; limpiar: () => void };
 
@@ -217,12 +218,7 @@ function Exito({ nombre, id, creadoEn }: { nombre: string; id: string; creadoEn:
   useEffect(() => {
     /* Solo existe después de un envío, en el navegador: hay document. */
     boton.current?.focus({ preventScroll: true });
-    const html = document.documentElement;
-    const previo = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = previo;
-    };
+    return trabarScroll();
   }, []);
 
   const hora = creadoEn.slice(11, 16);

@@ -681,7 +681,7 @@ export const TEXTOS_HB = {
     introPlanes: "Gratis o desde USD 19 por mes",
     empezar: "Empezar",
     continuar: "Continuar",
-    volver: "Volver",
+    volver: "Atrás",
     paso: (n: number, m: number) => `Paso ${n} de ${m}`,
     etapas: ["Tu negocio", "Tu colmena", "Plan", "Datos"],
     varias: "Podés marcar varias",

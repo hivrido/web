@@ -7,6 +7,9 @@
  * mandarla por WhatsApp.
  *
  * - Las preguntas de una sola respuesta avanzan solas al contestarlas.
+ * - «Atrás», arriba a la izquierda, vuelve una pantalla con todo lo
+ *   contestado a la vista, para cambiar lo que haga falta. Cambiar el rubro
+ *   borra solo las respuestas propias del rubro anterior.
  * - El plan va al final. Gratis apaga la colmena salvo el agente básico, y
  *   se ve: los hexágonos se apagan uno por uno. Cualquier plan pago la deja
  *   entera y suma la revisión con un experto.
@@ -150,6 +153,23 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     if (movido.current) titulo.current?.focus({ preventScroll: true });
   }, [paso]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /* La rueda sobre el celular. El cuerpo tiene su propio scroll, y Lenis —el
+     scroll suave del sitio— lo deja moverse solo mientras le quede recorrido
+     hacia donde va la rueda; en el borde, la rueda vuelve a llevar la página.
+     Con un data-lenis-prevent fijo, subiendo desde el pie la página se clavaba
+     apenas el puntero pasaba por el celular. El oyente está en el cuerpo, así
+     que corre antes que el de Lenis, que escucha en window. */
+  useEffect(() => {
+    const el = cuerpo.current;
+    if (!el) return;
+    const rueda = (e: WheelEvent) => {
+      const puede = e.deltaY < 0 ? el.scrollTop > 1 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+      el.toggleAttribute("data-lenis-prevent", puede);
+    };
+    el.addEventListener("wheel", rueda, { passive: true });
+    return () => el.removeEventListener("wheel", rueda);
+  }, [paso]);
 
   /* Mientras el celular está en pantalla, el botón flotante de WhatsApp del
      sitio se esconde (en angostas tapaba el botón de abajo): este celular ya
@@ -318,8 +338,9 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
       <div className="ac-pant">
         {pant.id !== "intro" && pant.id !== "listo" ? (
           <div className="ac-cab">
-            <button type="button" className="ac-atras" onClick={atras} aria-label={tx.volver}>
+            <button type="button" className="ac-atras" onClick={atras}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+              {tx.volver}
             </button>
             <div className="ac-progreso">
               <div className="ac-progreso-tx">
@@ -345,7 +366,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
           </div>
         ) : null}
 
-        <div className={`ac-cuerpo is-${pant.id}`} key={paso} data-dir={dir} data-lenis-prevent ref={cuerpo}>
+        <div className={`ac-cuerpo is-${pant.id}`} key={paso} data-dir={dir} ref={cuerpo}>
           {pant.id === "intro" ? (
             <div className="ac-intro">
               <div className="ac-intro-hex" aria-hidden="true">

@@ -23,6 +23,7 @@ import CierreServicio from "./CierreServicio";
 import TrabajosWarp from "./TrabajosWarp";
 import { useStaggerReveal } from "../../hooks/useStaggerReveal";
 import { whatsapp } from "../../lib/contacto";
+import { trabarScroll } from "../../lib/trabar-scroll";
 
 const COLORS = { primary: "#7C3AED", secondary: "#FF1B8D" };
 
@@ -203,8 +204,7 @@ export default function WebDesign({ content = WEB_CONTENT, destacado, conTestimo
 
   /* El modal abierto congela el fondo y se cierra con Escape */
   useEffect(() => {
-    document.body.style.overflow = active !== null ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (active !== null) return trabarScroll();
   }, [active]);
 
   useEffect(() => {

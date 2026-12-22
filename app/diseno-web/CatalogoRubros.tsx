@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { createPortal } from "react-dom";
 import { useInclinacion } from "../hooks/useInclinacion";
 import { whatsapp } from "../lib/contacto";
+import { trabarScroll } from "../lib/trabar-scroll";
 import { RUBROS, type Icono, type Rubro } from "./reservas";
 import FondoFicha from "../components/ui/FondoFicha";
 import "../components/ui/boton-flujo.css";
@@ -118,14 +119,11 @@ function Modal({ items, tx, indice, onCerrar, onIr }: { items: Rubro[]; tx: Text
   useEffect(() => {
     cerrar.current?.focus({ preventScroll: true });
     const html = document.documentElement;
-    const antes = html.style.overflow;
-    html.style.overflow = "hidden";
+    const soltar = trabarScroll();
     html.classList.add("cr-con-modal");
-    document.body.style.overflow = "hidden";
     return () => {
-      html.style.overflow = antes;
+      soltar();
       html.classList.remove("cr-con-modal");
-      document.body.style.overflow = "";
     };
   }, []);
 

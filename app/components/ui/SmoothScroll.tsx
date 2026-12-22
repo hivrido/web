@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { scrollTrabado } from "../../lib/trabar-scroll";
 
 /**
  * Scroll suave con Lenis, solo donde suma: mouse y rueda.
@@ -26,6 +27,11 @@ export default function SmoothScroll() {
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
         smoothWheel: true,
+        /* Con un modal abierto el html está trabado (trabarScroll), pero Lenis
+           no mira el overflow y seguía moviendo la página detrás. Mientras
+           dure la traba se corre y la rueda queda en manos del navegador, que
+           no mueve el html trabado y sí el scroll propio del modal. */
+        virtualScroll: () => !scrollTrabado(),
       });
       const raf = (time: number) => {
         lenis.raf(time);

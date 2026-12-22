@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ScrollReveal from "../ui/ScrollReveal";
 import GlitchText from "../ui/GlitchText";
+import { trabarScroll } from "../../lib/trabar-scroll";
 
 interface Project {
   id: string;
@@ -91,10 +92,9 @@ export default function Portfolio({
   const openVideo = (p: Project) => setPlaying(p);
   const closeVideo = () => setPlaying(null);
 
-  // Sync body overflow with modal state
+  // Con el video abierto, la página de atrás no se mueve.
   useEffect(() => {
-    document.body.style.overflow = playing ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (playing) return trabarScroll();
   }, [playing]);
 
   useEffect(() => {
