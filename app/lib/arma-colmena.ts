@@ -645,7 +645,11 @@ export function planRecomendado(resp: Respuestas): string {
 
 /* ── El mensaje de WhatsApp ──────────────────────────────────────────── */
 
-export type Datos = { nombre: string; negocio: string; email: string };
+/** `codigo`: el de descuento o de referido, si la persona tiene uno. */
+export type Datos = { nombre: string; negocio: string; email: string; codigo: string };
+
+/** El código se manda siempre en mayúsculas y sin espacios. */
+export const limpiarCodigo = (v: string) => v.toUpperCase().replace(/\s+/g, "").slice(0, 30);
 
 export function mensajeColmena(
   lang: Lang,
@@ -685,6 +689,7 @@ export function mensajeColmena(
     d.plan
       ? `${EMOJI_PLAN[d.plan.id] ?? "💜"} *${t.plan} ${d.plan.nombre}* · ${d.plan.precio}${d.anual ? ` (${t.anual})` : ""}`
       : `🌱 *${t.plan} ${PLAN_GRATIS.nombre[lang]}* · ${t.soloBasico(basico.nombre[lang])}`,
+    d.datos.codigo.trim() ? `🎟️ *${t.codigo}:* ${limpiarCodigo(d.datos.codigo)}` : null,
     RAYA,
     "",
     d.plan ? `🚀 ${t.quiero}` : `🚀 ${t.quieroGratis}`,
@@ -740,6 +745,8 @@ export const TEXTOS_HB = {
     nombre: "Tu nombre",
     negocio: "Nombre del negocio",
     email: "Email (opcional)",
+    codigo: "Código (opcional)",
+    codigoEjemplo: "De descuento o de referido",
     enviar: "Enviar por WhatsApp",
     privacidad: "Usamos tus datos solo para responderte. Sin compromiso.",
     errNombre: "Escribí tu nombre",
@@ -755,6 +762,7 @@ export const TEXTOS_HB = {
       nombre: "Nombre",
       negocio: "Negocio",
       miNegocio: "Mi negocio",
+      codigo: "Código",
       rubro: "Rubro",
       colmena: (n: number) => `Mi colmena (${n} agentes + director)`,
       plan: "Plan",
@@ -805,6 +813,8 @@ export const TEXTOS_HB = {
     nombre: "Your name",
     negocio: "Business name",
     email: "Email (optional)",
+    codigo: "Code (optional)",
+    codigoEjemplo: "Discount or referral",
     enviar: "Send on WhatsApp",
     privacidad: "We only use your details to reply to you. No commitment.",
     errNombre: "Enter your name",
@@ -820,6 +830,7 @@ export const TEXTOS_HB = {
       nombre: "Name",
       negocio: "Business",
       miNegocio: "My business",
+      codigo: "Code",
       rubro: "Field",
       colmena: (n: number) => `My hive (${n} agents + director)`,
       plan: "Plan",
