@@ -766,7 +766,6 @@ export const TEXTOS_HB = {
   es: {
     marca: "Armá tu colmena",
     rotulo: "Armá tu colmena de agentes",
-    introEyebrow: "Creá tu cuenta gratis",
     introTitulo: "¿Querés mejores resultados?",
     empezar: "Empezar",
     continuar: "Continuar",
@@ -841,7 +840,6 @@ export const TEXTOS_HB = {
   en: {
     marca: "Build your hive",
     rotulo: "Build your agent hive",
-    introEyebrow: "Create your free account",
     introTitulo: "Want better results?",
     empezar: "Start",
     continuar: "Continue",
