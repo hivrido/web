@@ -32,6 +32,7 @@ import "../../diseno-web/grow.css";
 import "../../branding/marca.css";
 import "../../../src/home/colmena.css";
 import Medicion from "./Medicion";
+import Asistente from "./Asistente";
 import {
   AREAS,
   FAQ,
@@ -459,6 +460,7 @@ export function PaginaOferta({ lang }: { lang: Lang }) {
       <Semana lang={lang} datos={EXPLICADO_GENERAL} rubro="general" />
       <Cinta lang={lang} />
       <ComoFunciona {...p} />
+      <Asistente {...p} />
       <Oferta {...p} />
       <CuentaTiempo lang={lang} />
       <Rubros {...p} />
@@ -521,6 +523,7 @@ export function PaginaRubro({ lang, rubro }: { lang: Lang; rubro: Rubro }) {
       </section>
 
       <ComoFunciona {...p} />
+      <Asistente {...p} />
       <Oferta {...p} recomendado={rubro.recomendado} />
       <CuentaTiempo lang={lang} />
       <Integraciones {...p} />

@@ -40,6 +40,81 @@ export const testimonials: Testimonio[] = [];
 /** Rutas de cada idioma. */
 export const RUTA: Record<Lang, string> = { es: "/agentes", en: "/en/agents" };
 
+/* ── Hivrido como asistente ───────────────────────────────────────────── */
+
+/**
+ * «¿Qué puede hacer Hivrido?»: las funciones destacadas del asistente, en el
+ * orden en que las pidió la casa. `fondo` marca las que trabajan solas, en
+ * segundo plano. El ícono de cada una vive en _oferta/Asistente.tsx por su id.
+ */
+export type Funcion = { id: string; nombre: L; texto: L; fondo?: boolean };
+
+export const FUNCIONES: Funcion[] = [
+  {
+    id: "preguntas",
+    nombre: { es: "Responde preguntas", en: "Answers questions" },
+    texto: { es: "Le preguntás lo que sea y te contesta al toque, por escrito o con un audio.", en: "Ask anything and get an instant answer, in text or a voice note." },
+  },
+  {
+    id: "tareas",
+    nombre: { es: "Completa tareas", en: "Gets tasks done" },
+    texto: { es: "Le pedís algo y lo hace de punta a punta, sin que tengas que seguirlo.", en: "Ask for something and it handles it end to end, no follow-up needed." },
+  },
+  {
+    id: "navegar",
+    nombre: { es: "Navega por internet", en: "Browses the web" },
+    texto: { es: "Busca, compara y te resume lo que encuentra.", en: "Searches, compares and sums up what it finds." },
+  },
+  {
+    id: "compras",
+    nombre: { es: "Realiza compras", en: "Makes purchases" },
+    texto: { es: "Encuentra lo que necesitás y lo compra cuando le das el OK.", en: "Finds what you need and buys it once you say OK." },
+  },
+  {
+    id: "vuelos",
+    nombre: { es: "Vuelos al mejor precio", en: "Best-price flights" },
+    texto: { es: "Busca vuelos, compara fechas y aerolíneas y te pasa el más barato.", en: "Searches flights, compares dates and airlines and sends you the cheapest." },
+  },
+  {
+    id: "ofertas",
+    nombre: { es: "Ofertas de productos", en: "Product deals" },
+    texto: { es: "Rastrea precios y te avisa cuando lo que querés está en oferta.", en: "Tracks prices and lets you know when what you want goes on sale." },
+  },
+  {
+    id: "imagenes",
+    nombre: { es: "Genera imágenes", en: "Creates images" },
+    texto: { es: "Le describís lo que imaginás y te lo devuelve como imagen.", en: "Describe what you picture and get it back as an image." },
+  },
+  {
+    id: "documentos",
+    nombre: { es: "Crea documentos", en: "Writes documents" },
+    texto: { es: "Presupuestos, informes, contratos y presentaciones, listos para mandar.", en: "Quotes, reports, contracts and decks, ready to send." },
+  },
+  {
+    id: "conectores",
+    nombre: { es: "Se conecta con tus apps", en: "Connects to your apps" },
+    texto: { es: "Con los conectores, trabaja en las aplicaciones y servicios que ya usás.", en: "Through connectors, it works inside the apps and services you already use." },
+  },
+  {
+    id: "recordatorios",
+    nombre: { es: "Configura recordatorios", en: "Sets reminders" },
+    texto: { es: "Te avisa por WhatsApp de lo que no se te puede pasar.", en: "Pings you on WhatsApp about what you can't miss." },
+    fondo: true,
+  },
+  {
+    id: "objetivos",
+    nombre: { es: "Sigue tus objetivos", en: "Tracks your goals" },
+    texto: { es: "Lleva la cuenta de tus metas y te dice cómo vas.", en: "Keeps count of your goals and tells you how you're doing." },
+    fondo: true,
+  },
+  {
+    id: "monitoreo",
+    nombre: { es: "Monitorea lo que te importa", en: "Watches what matters to you" },
+    texto: { es: "Precios, noticias, menciones o tu competencia: lo vigila y te avisa si algo cambia.", en: "Prices, news, mentions or competitors: it keeps watch and tells you when something changes." },
+    fondo: true,
+  },
+];
+
 /* ── Agentes de IA ─────────────────────────────────────────────────────── */
 
 export type Agente = { id: string; nombre: L; texto: L; status: Status };
@@ -1028,6 +1103,15 @@ export const T = {
     otrosRubros: "Otros rubros",
     problemasTitulo: "Lo que pasa hoy",
     ejemplosTitulo: "Lo que hacen tus agentes",
+    asistente: {
+      eyebrow: "Funciones destacadas",
+      titulo: ["¿Qué puede hacer", "Hivrido?"],
+      texto: "Hivrido responde, hace y averigua por vos, y se conecta con tus aplicaciones y servicios favoritos. Algunas cosas las hace mientras vos seguís con lo tuyo: en segundo plano.",
+      fondo: "En segundo plano",
+      mas: "Y mucho más",
+      masTexto: "Si se puede pedir por WhatsApp, probablemente Hivrido lo pueda hacer.",
+      cta: "Pedile algo a Hivrido",
+    },
     integEyebrow: "Integraciones",
     integTitulo: ["Se conecta con", "lo que ya usás"],
     integTexto: "La configuración la hacemos nosotros.",
@@ -1105,6 +1189,7 @@ export const T = {
     idioma: "English",
     msj: {
       general: "Hola Hivrido! Quiero saber más sobre los Agentes Hivrido.",
+      asistente: "Hola Hivrido! Quiero usarlos como asistente.",
       demo: "Hola! Quiero probar la recepción por WhatsApp.",
       agendar: "Hola Hivrido! Quiero agendar una demo de los Agentes Hivrido.",
       paquete: (n: string) => `Hola Hivrido! Me interesa el paquete ${n}.`,
@@ -1217,6 +1302,15 @@ export const T = {
     otrosRubros: "Other industries",
     problemasTitulo: "What happens today",
     ejemplosTitulo: "What your agents do",
+    asistente: {
+      eyebrow: "Key features",
+      titulo: ["What can", "Hivrido do?"],
+      texto: "Hivrido answers, acts and looks things up for you, and connects to your favorite apps and services. Some of it happens while you get on with your day: in the background.",
+      fondo: "In the background",
+      mas: "And much more",
+      masTexto: "If you can ask for it on WhatsApp, Hivrido can probably do it.",
+      cta: "Ask Hivrido",
+    },
     integEyebrow: "Integrations",
     integTitulo: ["Works with the tools", "you already use"],
     integTexto: "We handle the setup.",
@@ -1293,6 +1387,7 @@ export const T = {
     idioma: "Español",
     msj: {
       general: "Hi Hivrido! I'd like to know more about Hivrido Agents.",
+      asistente: "Hi Hivrido! I'd like to use you as my assistant.",
       demo: "Hi! I'd like to try the WhatsApp reception.",
       agendar: "Hi Hivrido! I'd like to book a demo of Hivrido Agents.",
       paquete: (n: string) => `Hi Hivrido! I'm interested in the ${n} package.`,
