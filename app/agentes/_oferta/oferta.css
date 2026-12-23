@@ -586,3 +586,11 @@
 @media (max-width: 1024px) {
   .ofx-hero-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* En escritorio el celular entra entero de entrada: poco aire arriba del hero
+   y el teléfono a la altura de la pantalla, entre 560 y 640 px (lo que no
+   entra en un paso se desplaza adentro de la pantalla del celular). Los 76 px
+   son la fila del lema y el idioma, que acá va arriba del celular. */
+@media (min-width: 1025px) {
+  .ofx-hero { padding-top: clamp(18px, 3vh, 32px); }
+  .ofx-hero-grid .ac { height: clamp(560px, calc(100svh - var(--header-h) - clamp(18px, 3vh, 32px) - 76px), 640px); }
+}
