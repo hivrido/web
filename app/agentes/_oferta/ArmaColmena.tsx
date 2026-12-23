@@ -160,6 +160,10 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
      se prerenderiza: el HTML sale con el cupo (igual en servidor y cliente) y
      al hidratar se suma la fecha, sin desfasaje. */
   const promo = useSyncExternalStore(sinCambios, promoAhora, promoEnHtml);
+  /* Un link de referido (?ref=, ?codigo= o ?cupon=) trae el código: no hay campo
+     para escribirlo, viaja solo en el mensaje de WhatsApp. Se lee de la URL al
+     hidratar (el HTML prerenderizado no la conoce), sin pasar por un estado. */
+  const codigoLink = useSyncExternalStore(sinCambios, codigoDeLaUrl, sinCodigo);
   const montoDe = (p: Plan) => mesDe(promo ? p.mes : p.lista);
   const precioDe = (p: Plan) => `${usd(montoDe(p), lang)} ${tp.porMes}`;
   const antesDe = (p: Plan) => usd(mesDe(p.lista), lang);
@@ -179,7 +183,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
               ? { id: plan.id, nombre: plan.nombre[lang], precio: promo ? `${precioDe(plan)} (${tx.msj.promo(antesDe(plan))})` : precioDe(plan) }
               : null,
             anual,
-            datos,
+            datos: { ...datos, codigo: codigoLink },
           }),
         )
       : null;
@@ -189,14 +193,6 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
     if (movido.current) titulo.current?.focus({ preventScroll: true });
   }, [paso]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  /* Un link de referido (?ref=, ?codigo= o ?cupon=) carga el código: no hay campo
-     para escribirlo, viaja solo en el mensaje de WhatsApp. */
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    const desdeLink = q.get("ref") ?? q.get("codigo") ?? q.get("cupon");
-    if (desdeLink) setDatos((d) => (d.codigo ? d : { ...d, codigo: limpiarCodigo(desdeLink) }));
-  }, []);
 
   /* La rueda sobre el celular. El cuerpo tiene su propio scroll, y Lenis —el
      scroll suave del sitio— lo deja moverse solo mientras le quede recorrido
@@ -422,7 +418,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
           {pant.id === "intro" ? (
             <div className="ac-intro">
               <PunyIntro />
-              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.introTitulo}</h3>
+              <h2 className="ac-h" ref={titulo} tabIndex={-1}>{tx.introTitulo}</h2>
               <button type="button" className="boton-flujo ac-cta ac-cta-play" onClick={empezar}>
                 <span className="ac-play-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z" /></svg>
@@ -435,7 +431,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
 
           {pant.id === "rubro" ? (
             <>
-              <h3 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-rubro">{tx.rubroTitulo}</h3>
+              <h2 className="ac-h" ref={titulo} tabIndex={-1} id="ac-q-rubro">{tx.rubroTitulo}</h2>
               <div className="ac-rubros" role="radiogroup" aria-labelledby="ac-q-rubro" onKeyDown={flechas}>
                 {RUBROS_HB.map((r) => (
                   <button
@@ -474,7 +470,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
             <>
               {/* «Tu colmena» ya lo dice la barra de arriba: acá va el rubro */}
               <p className="ac-eyebrow">{rubro.nombre[lang]}</p>
-              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.conteo(colmena.length)}</h3>
+              <h2 className="ac-h" ref={titulo} tabIndex={-1}>{tx.conteo(colmena.length)}</h2>
               <Mapa
                 lang={lang}
                 colmena={colmena}
@@ -602,7 +598,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
 
           {pant.id === "datos" && rubro ? (
             <div className="ac-datos">
-              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.datosTitulo}</h3>
+              <h2 className="ac-h" ref={titulo} tabIndex={-1}>{tx.datosTitulo}</h2>
               <p className="ac-resumen">
                 <span>{rubro.nombre[lang]}</span>
                 <span>{tx.conteo(colmena.length)}</span>
@@ -635,7 +631,7 @@ export default function ArmaColmena({ lang, pagina }: { lang: Lang; pagina?: str
               <span className="ac-listo-check" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" /></svg>
               </span>
-              <h3 className="ac-h" ref={titulo} tabIndex={-1}>{tx.listoTitulo(datos.nombre.trim().split(/\s+/)[0] ?? "")}</h3>
+              <h2 className="ac-h" ref={titulo} tabIndex={-1}>{tx.listoTitulo(datos.nombre.trim().split(/\s+/)[0] ?? "")}</h2>
               <p className="ac-texto">{tx.listoTexto}</p>
               {href ? (
                 <a className="ac-link" href={href} target="_blank" rel="noopener noreferrer">
@@ -674,7 +670,7 @@ function Pregunta({
 
   return (
     <div className="ac-preg">
-      <h3 className="ac-h" ref={titulo} tabIndex={-1} id={id}>{q.titulo[lang]}</h3>
+      <h2 className="ac-h" ref={titulo} tabIndex={-1} id={id}>{q.titulo[lang]}</h2>
       {q.ayuda ? <p className="ac-ayuda">{q.ayuda[lang]}</p> : null}
       {q.tipo === "varias" ? <p className="ac-ayuda">{varias}</p> : null}
 
@@ -878,9 +874,9 @@ function Armando({
       style={{ "--ritmo": `${ritmo}ms`, "--pasos": pasos, "--arranque": `${ARRANQUE_MS}ms` } as CSSProperties}
     >
       <p className="ac-eyebrow">{plan}</p>
-      <h3 className="ac-h" ref={titulo} tabIndex={-1}>
+      <h2 className="ac-h" ref={titulo} tabIndex={-1}>
         {!listo ? tx.armandoTitulo : gratis ? tx.armadoTituloGratis : tx.armadoTitulo}
-      </h3>
+      </h2>
 
       <div className="ac-mapa" aria-hidden="true" style={{ "--avance": pasos ? cuenta / pasos : 1 } as CSSProperties}>
         {nodos.map(({ a, g }, i) => (
@@ -1155,3 +1151,10 @@ function Campo({
     </div>
   );
 }
+
+const codigoDeLaUrl = () => {
+  const q = new URLSearchParams(location.search);
+  const c = q.get("ref") ?? q.get("codigo") ?? q.get("cupon");
+  return c ? limpiarCodigo(c) : "";
+};
+const sinCodigo = () => "";

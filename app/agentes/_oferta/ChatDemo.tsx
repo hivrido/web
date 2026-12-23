@@ -15,8 +15,16 @@
 import { useEffect, useRef } from "react";
 import { medir } from "../../lib/medir";
 import type { Lang } from "../../lib/oferta";
-import { TEXTOS_EXPLICADO, type Conversacion } from "../../lib/oferta-explicado";
+import { TEXTOS_EXPLICADO, type Conversacion, type PiezaReal } from "../../lib/oferta-explicado";
 import { v } from "../../../src/home/demo-base";
+
+/* La imagen del chat mide como mucho 270 px de ancho (la burbuja); en el
+   teléfono, unos 80vw − 62 px (medido de 320 a 414 px). */
+const TAMANO_PIEZA = "(max-width: 414px) calc(80vw - 62px), 270px";
+const srcSetDe = (p: PiezaReal) =>
+  p.anchos
+    ? [...p.anchos.map((w) => `${p.src.replace(/\.webp$/, `-${w}.webp`)} ${w}w`), `${p.src} ${p.ancho}w`].join(", ")
+    : undefined;
 
 const ondas = [5, 9, 14, 8, 12, 18, 11, 7, 15, 10, 6, 13, 17, 9, 12, 7, 10, 14, 8, 5];
 
@@ -85,7 +93,7 @@ export default function ChatDemo({ lang, chat, rubro }: { lang: Lang; chat: Conv
           <p>{u.listo}</p>
           {"src" in pieza ? (
             // eslint-disable-next-line @next/next/no-img-element -- el sitio sirve las imágenes sin optimizar: el archivo ya viene a su tamaño
-            <img className="ofx-pieza-img" src={pieza.src} width={pieza.ancho} height={pieza.alto} alt={pieza.alt[lang]} loading="lazy" decoding="async" />
+            <img className="ofx-pieza-img" src={pieza.src} srcSet={srcSetDe(pieza)} sizes={pieza.anchos ? TAMANO_PIEZA : undefined} width={pieza.ancho} height={pieza.alto} alt={pieza.alt[lang]} loading="lazy" decoding="async" />
           ) : (
             <div className="ofx-pieza" role="img" aria-label={`${pieza.titulo[lang]} — ${pieza.detalle[lang]}`}>
               <span className="ofx-pieza-marca">{u.tuMarca}</span>

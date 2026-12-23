@@ -2,12 +2,13 @@
  * Metadatos y datos estructurados de las páginas de Agentes: title y
  * description por página e idioma, hreflang entre /agentes y /en/agents,
  * canonical, Open Graph y JSON-LD (Organization, Service con un Offer por
- * paquete y FAQPage). Solo declara lo que la página dice.
+ * plan con su vigencia, FAQPage y las migas). Solo declara lo que la página
+ * dice.
  */
 
 import type { Metadata } from "next";
-import { SITE, organizacion } from "../../lib/schema";
-import { FAQ, PLANES, RUTA, T, type Lang, type Pregunta, type Rubro } from "../../lib/oferta";
+import { SITE, migas, organizacion } from "../../lib/schema";
+import { FAQ, PLANES, PROMO, RUTA, T, promoVigente, type Lang, type Pregunta, type Rubro } from "../../lib/oferta";
 
 const IMAGEN = { url: "/images/bg/hivrido-chrome.jpg", width: 1200, height: 670 };
 
@@ -42,6 +43,8 @@ export function metaOferta(lang: Lang, rubro?: Rubro): Metadata {
 }
 
 export function ldOferta(lang: Lang, rubro?: Rubro) {
+  /* Con la promo cerrada, la página muestra el precio de lista: el schema también. */
+  const promo = promoVigente();
   const t = T[lang];
   const ruta = `${SITE}${RUTA[lang]}${rubro ? `/${rubro.slug}/` : "/"}`;
   const preguntas: Pregunta[] = rubro ? [...rubro.faq, ...FAQ] : FAQ;
@@ -49,6 +52,11 @@ export function ldOferta(lang: Lang, rubro?: Rubro) {
     "@context": "https://schema.org",
     "@graph": [
       organizacion,
+      migas([
+        [lang === "es" ? "Inicio" : "Home", "/"],
+        [lang === "es" ? "Agentes" : "Agents", `${RUTA[lang]}/`],
+        ...(rubro ? [[rubro.nombre[lang], `${RUTA[lang]}/${rubro.slug}/`] as [string, string]] : []),
+      ]),
       {
         "@type": "Service",
         name: rubro ? rubro.titulo[lang] : t.seoTitulo.replace(/ \| Hivrido$/, ""),
@@ -61,11 +69,13 @@ export function ldOferta(lang: Lang, rubro?: Rubro) {
           "@type": "Offer",
           name: `${p.nombre[lang]} · ${p.segmento[lang]}`,
           description: p.texto[lang],
-          price: p.mes,
+          price: promo ? p.mes : p.lista,
           priceCurrency: "USD",
+          // El precio de la promo de fundadores vale hasta su fecha de cierre.
+          ...(promo ? { priceValidUntil: PROMO.hasta.slice(0, 10) } : {}),
           priceSpecification: {
             "@type": "UnitPriceSpecification",
-            price: p.mes,
+            price: promo ? p.mes : p.lista,
             priceCurrency: "USD",
             unitCode: "MON",
           },
