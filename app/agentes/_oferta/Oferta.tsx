@@ -333,7 +333,7 @@ function Rubros({ lang, t, excepto }: P & { excepto?: string }) {
 
 /* ── Integraciones, confianza, fundadores, testimonios, FAQ ── */
 
-/* «Se conecta con lo que ya usás»: los canales como planetas alrededor del
+/* «Lo conectamos con lo que ya usás»: los canales como planetas alrededor del
    CRM de Hivrido (Universo.tsx). */
 function Integraciones({ lang, t }: P) {
   return (

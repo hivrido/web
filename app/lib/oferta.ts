@@ -1170,7 +1170,7 @@ export const T = {
       cta: "Pedile algo a Hivrido",
     },
     integEyebrow: "Integraciones",
-    integTitulo: ["Se conecta con", "lo que ya usás"],
+    integTitulo: ["Lo conectamos con", "lo que ya usás"],
     integTexto: "La configuración la hacemos nosotros.",
     integUniverso: {
       sol: "CRM Hivrido",
@@ -1373,7 +1373,7 @@ export const T = {
       cta: "Ask Hivrido",
     },
     integEyebrow: "Integrations",
-    integTitulo: ["Works with the tools", "you already use"],
+    integTitulo: ["We connect it to the tools", "you already use"],
     integTexto: "We handle the setup.",
     integUniverso: {
       sol: "Hivrido CRM",

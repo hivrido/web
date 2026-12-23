@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Se conecta con lo que ya usás» como un sistema solar: el CRM de Hivrido es
+ * «Lo conectamos con lo que ya usás» como un sistema solar: el CRM de Hivrido es
  * el sol y cada canal un planeta que orbita en una de tres órbitas inclinadas.
  * De los planetas salen pulsos de datos hacia el centro: todo entra al mismo
  * CRM.
