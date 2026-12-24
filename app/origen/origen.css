@@ -709,7 +709,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 2.6vw, 1.9rem);
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.46);
 }
 .og-sede-ciudad small {
   margin-left: 12px;
