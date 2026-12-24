@@ -699,6 +699,7 @@ export function EmblemCoin({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sin WebGL recién se sabe al montar
       setFailed(true);
       return;
     }

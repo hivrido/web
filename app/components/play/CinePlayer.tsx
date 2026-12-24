@@ -242,6 +242,7 @@ export default function CinePlayer({
   /* Un reproductor por video: quien cambia de video (Okupas) remonta el
      componente con otra `key`, y acá solo se arranca y se libera. */
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- el arranque mueve el estado del reproductor una sola vez
     if (autoStart) start();
     return release;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar

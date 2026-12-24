@@ -1007,6 +1007,7 @@ export function TestimonialGlobe({
       s.turn = null;
       kickRef.current();
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- al frenar se descarta el giro que estaba por empezar
     setTarget(null);
   }, [running]);
 
