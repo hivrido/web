@@ -25,6 +25,9 @@ export default function Row({
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, moved: false, x: 0, left: 0 });
   const [edges, setEdges] = useState({ prev: false, next: false });
+  /* Sin links ni botones adentro (Elenco), el teclado no tendría cómo llegar
+     a lo que queda fuera de vista: la fila misma toma el foco. */
+  const [conFoco, setConFoco] = useState(false);
 
   const measure = useCallback(() => {
     const el = ref.current;
@@ -32,6 +35,7 @@ export default function Row({
     const prev = el.scrollLeft > 4;
     const next = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
     setEdges((e) => (e.prev === prev && e.next === next ? e : { prev, next }));
+    setConFoco((prev || next) && !el.querySelector("a, button"));
   }, []);
 
   useEffect(() => {
@@ -97,6 +101,7 @@ export default function Row({
         <div
           ref={ref}
           className="hp-row"
+          {...(conFoco && { tabIndex: 0, role: "group", "aria-label": title })}
           onScroll={measure}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

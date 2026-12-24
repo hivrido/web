@@ -12,6 +12,10 @@ const playDisplay = localFont({
   weight: "400",
   variable: "--font-hp-display",
   display: "swap",
+  /* El sustituto que calcula Next mide ~30% de más en mayúsculas y los
+     títulos saltaban de renglón al llegar Anton: va uno propio (play.css). */
+  adjustFontFallback: false,
+  fallback: ["Anton Sustituta"],
 });
 
 const playSans = localFont({
