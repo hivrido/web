@@ -129,6 +129,15 @@ document.querySelectorAll<HTMLElement>("[data-app]").forEach((el) =>
   new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),
 );
 
+/* ── Los bloques lejos de la pantalla no animan (home.css, .is-quieto) ── */
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(
+    (entradas) => entradas.forEach((e) => e.target.classList.toggle("is-quieto", !e.isIntersecting)),
+    { rootMargin: "300px 0px" },
+  );
+  document.querySelectorAll(".hh > main > *, .hh > footer").forEach((el) => io.observe(el));
+}
+
 /* ── El glitch del logo, solo mientras se ve ── */
 document.querySelectorAll<HTMLElement>(".hh-rayo").forEach((el) =>
   new IntersectionObserver(([e]) => el.classList.toggle("is-viendo", e.isIntersecting)).observe(el),

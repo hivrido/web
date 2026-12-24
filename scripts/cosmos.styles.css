@@ -618,6 +618,8 @@ body.live .main-header { opacity: 1; }
   background: var(--dim);
   transition: background 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }
+/* Zona de toque más grande que la marca, sin mover nada. */
+.tick::before { content: ''; position: absolute; inset: -8px -6px; }
 .tick[aria-current='true'] { width: 32px; }
 .tick[aria-current='true']::after {
   background: var(--ac);

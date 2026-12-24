@@ -22,6 +22,11 @@
   --app-gris: #9a93ad;
   --app-borde: rgba(255, 255, 255, 0.08);
   container-type: size;
+  /* Lejos de la pantalla no se calcula: una consulta de contenedor con ~200
+     nodos animados adentro costaba, entre las cuatro de la portada, 3 s de
+     hilo principal en un celular medio y frenaba el arranque del anillo. La
+     caja tiene su tamaño por aspect-ratio, así que nada salta al encenderse. */
+  content-visibility: auto;
   text-shadow: none;
   isolation: isolate;
   background:

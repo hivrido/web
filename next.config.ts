@@ -11,8 +11,9 @@ const nextConfig: NextConfig = {
   },
   devIndicators: false,
   experimental: {
-    /* El CSS va dentro del HTML en vez de en <link>: eran dos hojas que
-       bloqueaban el primer pintado ~450 ms en 4G. */
+    /* El CSS va en <link>, no dentro del HTML. Incrustado, Next lo escribe
+       dos veces (en el <style> y en los datos de React) y cada página pesaba
+       más del doble (22/12/2026). */
     inlineCss: false,
   },
   /* El anillo institucional es public/web/index.html, no una página de Next:

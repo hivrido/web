@@ -31,6 +31,8 @@
   --hh-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --hh-pad: clamp(18px, 4.4vw, 64px);
 
+  /* El <head> la esconde hasta que llega esta hoja (public/web/index.html) */
+  display: block;
   position: relative;
   /* Encima del HUD (z 10) y la viñeta; debajo del header (50), del botón de
      WhatsApp (20) y del menú. */
@@ -339,7 +341,9 @@
    Con el humo vivo (humo.ts pone .is-vivo) el título queda para lectores de
    pantalla y buscadores, y el lienzo ocupa su lugar a todo el ancho. */
 .hh-mani-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(22px, 3vw, 34px); max-width: 1180px; margin: 0 auto; text-align: center; }
-.hh-humo { position: relative; width: 100%; min-height: var(--humo-alto, auto); }
+/* El alto se reserva desde el principio, con la misma cuenta que altoEscena()
+   en humo.ts: si no, al encenderse el humo empujaba todo lo de abajo. */
+.hh-humo { position: relative; display: grid; align-content: center; width: 100%; aspect-ratio: 100 / 24; min-height: 150px; }
 .hh-mani-t {
   font-family: var(--hh-disp); font-weight: 900; text-transform: uppercase;
   font-size: clamp(2rem, 8.4vw, 7.4rem); line-height: 1; letter-spacing: -0.01em;
@@ -412,7 +416,7 @@
 .hh-cap-copy { display: grid; gap: 16px; align-content: center; }
 .hh-cap-kicker {
   display: flex; align-items: center; gap: 12px;
-  font-family: var(--hh-disp); font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ac);
+  font-family: var(--hh-disp); font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: color-mix(in srgb, var(--ac) 84%, #fff);
 }
 .hh-cap-linea { width: 34px; height: 2px; border-radius: 2px; background: var(--ac); box-shadow: 0 0 12px var(--ac); }
 .hh-cap-t { font-family: var(--hh-disp); font-weight: 900; font-size: clamp(2.1rem, 4.6vw, 4rem); line-height: 0.95; text-transform: uppercase; letter-spacing: 0.01em; overflow-wrap: anywhere; }
@@ -634,12 +638,24 @@
 .hh-rv .hh-cap[data-rv].is-in .hh-cap-media img { transform: scale(1); }
 .hh-rv .hh-cap[data-rv].is-in:hover .hh-cap-media img { transform: scale(1.05); }
 /* Títulos y textos (cliente.ts les pone .hh-tx): los títulos se descubren de
-   izquierda a derecha saliendo de un desenfoque, con el tracking que se
-   cierra; los párrafos suben desenfocados. --tx-i escalona los de un bloque. */
-.hh-rv .hh-tx { transition: opacity 0.9s var(--hh-ease), transform 1s var(--hh-ease), filter 1s var(--hh-ease), clip-path 1.2s var(--hh-ease), letter-spacing 1.2s var(--hh-ease); transition-delay: calc(var(--tx-i, 0) * 0.12s); }
+   izquierda a derecha saliendo de un desenfoque; los párrafos suben
+   desenfocados. --tx-i escalona los de un bloque. Nada de esto cambia el
+   ancho del texto: animar el tracking lo hacía cortar en otro renglón y la
+   página saltaba al leer. */
+.hh-rv .hh-tx { transition: opacity 0.9s var(--hh-ease), transform 1s var(--hh-ease), filter 1s var(--hh-ease), clip-path 1.2s var(--hh-ease); transition-delay: calc(var(--tx-i, 0) * 0.12s); }
 .hh-rv .hh-tx.is-t { clip-path: inset(-12% -12% -12% -12%); }
-.hh-rv .hh-tx.is-t:not(.is-in) { clip-path: inset(-12% 100% -12% -12%); filter: blur(10px); opacity: 0; letter-spacing: 0.12em; }
+.hh-rv .hh-tx.is-t:not(.is-in) { clip-path: inset(-12% 100% -12% -12%); filter: blur(10px); opacity: 0; }
 .hh-rv .hh-tx.is-p:not(.is-in) { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+
+/* ── Animaciones en pausa mientras no se ven ──
+   Detrás de la cortina de carga (body sin .live, que pone main.js) y después
+   en cada bloque lejos de la pantalla (.is-quieto, cliente.ts): recalcularlas
+   cuadro a cuadro le sacaba tiempo al anillo. Sin JavaScript corren todas. */
+@media (scripting: enabled) {
+  body:not(.live) .hh *, body:not(.live) .hh *::before, body:not(.live) .hh *::after { animation-play-state: paused !important; }
+}
+.hh .is-quieto, .hh .is-quieto::before, .hh .is-quieto::after,
+.hh .is-quieto *, .hh .is-quieto *::before, .hh .is-quieto *::after { animation-play-state: paused !important; }
 
 /* ── Los agentes del hero (secciones.tsx + agentes.ts) ──
    Sueltos, sin tarjeta ni marco: el personaje, su nombre y lo que hace.
