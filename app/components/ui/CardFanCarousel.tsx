@@ -348,8 +348,17 @@ export default function CardFanCarousel({ cards, etiqueta = "Ver en Instagram" }
               else setActiva(i);
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- ya viene a 720px desde el preprocesado; next/image no suma nada con `unoptimized` */}
-            <img src={card.img} alt={card.alt} width={720} height={1080} loading="lazy" decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- ya viene a 720 y 480px desde el preprocesado; next/image no suma nada con `unoptimized` */}
+            <img
+              src={card.img}
+              srcSet={`${card.img.replace(/\.webp$/, "-480.webp")} 480w, ${card.img} 720w`}
+              sizes="(max-width: 479px) 136px, (max-width: 767px) 176px, (max-width: 1023px) 208px, 256px"
+              alt={card.alt}
+              width={720}
+              height={1080}
+              loading="lazy"
+              decoding="async"
+            />
             <div className="fan-velo" aria-hidden />
             {card.dato && <span className="fan-dato">{card.dato}</span>}
             {card.href && (
