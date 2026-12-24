@@ -34,6 +34,7 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
   if (tier > 0) {
     GlossRenderer.crear().then((r) => {
       gl = r;
+      if (r) r.alPerder = () => { gl = null; despertar(); };
       listo = true;
       despertar();
     });

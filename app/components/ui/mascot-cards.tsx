@@ -287,6 +287,15 @@ export function MascotCards({
       if (!vivo) { r?.dispose(); return; }
       st.renderer = r;
       st.sinGL = !r;
+      if (r) r.alPerder = () => {
+        r.canvas.remove();
+        st.renderer = null;
+        st.sinGL = true;
+        st.thumbsDone = "";
+        for (const c of canvasRefs.current) if (c) c.style.visibility = "";
+        st.dirty = true;
+        st.kick();
+      };
       st.thumbsDone = "";
       st.dirty = true;
       st.kick();
