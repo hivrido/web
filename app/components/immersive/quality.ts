@@ -51,8 +51,11 @@ export async function lowBattery(): Promise<boolean> {
  * scrollear, una tecla). Es para táctiles y equipos medios: ahí compilar
  * shaders mientras la página todavía se está armando se nota, y el respaldo
  * en SVG ya se ve completo. En cuanto la persona hace algo, el 3D se suma.
+ *
+ * `tope` limita la espera a `load`, en ms: para lo que no tiene respaldo a la
+ * vista, que con un archivo colgado en la página no aparecería nunca.
  */
-export function whenIdle(run: () => void, { timeout = 2500, waitForGesture = false } = {}): () => void {
+export function whenIdle(run: () => void, { timeout = 2500, waitForGesture = false, tope = 0 } = {}): () => void {
   let id = 0;
   let cancelled = false;
   const GESTURES = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
@@ -64,17 +67,24 @@ export function whenIdle(run: () => void, { timeout = 2500, waitForGesture = fal
   };
   const onGesture = () => { unlisten(); idle(); };
   const unlisten = () => GESTURES.forEach((g) => removeEventListener(g, onGesture));
+  let listo = false, espera = 0;
   const go = () => {
-    if (cancelled) return;
+    if (cancelled || listo) return;
+    listo = true;
+    clearTimeout(espera);
     if (waitForGesture) GESTURES.forEach((g) => addEventListener(g, onGesture, { passive: true, once: true }));
     else idle();
   };
   if (document.readyState === "complete") go();
-  else window.addEventListener("load", go, { once: true });
+  else {
+    window.addEventListener("load", go, { once: true });
+    if (tope) espera = window.setTimeout(go, tope);
+  }
   return () => {
     cancelled = true;
     unlisten();
     window.removeEventListener("load", go);
+    clearTimeout(espera);
     if (id) {
       (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id);
       clearTimeout(id);

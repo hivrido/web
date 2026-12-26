@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ClientShell from "../../components/layout/ClientShell";
+import RecuperarCarga from "../../components/layout/RecuperarCarga";
 import Header from "../../components/layout/Header";
 import PieHivrido from "../../components/layout/PieHivrido";
 import { JsonLd } from "../../lib/schema";
@@ -24,7 +25,8 @@ export default async function RubroPage({ params }: Props) {
   const rubro = rubroPorSlug((await params).rubro);
   if (!rubro) notFound();
   return (
-    <ClientShell>
+    <ClientShell preloader={false}>
+      <RecuperarCarga />
       <JsonLd data={ldOferta("es", rubro)} />
       <Header base="/" logoDelay={300} conMail={false} />
       <main className="dw-page page-wrapper">

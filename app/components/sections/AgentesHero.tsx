@@ -42,7 +42,7 @@ export default function AgentesHero({ agente, ancla }: { agente: AgenteId; ancla
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      cancelar = whenIdle(() => setModo("agente"), { timeout: 1200 });
+      cancelar = whenIdle(() => setModo("agente"), { timeout: 1200, tope: 2500 });
     }, { rootMargin: "200px 0px" });
     if (caja.current) io.observe(caja.current);
     return () => { io.disconnect(); cancelar(); };

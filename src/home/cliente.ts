@@ -12,6 +12,7 @@ import { deviceTier, lowBattery, reducedMotion, whenIdle } from "../../app/compo
 import { instalarLumen } from "../../app/components/immersive/lumen";
 import { montarPie } from "./pie";
 import { montarColmena } from "./colmena";
+import { montarAgentes } from "./agentes";
 
 /* La luz de los botones al presionarlos: los de esta página y los del anillo */
 instalarLumen();
@@ -260,15 +261,16 @@ document.querySelectorAll<HTMLElement>("[data-testimonios]").forEach((caja) => {
 });
 
 /* ── Los agentes del hero ──
-   Sin WebGL suficiente quedan con el respaldo en 2D. */
+   Van en este mismo archivo (6 KB) y no en uno aparte: si esa descarga
+   fallaba, sus lienzos quedaban vacíos toda la visita, porque Chrome recuerda
+   un import() fallido y no lo vuelve a pedir. */
 document.querySelectorAll<HTMLElement>("[data-agentes-hero]").forEach((lista) => {
-  /* Viven debajo del anillo: el módulo y su sombreador se piden recién
-     cuando la fila se acerca a la pantalla, no al cargar la portada. */
+  /* Viven debajo del anillo: el sombreador se compila recién cuando la fila
+     se acerca a la pantalla, no al cargar la portada. */
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    const tier = deviceTier();
-    whenIdle(() => import("./agentes").then(({ montarAgentes }) => montarAgentes(lista, { quieto, tier })), { timeout: 800 });
+    montarAgentes(lista, { quieto, tier: deviceTier() });
   }, { rootMargin: "400px 0px" });
   io.observe(lista);
 });

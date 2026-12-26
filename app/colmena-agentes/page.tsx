@@ -3,6 +3,7 @@ import { JsonLd, servicioLd } from "../lib/schema";
 import AgentesHero from "../components/sections/AgentesHero";
 import Hive from "../components/immersive/Hive";
 import ClientShell from "../components/layout/ClientShell";
+import RecuperarCarga from "../components/layout/RecuperarCarga";
 import Header from "../components/layout/Header";
 import PieHivrido from "../components/layout/PieHivrido";
 import WebDesign, { type LandingContent } from "../components/sections/WebDesign";
@@ -159,7 +160,8 @@ const CONTENT: LandingContent = {
 
 export default function ColmenaAgentesPage() {
   return (
-    <ClientShell>
+    <ClientShell preloader={false}>
+      <RecuperarCarga />
       <JsonLd data={servicioLd({ nombre: "Colmena de agentes IA", tipo: "Automatización con agentes de inteligencia artificial", descripcion: DESCRIPCION, ruta: "/colmena-agentes/" })} />
       {/* 300 y no el valor por defecto: ese espera a que el preloader de la
           home se retire, y a quien ya lo vio hace poco se le saltea — el

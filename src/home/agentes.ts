@@ -6,7 +6,8 @@
  * oculto del renderer y se copia al de cada agente. Miran hacia el puntero,
  * parpadean cada uno a su ritmo, flotan desfasados y se aplastan al pasar o
  * al tocarlos. El bucle duerme fuera de pantalla; con movimiento reducido se
- * dibuja un solo cuadro, y sin WebGL quedan con el respaldo en 2D.
+ * dibuja un solo cuadro. El respaldo en 2D se ve desde el primer momento:
+ * mientras el sombreador compila, y para siempre si no hay WebGL.
  */
 import { GlossRenderer, SHAPES, drawFallback, hexRgb, paletteOf, type CharParams } from "../../app/components/ui/mascot-gloss";
 import { AGENTES_MASCOTA, type AgenteId } from "../../app/lib/agentes-mascotas";
@@ -28,14 +29,12 @@ const resorte = (s: Resorte, meta: number, k: number, c: number, dt: number) => 
 
 export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: boolean; tier: 0 | 1 | 2 }) {
   let gl: GlossRenderer | null = null;
-  /* Sin WebGL (o en equipos que no dan) va el respaldo en 2D; con WebGL,
-     nada se dibuja hasta que el sombreador terminó de compilar en otro hilo. */
-  let listo = tier === 0;
+  /* El sombreador compila en otro hilo y en algunas placas tarda varios
+     segundos: mientras tanto se ve el respaldo en 2D, nunca un hueco. */
   if (tier > 0) {
     GlossRenderer.crear().then((r) => {
       gl = r;
       if (r) r.alPerder = () => { gl = null; despertar(); };
-      listo = true;
       despertar();
     });
   }
@@ -89,7 +88,6 @@ export function montarAgentes(lista: HTMLElement, { quieto, tier }: { quieto: bo
     if (t0 < 0) t0 = now;
     const t = (now - t0) / 1000;
     if (!quieto) raf = requestAnimationFrame(cuadro);
-    if (!listo) return;
     const p = paso(now);
     if (p && ultimoPintado >= 0 && t - ultimoPintado < p) return;
     const dt = ultimo < 0 ? 1 / 60 : Math.min(0.05, (now - ultimo) / 1000);

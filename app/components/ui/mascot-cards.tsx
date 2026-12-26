@@ -192,7 +192,7 @@ export function MascotCards({
     ptr: { x: 0, y: 0, inside: false, last: -10 },
     rx: { v: 0, x: 0 }, ry: { v: 0, x: 0 }, lx: { v: 0, x: 0 }, ly: { v: 0, x: 0 }, hov: { v: 0, x: 0 },
     sq: { v: 0, x: 0 }, tapT: -10, dirty: true, visible: false, tilt, glare, list, scale: 0.8,
-    renderer: null as GlossRenderer | null, sinGL: false, thumbsDone: "", lastPaint: -1,
+    renderer: null as GlossRenderer | null, thumbsDone: "", lastPaint: -1,
     swipe: null as null | { x: number; y: number; id: number; moved: boolean },
     kick: () => {},
     go: (i: number) => { void i; },
@@ -282,15 +282,14 @@ export function MascotCards({
     let raf = 0;
     let last = -1;
     let vivo = true;
-    /* El sombreador se compila en otro hilo; hasta que esté, no se dibuja */
+    /* El sombreador se compila en otro hilo; hasta que esté —en algunas
+       placas tarda varios segundos— se ve la versión en 2D */
     GlossRenderer.crear().then((r) => {
       if (!vivo) { r?.dispose(); return; }
       st.renderer = r;
-      st.sinGL = !r;
       if (r) r.alPerder = () => {
         r.canvas.remove();
         st.renderer = null;
-        st.sinGL = true;
         st.thumbsDone = "";
         for (const c of canvasRefs.current) if (c) c.style.visibility = "";
         st.dirty = true;
@@ -344,7 +343,7 @@ export function MascotCards({
         st.renderer.draw(cp, w, h);
         ctx.clearRect(0, 0, w, h);
         ctx.drawImage(st.renderer.canvas, 0, 0);
-      } else if (st.sinGL) {
+      } else {
         drawFallback(ctx, w, h, paletteOf(st.list[i]), cp.squish, cp.bob);
       }
     };
@@ -367,7 +366,6 @@ export function MascotCards({
       const animate = !st.reduced;
       if (!animate && !st.dirty) return;
       raf = requestAnimationFrame(frame);
-      if (!st.renderer && !st.sinGL) return;
       /* A 30 cuadros mientras nadie lo toca y no cambia de tarjeta: el
          personaje flota igual de suave y la GPU trabaja la mitad. */
       const quieto = t - st.ptr.last > 1.5 && st.from < 0 && Math.abs(st.sq.v) < 0.5;
